@@ -8,7 +8,7 @@ use Inertia\Inertia;
 Route::get('/', function () { return redirect('/login'); });
 
 Route::get('/dashboard', function () {
-    return Inertia::render('AdminDash/index');
+    return Inertia::render('Dashboard/index');
 })->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

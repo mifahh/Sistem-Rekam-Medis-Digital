@@ -47,24 +47,24 @@
 
 
         <li class="nav-item">
-          <router-link class="nav-link" to="/dashboard" :class="{ active: $route.path === '/dashboard' }">
+          <Link class="nav-link" to="/dashboard" :class="{ active: page.url === '/dashboard' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
               <i class="fa fa-th-large text-primary text-sm opacity-10"></i>
             </div>
             <span class="nav-link-text ms-1">Dashboard</span>
-          </router-link>
+          </Link>
         </li>
 
         <!-- Search -->
         <li class="nav-item">
-          <router-link class="nav-link" to="/search" :class="{ active: $route.path === '/search' }">
+          <Link class="nav-link" to="/search" :class="{ active: page.url === '/search' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
               <i class="fa fa-search text-info text-sm opacity-10"></i>
             </div>
             <span class="nav-link-text ms-1">Search</span>
-          </router-link>
+          </Link>
         </li>
 
         <hr class="horizontal dark mt-0">
@@ -83,46 +83,46 @@
             </a>
             <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement">
               <li class="nav-item">
-                <router-link class="nav-link" to="/data-pemilik-pasien" :class="{ active: $route.path === '/data-pemilik-pasien' }">
+                <Link class="nav-link" to="/data-pemilik-pasien" :class="{ active: page.url === '/data-pemilik-pasien' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Data Pemilik dan Pasien</span>
-                </router-link>
+                </Link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/manajemen-obat-terapi" :class="{ active: $route.path === '/manajemen-obat-terapi' }">
+                <Link class="nav-link" to="/manajemen-obat-terapi" :class="{ active: page.url === '/manajemen-obat-terapi' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Data Tindakan dan Obat</span>
-                </router-link>
+                </Link>
               </li>
             </ul>
           </li>
 
           <!-- Registrasi (Staff) -->
           <li class="nav-item">
-            <router-link class="nav-link" to="/registrasi" :class="{ active: $route.path === '/registrasi' }">
+            <Link class="nav-link" to="/registrasi" :class="{ active: page.url === '/registrasi' }">
               <div
                 class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                 <i class="fa fa-clipboard text-success text-sm opacity-10"></i>
               </div>
               <span class="nav-link-text ms-1">Registrasi</span>
-            </router-link>
+            </Link>
           </li>
 
           <!-- Invoice / Pembayaran (Staff) -->
           <li class="nav-item">
-            <router-link class="nav-link" to="/daftar-pembayaran" :class="{ active: $route.path === '/daftar-pembayaran' || $route.path === '/billing' }">
+            <Link class="nav-link" to="/daftar-pembayaran" :class="{ active: page.url === '/daftar-pembayaran' || page.url === '/billing' }">
               <div
                 class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                 <i class="ni ni-credit-card text-success text-sm opacity-10"></i>
               </div>
               <span class="nav-link-text ms-1">Invoice</span>
-            </router-link>
+            </Link>
           </li>
         </template>
 
@@ -140,22 +140,22 @@
             </a>
             <ul class="nav nav-treeview" v-show="expandedMenus.medicalRecord">
               <li class="nav-item">
-                <router-link class="nav-link" to="/buat-rekam-medis" :class="{ active: $route.path === '/buat-rekam-medis' }">
+                <Link class="nav-link" to="/buat-rekam-medis" :class="{ active: page.url === '/buat-rekam-medis' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-danger text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Buat Rekam Medis</span>
-                </router-link>
+                </Link>
               </li>
               <li class="nav-item">
-                <router-link class="nav-link" to="/kelola-rekam-medis" :class="{ active: $route.path === '/kelola-rekam-medis' }">
+                <Link class="nav-link" to="/kelola-rekam-medis" :class="{ active: page.url === '/kelola-rekam-medis' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-danger text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Kelola Rekam Medis</span>
-                </router-link>
+                </Link>
               </li>
             </ul>
           </li>
@@ -172,46 +172,42 @@
           </div>
         </div> -->
       </div>
-      <router-link class="btn btn-danger btn-sm mb-0 w-100" to="/" type="button">LOGOUT
-      </router-link>
+      <Link class="btn btn-danger btn-sm mb-0 w-100" to="/" type="button">LOGOUT
+      </Link>
     </div>
   </aside>
 </template>
 
-<script>
-import axios from 'axios';
+<script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
 
-export default {
-  data() {
-    return {
-      currentRole: null, // 'staff' atau 'doctor'
-      expandedMenus: {
-        changeRole: false,
-        dataManagement: false,
-        medicalRecord: false
-      }
-    };
-  },
+const props = defineProps({
+  showAside: Boolean,
+});
+const emit = defineEmits(['close-aside']);
 
-  mounted() {
-    console.log('Component mounted.')
-    // Set default role to staff
-    this.currentRole = 'staff';
-  },
+const page = usePage();
+const currentRole = ref(page.props.auth.user.role); // 'staff' atau 'doctor'
+const expandedMenus = ref({
+  changeRole: false,
+  dataManagement: false,
+  medicalRecord: false
+});
 
-  methods: {
-    toggleMenu(menuName) {
-      this.expandedMenus[menuName] = !this.expandedMenus[menuName];
-    },
+function toggleMenu(menuName) {
+  expandedMenus.value[menuName] = !expandedMenus.value[menuName];
+}
 
-    switchRole(role) {
-      this.currentRole = role;
-      console.log('Role changed to:', role);
-      // Reset expanded menus ketika ganti role
-      this.expandedMenus.dataManagement = false;
-      this.expandedMenus.medicalRecord = false;
-    }
-  },
+function switchRole(role) {
+  currentRole.value = role;
+  expandedMenus.value.dataManagement = false;
+  expandedMenus.value.medicalRecord = false;
+}
+
+// Optional: close aside when needed, e.g. on menu click
+function closeAside() {
+  emit('close-aside');
 }
 </script>
 

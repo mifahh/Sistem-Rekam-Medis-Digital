@@ -18,7 +18,7 @@ class CreateUsersTable extends Migration
             $table->string('nama_lengkap')->nullable();
             $table->string('email')->unique();
             $table->string('nomor_telepon')->unique();
-            $table->enum('user_role', ['staff', 'dokter'])->nullable();
+            $table->enum('role', ['staff', 'dokter'])->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->timestamps();

@@ -6,7 +6,7 @@
         <div class="ms-md-auto pe-md-3 d-flex align-items-center">
           <div class="input-group">
             <ul class="sidestbar-nav  justify-content-end">
-              <li v-if="showAside == false" class="nav-item d-xl-none ps-3 d-flex align-items-center">
+              <li v-if="showAside == false" class="nav-item ps-3 d-flex align-items-center">
                 <a href="javascript:;" class="nav-link text-white p-0" id="iconsidestbarsidenavbar"
                   @click="toggleAside">
                   <div class="sidenavbar-toggler-inner">
@@ -16,7 +16,7 @@
                   </div>
                 </a>
               </li>
-              <li v-if="showAside == true" class="nav-item d-xl-none ps-3 d-flex align-items-center">
+              <li v-if="showAside == true" class="nav-item ps-3 d-flex align-items-center">
                 <a href="javascript:;" class="nav-link text-white p-0" id="iconsidestbarsidenavbar" @click="toggleAside">
                   <div class="sidenavbar-toggler-inner">
                     <i class="fa fa-close"></i>
@@ -29,9 +29,10 @@
 
         <ul class="sidestbar-nav  justify-content-end">
           <li class="nav-item px-3 d-flex align-items-center">
-            <router-link to="/profile-edit" class="nav-link text-white p-0">
+            <Link :href="route('profile.edit')" class="nav-link text-white p-0">
               <i class="fa fa-user fixed-plugin-button-nav cursor-pointer"></i>
-            </router-link>
+              <span class="d-sm-inline d-none ms-1">{{ $page.props.auth.user.nama_lengkap }}</span>
+            </Link>
           </li>
         </ul>
       </div>
@@ -39,19 +40,16 @@
   </nav>
 </template>
 
-<script>
+<script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
 
-export default {
-  data() {
-    return {
-      showAside: false,
-    };
-  },
-  methods: {
-    toggleAside() {
-      this.showAside = !this.showAside;
-      this.$emit('toggle-aside', this.showAside);
-    },
-  },
-};
+const props = defineProps({
+  showAside: Boolean
+});
+const emit = defineEmits(['toggle-aside']);
+
+function toggleAside() {
+  emit('toggle-aside', !props.showAside);
+}
 </script>

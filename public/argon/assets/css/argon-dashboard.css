@@ -23316,9 +23316,9 @@ hr.horizontal.gray-light {
     transform: translateX(17.125rem);
   }
 
-  .g-sidenavbar-show:not(.rtl) .sidenavbar {
+  /* .g-sidenavbar-show:not(.rtl) .sidenavbar {
     transform: translateX(-17.125rem);
-  }
+  } */
 
   .g-sidenavbar-show .sidenavbar.fixed-start+.main-content {
     margin-left: 0 !important;

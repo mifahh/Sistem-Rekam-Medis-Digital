@@ -32,7 +32,7 @@
     <link id="pagestyle" href="argon/assets/css/argon-dashboard.css?v=2.0.4" rel="stylesheet" />
     <script defer data-site="YOUR_DOMAIN_HERE" src="https://api.nepcha.com/js/nepcha-analytics.js"></script>
 
-    <link id="pagestyle" href="argon/assets/css/soft-ui-dashboard.css?v=1.0.7" rel="stylesheet" />
+    {{-- <link id="pagestyle" href="argon/assets/css/soft-ui-dashboard.css?v=1.0.7" rel="stylesheet" /> --}}
 
     <link href="authenticated/css/font-awesome.min.css" rel="stylesheet" />
 
@@ -71,7 +71,7 @@
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js">
 </script>
 <!-- custom js -->
-<script type="text/javascript" src="authenticated/js/custom.js"></script>
+{{-- <script type="text/javascript" src="authenticated/js/custom.js"></script> --}}
 <!-- Add this script tag to the end of your <body> tag -->
 
 
@@ -93,5 +93,5 @@
 <script async defer src="https://buttons.github.io/buttons.js"></script>
 <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
 <script src="argon/assets/js/argon-dashboard.min.js?v=2.0.4"></script>
-<script src="argon/assets/js/soft-ui-dashboard.min.js?v=1.0.7"></script>
+{{-- <script src="argon/assets/js/soft-ui-dashboard.min.js?v=1.0.7"></script> --}}
 </html>
