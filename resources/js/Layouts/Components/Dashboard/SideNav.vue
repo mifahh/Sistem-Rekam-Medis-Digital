@@ -47,7 +47,7 @@
 
 
         <li class="nav-item">
-          <Link class="nav-link" to="/dashboard" :class="{ active: page.url === '/dashboard' }">
+          <Link class="nav-link" :href="route('dashboard')" :class="{ active: page.url === '/dashboard' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
               <i class="fa fa-th-large text-primary text-sm opacity-10"></i>
@@ -58,7 +58,7 @@
 
         <!-- Search -->
         <li class="nav-item">
-          <Link class="nav-link" to="/search" :class="{ active: page.url === '/search' }">
+          <Link class="nav-link" :href="route('search')" :class="{ active: page.url === '/search' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
               <i class="fa fa-search text-info text-sm opacity-10"></i>
@@ -83,7 +83,7 @@
             </a>
             <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement">
               <li class="nav-item">
-                <Link class="nav-link" to="/data-pemilik-pasien" :class="{ active: page.url === '/data-pemilik-pasien' }">
+                <Link class="nav-link" :href="route('data-pemilik-pasien')" :class="{ active: page.url === '/data-pemilik-pasien' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
@@ -92,7 +92,7 @@
                 </Link>
               </li>
               <li class="nav-item">
-                <Link class="nav-link" to="/manajemen-obat-terapi" :class="{ active: page.url === '/manajemen-obat-terapi' }">
+                <Link class="nav-link" :href="route('data-obat-terapi')" :class="{ active: page.url === '/data-obat-terapi' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
@@ -105,7 +105,7 @@
 
           <!-- Registrasi (Staff) -->
           <li class="nav-item">
-            <Link class="nav-link" to="/registrasi" :class="{ active: page.url === '/registrasi' }">
+            <Link class="nav-link" :href="route('register-pasien')" :class="{ active: page.url === '/register-pasien' }">
               <div
                 class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                 <i class="fa fa-clipboard text-success text-sm opacity-10"></i>
@@ -116,7 +116,7 @@
 
           <!-- Invoice / Pembayaran (Staff) -->
           <li class="nav-item">
-            <Link class="nav-link" to="/daftar-pembayaran" :class="{ active: page.url === '/daftar-pembayaran' || page.url === '/billing' }">
+            <Link class="nav-link" :href="route('daftar-pembayaran')" :class="{ active: page.url === '/daftar-pembayaran' || page.url === '/billing' }">
               <div
                 class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                 <i class="ni ni-credit-card text-success text-sm opacity-10"></i>
@@ -140,7 +140,7 @@
             </a>
             <ul class="nav nav-treeview" v-show="expandedMenus.medicalRecord">
               <li class="nav-item">
-                <Link class="nav-link" to="/buat-rekam-medis" :class="{ active: page.url === '/buat-rekam-medis' }">
+                <Link class="nav-link" :href="route('buat-rekam-medis')" :class="{ active: page.url === '/buat-rekam-medis' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-danger text-sm opacity-10"></i>
@@ -149,7 +149,7 @@
                 </Link>
               </li>
               <li class="nav-item">
-                <Link class="nav-link" to="/kelola-rekam-medis" :class="{ active: page.url === '/kelola-rekam-medis' }">
+                <Link class="nav-link" :href="route('kelola-rekam-medis')" :class="{ active: page.url === '/kelola-rekam-medis' }">
                   <div
                     class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                     <i class="fa fa-circle-o text-danger text-sm opacity-10"></i>

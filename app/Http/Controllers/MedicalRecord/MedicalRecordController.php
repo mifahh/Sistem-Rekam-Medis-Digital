@@ -18,4 +18,11 @@ class MedicalRecordController extends Controller
         return Inertia::render('Dashboard/Dokter/kelola-rekam-medis');
     }
 
+    /**
+     * Show the form for creating a new medical record.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('Dashboard/Dokter/buat-rekam-medis');
+    }
 }

@@ -30,6 +30,10 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Jika email tidak ada di request, ambil dari user session
+        $email = $request->input('email') ?? $request->user()->email;
+        $request->merge(['email' => $email]);
+
         $request->validate([
             'email' => [
                 'required',
