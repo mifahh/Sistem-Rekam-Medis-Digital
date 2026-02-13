@@ -26,17 +26,6 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $messages = [
-            'required' => ':attribute wajib diisi, tidak boleh kosong',
-            'min' => ':attribute minimal :min karakter',
-            'exists' => ':attribute tidak terdaftar dalam sistem',
-        ];
-
-        $this->validate($request, [
-            'email' => 'required|email|exists:users,email',
-            'password' => 'required|min:6',
-        ], $messages);
-
         $request->authenticate();
 
         $request->session()->regenerate();

@@ -16,15 +16,31 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'nama_lengkap' => ['string', 'max:255'],
             'email' => [
-                'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'nomor_telepon' => [
+                'string',
+                'max:20',
+                Rule::unique(User::class)->ignore($this->user()->id),
+            ],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'required' => ':attribute wajib diisi, tidak boleh kosong',
+            'min' => ':attribute minimal :min karakter',
+            'max' => ':attribute maksimal :max karakter',
+            'unique' => ':attribute sudah digunakan',
+            'email' => ':attribute harus berupa email yang valid',
+            'string' => ':attribute harus berupa huruf',
         ];
     }
 }

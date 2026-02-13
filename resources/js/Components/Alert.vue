@@ -19,6 +19,10 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
+    statusIndicator: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const emit = defineEmits(['close']);
@@ -53,12 +57,12 @@ const errorMessage = computed(() => {
 });
 
 const alertClass = computed(() => {
-    return `alert alert-${props.type} fade show ${props.errors && props.errors.error ? 'd-flex align-items-center justify-content-between' : ''}`;
+    return `alert alert-${props.type} fade show ${(props.errors && props.errors.error || props.message) ? 'd-flex align-items-center justify-content-between' : ''}`;
 });
 
 const iconClass = computed(() => {
     const icons = {
-        success: 'fas fa-check',
+        success: 'fa fa-check-circle',
         danger: 'fas fa-exclamation-circle',
         warning: 'fas fa-exclamation-triangle',
         info: 'fas fa-info-circle',
@@ -79,10 +83,14 @@ const handleClose = () => {
             </span>
             <span class="alert-text text-white">
                 <!-- Message tunggal -->
-                <span v-if="message">{{ message }}</span>
+                <span v-if="message">
+                  <strong v-if="statusIndicator">{{ props.type === 'success' ? 'Berhasil!' : 'Gagal!' }}</strong>
+                  {{ message }}
+                </span>
 
                 <!-- Error message(s) -->
                 <div v-else-if="errorMessage.length > 0">
+                    <strong v-if="statusIndicator">{{ props.type === 'success' ? 'Berhasil!' : 'Gagal!' }}</strong>
                     <div v-if="errorMessage.length === 1">
                         {{ errorMessage[0] }}
                     </div>

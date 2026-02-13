@@ -40,7 +40,7 @@
                           :class="{ 'is-invalid': errors.email }"
                           placeholder="Email"
                           aria-label="Email"
-                          autocomplete="on">
+                          autocomplete="email">
                         <div v-if="errors.email" class="invalid-feedback d-block">
                           {{ errors.email }}
                         </div>
@@ -53,7 +53,7 @@
                           :class="{ 'is-invalid': errors.password }"
                           placeholder="Password"
                           aria-label="Password"
-                          autocomplete="on">
+                          autocomplete="current-password">
                         <div v-if="errors.password" class="invalid-feedback d-block">
                           {{ errors.password }}
                         </div>
@@ -96,10 +96,8 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import Alert from '@/Components/Alert.vue';
 
-const page = usePage();
 const isLoading = ref(false);
 
 const form = useForm({

@@ -22,7 +22,7 @@
 
           <ul class="nav nav-treeview" v-show="expandedMenus.changeRole">
             <li class="nav-item">
-              <a href="#" @click.prevent="switchRole('staff')" class="nav-link" :class="{ active: currentRole === 'staff' }" style="cursor: pointer;">
+              <a href="#" @click="switchRole('staff')" class="nav-link" :class="{ active: currentRole === 'staff' }" style="cursor: pointer;">
                 <div
                   class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                   <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
@@ -31,7 +31,7 @@
               </a>
             </li>
             <li class="nav-item">
-              <a href="#" @click.prevent="switchRole('dokter')" class="nav-link" :class="{ active: currentRole === 'dokter' }" style="cursor: pointer;">
+              <a href="#" @click="switchRole('dokter')" class="nav-link" :class="{ active: currentRole === 'dokter' }" style="cursor: pointer;">
                 <div
                   class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
                   <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
@@ -172,15 +172,35 @@
           </div>
         </div> -->
       </div>
-      <Link class="btn btn-danger btn-sm mb-0 w-100" to="/" type="button">LOGOUT
+      <Link class="btn btn-danger btn-sm mb-0 w-100" :disabled="isLoading" method="post" :href="route('logout')" type="button" @click="handleLogout">
+        <span v-if="!isLoading">Logout</span>
+        <span v-else>
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Loading...
+        </span>
       </Link>
     </div>
   </aside>
 </template>
 
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
-import { ref, computed, onMounted } from 'vue';
+import { Link, usePage, router } from '@inertiajs/vue3';
+import { ref, computed, watch } from 'vue';
+
+const isLoading = ref(false);
+const handleLogout = () => {
+  isLoading.value = true;
+
+  onError: (error) => {
+    isLoading.value = false;
+  };
+  onSuccess: () => {
+    isLoading.value = false;
+  };
+  onFinish: () => {
+    isLoading.value = false;
+  };
+};
 
 const props = defineProps({
   showAside: Boolean,
@@ -188,21 +208,28 @@ const props = defineProps({
 const emit = defineEmits(['close-aside']);
 
 const page = usePage();
-const currentRole = ref(page.props.auth.user.role); // 'staff' atau 'doctor'
 const expandedMenus = ref({
   changeRole: false,
   dataManagement: false,
   medicalRecord: false
 });
 
+// Gunakan computed property untuk selalu sync dengan server-side data
+const currentRole = computed(() => page.props.auth.user.role);
+
 function toggleMenu(menuName) {
   expandedMenus.value[menuName] = !expandedMenus.value[menuName];
 }
 
 function switchRole(role) {
-  currentRole.value = role;
-  expandedMenus.value.dataManagement = false;
-  expandedMenus.value.medicalRecord = false;
+    router.put(`/dashboard/switch-role/${role}`, {}, {
+        onSuccess: () => {
+            // Reset menu setelah role berhasil diganti
+            expandedMenus.value.dataManagement = false;
+            expandedMenus.value.medicalRecord = false;
+            expandedMenus.value.changeRole = false;
+        }
+    });
 }
 
 // Optional: close aside when needed, e.g. on menu click

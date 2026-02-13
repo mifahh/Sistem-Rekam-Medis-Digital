@@ -53,7 +53,7 @@
                       :class="{ 'is-invalid': errors.email }"
                       placeholder="Email"
                       aria-label="Email"
-                      autocomplete="on">
+                      autocomplete="email">
                     <div v-if="errors.email" class="invalid-feedback d-block">
                       {{ errors.email }}
                     </div>
