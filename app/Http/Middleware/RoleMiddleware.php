@@ -13,7 +13,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if ($user && in_array($user->user_role, $roles)) {
+        if ($user && in_array($user->role, $roles)) {
             return $next($request);
         }
 
