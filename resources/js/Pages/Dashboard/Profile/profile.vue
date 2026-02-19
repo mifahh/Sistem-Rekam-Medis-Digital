@@ -4,17 +4,22 @@
     <span class="mask bg-gradient-primary opacity-6"></span>
   </div>
   <div class="card card-body blur shadow-blur mx-4 mt-n6 overflow-hidden">
-    <div class="row gx-4">
-      <div class="col-auto">
+    <div class="row gx-4 justify-content-between">
+      <div class="d-flex col-auto align-items-center">
         <div class="avatar avatar-xl position-relative">
           <img src="" alt="profile_image" class="w-100 border-radius-lg shadow-sm" @error="e => e.target.src = '/assets/images/profile/User-Profile.jpg'">
         </div>
-      </div>
-      <div class="col-auto my-auto">
-        <div class="h-100">
-          <h5 class="mb-1">{{ $page.props.auth.user.nama_lengkap || 'Nama Pengguna' }}</h5>
-          <p class="mb-0 font-weight-bold text-sm">{{ $page.props.auth.user.role }}</p>
+        <div class="col-auto my-auto">
+          <div class="h-100">
+            <h5 class="mb-1">{{ $page.props.auth.user.nama_lengkap || 'Nama Pengguna' }}</h5>
+            <p class="mb-0 font-weight-bold text-sm">{{ $page.props.auth.user.role }}</p>
+          </div>
         </div>
+      </div>
+      <div class="col-auto">
+        <p class="mb-0 text-muted text-xs mt-2" v-if="$page.props.auth.user.updated_at">
+          <i class="fa fa-clock"></i> Terakhir diperbarui: {{ formatDate($page.props.auth.user.updated_at) }}
+        </p>
       </div>
     </div>
   </div>
@@ -58,15 +63,15 @@
             <form @submit.prevent="saveContacts">
               <div class="row">
                 <div class="col-md-6 mb-3">
-                  <label class="form-label">Nama Lengkap</label>
-                  <input v-model="contactsForm.nama_lengkap" type="text" class="form-control" :class="{ 'is-invalid': contactsErrors.nama_lengkap }" placeholder="Masukkan nama lengkap" autocomplete="name">
+                  <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+                  <input id="nama_lengkap" v-model="contactsForm.nama_lengkap" type="text" class="form-control" :class="{ 'is-invalid': contactsErrors.nama_lengkap }" placeholder="Masukkan nama lengkap" autocomplete="name">
                   <div v-if="contactsErrors.nama_lengkap" class="invalid-feedback d-block">
                     {{ contactsErrors.nama_lengkap }}
                   </div>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <label class="form-label">Nomor Telepon / WA</label>
-                  <input v-model="contactsForm.nomor_telepon" type="tel" placeholder="0812xxxxxxxx"  class="form-control" :class="{ 'is-invalid': contactsErrors.nomor_telepon }" autocomplete="tel-national">
+                  <label for="nomor_telepon" class="form-label">Nomor Telepon / WA</label>
+                  <input id="nomor_telepon" v-model="contactsForm.nomor_telepon" type="tel" placeholder="0812xxxxxxxx"  class="form-control" :class="{ 'is-invalid': contactsErrors.nomor_telepon }" autocomplete="tel-national">
                   <div v-if="contactsErrors.nomor_telepon" class="invalid-feedback d-block">
                     {{ contactsErrors.nomor_telepon }}
                   </div>
@@ -99,8 +104,8 @@
           <!-- Verification Email Message -->
           <Alert
             v-if="showEmailVerificationMessage"
-            type="success"
-            :message="'Link verifikasi email telah dikirim. Silakan periksa inbox email Anda.'"
+            :type="$page.props.errors ? 'danger' : 'success'"
+            :message="$page.props.errors || 'Link verifikasi email telah dikirim. Silakan periksa inbox email Anda.'"
             :status-indicator="true"
             @close="showEmailVerificationMessage = false"
           />
@@ -136,8 +141,8 @@
             <form @submit.prevent="saveEmail">
               <div class="row">
                 <div class="col-md-8 mb-3">
-                  <label class="form-label">Email Baru</label>
-                  <input v-model="emailForm.email" type="email" class="form-control" :class="{ 'is-invalid': emailErrors.email }" placeholder="Masukkan email baru" autocomplete="email">
+                  <label for="email" class="form-label">Email Baru</label>
+                  <input id="email" v-model="emailForm.email" type="email" class="form-control" :class="{ 'is-invalid': emailErrors.email }" placeholder="Masukkan email baru" autocomplete="email">
                   <div v-if="emailErrors.email" class="invalid-feedback d-block">
                     {{ emailErrors.email }}
                   </div>
@@ -165,8 +170,8 @@
           <!-- Message -->
           <Alert
             v-if="showPasswordResetMessage"
-            type="success"
-            :message="'Link reset password telah dikirim. Silakan periksa inbox email Anda.'"
+            :type="$page.props.errors ? 'danger' : 'success'"
+            :message="$page.props.errors || 'Link reset password telah dikirim. Silakan periksa inbox email Anda.'"
             :status-indicator="true"
             @close="showPasswordResetMessage = false"
           />
@@ -176,10 +181,6 @@
             <p class="text-muted text-sm mb-3">
               <i class="fa fa-info-circle"></i>
               Untuk keamanan akun Anda, pastikan password yang digunakan kuat dan sulit ditebak.
-            </p>
-            <p class="text-muted text-sm mb-0">
-              <i class="fa fa-lock"></i>
-              Password terakhir diubah: <strong>{{ $page.props.auth.user.updated_at || 'Belum pernah diubah' }}</strong>
             </p>
           </div>
         </div>
@@ -196,6 +197,13 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { usePage, useForm, router } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
+
+// Format date utility
+function formatDate(date) {
+  if (!date) return ''
+  const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+  return new Date(date).toLocaleDateString('id-ID', options)
+}
 
 // State
 const page = usePage()
@@ -248,6 +256,7 @@ function saveContacts() {
   }
 
   contactsForm.patch(route('profile.update'), {
+    preserveScroll: true,
     onError: (error) => {
         editingContacts.value = true
     },
@@ -263,7 +272,8 @@ function cancelEditContacts() {
 }
 
 function saveEmail() {
-    emailForm.patch(route('profile.update'), {
+  emailForm.patch(route('profile.update'), {
+    preserveScroll: true,
     onError: (error) => {
         editingEmail.value = true
     },
@@ -280,33 +290,37 @@ function cancelEditEmail() {
 }
 
 function sendVerificationEmail() {
-  showEmailVerificationMessage.value = true
-  setTimeout(() => {
-    showEmailVerificationMessage.value = false
-  }, 5000)
-  // router.post(route('email/verification-notification'), {}, {
-  //   onSuccess: () => {
-  //   },
-  //   onError: () => {
-  //     alert('Gagal mengirim link verifikasi. Silakan coba lagi.')
-  //   }
-  // })
+  router.post(route('email/verification-notification'), {}, {
+    preserveScroll: true,
+    onSuccess: () => {
+      showEmailVerificationMessage.value = true
+      setTimeout(() => {
+        showEmailVerificationMessage.value = false
+      }, 5000)
+    },
+    onError: () => {
+      alert('Gagal mengirim link verifikasi. Silakan coba lagi.')
+    }
+  })
 }
 
 function resetPasswordClick() {
-  // router.post(route('password.email'), {}, {
-  //   onSuccess: () => {
-  //   },
-  //   onError: () => {
-  //     alert('Gagal mengirim link reset password. Silakan coba lagi.')
-  //   }
-  // })
+  router.post(route('password.email.authenticated'), {}, {
+    preserveScroll: true,
+    onSuccess: () => {
+        showPasswordResetMessage.value = true
 
-  showPasswordResetMessage.value = true
+        setTimeout(() => {
+          showPasswordResetMessage.value = false
+        }, 5000)
+    },
+    onError: () => {
+        showPasswordResetMessage.value = true
 
-  setTimeout(() => {
-    showPasswordResetMessage.value = false
-  }, 5000)
+        setTimeout(() => {
+          showPasswordResetMessage.value = false
+        }, 5000)    }
+  })
 }
 </script>
 

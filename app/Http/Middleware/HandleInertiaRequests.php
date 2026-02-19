@@ -35,6 +35,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+
             // Flash message global
             'flash' => [
                 'success' => fn () => $request->session()->get('alert-success'),

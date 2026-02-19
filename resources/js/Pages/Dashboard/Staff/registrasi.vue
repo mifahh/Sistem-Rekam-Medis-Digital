@@ -1,443 +1,462 @@
 <template>
-  <body class="g-sidenavbar-show bg-gray-100">
-    <div class="min-height-300 bg-primary position-absolute w-100"></div>
-    <AdminDesktopNav></AdminDesktopNav>
-    <AdminMobileNav v-if="showAside == true"></AdminMobileNav>
-    <div class="main-content position-relative border-radius-lg">
-      <!-- Navbar -->
-      <AdminTopNav @toggle-aside="showAside = $event"></AdminTopNav>
-      <!-- End Navbar -->
-      <div class="container-fluid py-4">
-        <!-- Progress Indicator -->
-        <div class="row mb-4">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center">
-                  <div class="step-indicator" :class="{ active: currentStep === 1, completed: currentStep > 1 }">
-                    <div class="step-number">1</div>
-                    <div class="step-label">Data Pemilik</div>
-                  </div>
-                  <div class="step-connector" :class="{ completed: currentStep > 1 }"></div>
-                  <div class="step-indicator" :class="{ active: currentStep === 2, completed: currentStep > 2 }">
-                    <div class="step-number">2</div>
-                    <div class="step-label">Data Hewan</div>
-                  </div>
-                  <div class="step-connector" :class="{ completed: currentStep > 2 }"></div>
-                  <div class="step-indicator" :class="{ active: currentStep === 3 }">
-                    <div class="step-number">✓</div>
-                    <div class="step-label">Selesai</div>
-                  </div>
-                </div>
-              </div>
+  <!-- Progress Indicator -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="step-indicator" :class="{ active: currentStep === 1, completed: currentStep > 1 }">
+              <div class="step-number">1</div>
+              <div class="step-label">Data Pemilik</div>
             </div>
-          </div>
-        </div>
-
-        <!-- Step 1: Data Pemilik -->
-        <div class="row" v-if="currentStep === 1">
-          <div class="col-lg-8 mx-auto">
-            <div class="card">
-              <div class="card-header pb-0">
-                <h6>Form Data Pemilik</h6>
-                <p class="text-sm text-secondary">Isi data pemilik atau lewati jika hanya ingin tambah data hewan</p>
-              </div>
-              <div class="card-body">
-                <form @submit.prevent="submitOwner">
-                  <div class="mb-3">
-                    <label class="form-label">Nama Lengkap</label>
-                    <input
-                      v-model="ownerForm.nama_lengkap"
-                      type="text"
-                      class="form-control"
-                      placeholder="Masukkan nama lengkap"
-                      :class="{ 'is-invalid': ownerErrors.nama_lengkap }">
-                    <small v-if="ownerErrors.nama_lengkap" class="text-danger">{{ ownerErrors.nama_lengkap }}</small>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">Alamat</label>
-                    <textarea
-                      v-model="ownerForm.alamat"
-                      class="form-control"
-                      rows="3"
-                      placeholder="Masukkan alamat lengkap"
-                      :class="{ 'is-invalid': ownerErrors.alamat }"></textarea>
-                    <small v-if="ownerErrors.alamat" class="text-danger">{{ ownerErrors.alamat }}</small>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">No. Telepon/WhatsApp <span class="text-danger">*</span></label>
-                    <input
-                      v-model="ownerForm.nomor_telepon"
-                      type="text"
-                      class="form-control"
-                      placeholder="Contoh: 08123456789"
-                      :class="{ 'is-invalid': ownerErrors.nomor_telepon }">
-                    <small v-if="ownerErrors.nomor_telepon" class="text-danger">{{ ownerErrors.nomor_telepon }}</small>
-                  </div>
-
-                  <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-secondary" @click="skipOwnerForm">
-                      <i class="fa fa-arrow-right me-1"></i>Lewati
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                      <i class="fa fa-arrow-right me-1"></i>Lanjut ke Data Hewan
-                    </button>
-                  </div>
-                </form>
-              </div>
+            <div class="step-connector" :class="{ completed: currentStep > 1 }"></div>
+            <div class="step-indicator" :class="{ active: currentStep === 2, completed: currentStep > 2 }">
+              <div class="step-number">2</div>
+              <div class="step-label">Data Hewan</div>
             </div>
-          </div>
-        </div>
-
-        <!-- Step 2: Data Hewan -->
-        <div class="row" v-if="currentStep === 2">
-          <div class="col-lg-8 mx-auto">
-            <div class="card">
-              <div class="card-header pb-0">
-                <h6>Form Data Hewan</h6>
-                <p class="text-sm text-secondary">Isi data hewan yang akan didaftarkan</p>
-              </div>
-              <div class="card-body">
-                <form @submit.prevent="submitPet">
-                  <div class="row">
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Nama Pemilik <span class="text-danger">*</span></label>
-                      <select
-                        v-model="ownerForm.nama_lengkap"
-                        class="form-control"
-                        :class="{ 'is-invalid': petErrors.pemilik_id }">
-                        <option value="">Pilih Pemilik</option>
-                        <option v-for="owner in owners" :key="owner.id" :value="owner.nama_lengkap">
-                          {{ owner.nama_lengkap }}
-                        </option>
-                      </select>
-                      <small v-if="petErrors.pemilik_id" class="text-danger">{{ petErrors.pemilik_id }}</small>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Nama Hewan <span class="text-danger">*</span></label>
-                      <input
-                        v-model="petForm.nama_hewan"
-                        type="text"
-                        class="form-control"
-                        placeholder="Masukkan nama hewan"
-                        :class="{ 'is-invalid': petErrors.nama_hewan }">
-                      <small v-if="petErrors.nama_hewan" class="text-danger">{{ petErrors.nama_hewan }}</small>
-                    </div>
-                  </div>
-
-                  <div class="row">
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Jenis Hewan <span class="text-danger">*</span></label>
-                      <select
-                        v-model="petForm.jenis_id"
-                        class="form-control"
-                        :class="{ 'is-invalid': petErrors.jenis_id }">
-                        <option value="">Pilih Jenis</option>
-                        <option value="1">Anjing</option>
-                        <option value="2">Kucing</option>
-                        <option value="3">Burung</option>
-                        <option value="4">Kelinci</option>
-                        <option value="5">Lainnya</option>
-                      </select>
-                      <small v-if="petErrors.jenis_id" class="text-danger">{{ petErrors.jenis_id }}</small>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
-                      <select
-                        v-model="petForm.jenis_kelamin"
-                        class="form-control"
-                        :class="{ 'is-invalid': petErrors.jenis_kelamin }">
-                        <option value="">Pilih Jenis Kelamin</option>
-                        <option value="Jantan">Jantan</option>
-                        <option value="Betina">Betina</option>
-                      </select>
-                      <small v-if="petErrors.jenis_kelamin" class="text-danger">{{ petErrors.jenis_kelamin }}</small>
-                    </div>
-                  </div>
-
-                  <div class="row">
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Ciri Fisik / Warna</label>
-                      <input
-                        v-model="petForm.ciri_fisik"
-                        type="text"
-                        class="form-control"
-                        placeholder="Masukkan ciri fisik atau warna">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                      <label class="form-label">Usia (Tahun)</label>
-                      <input
-                        v-model.number="petForm.usia"
-                        type="number"
-                        class="form-control"
-                        placeholder="Masukkan usia dalam tahun"
-                        :class="{ 'is-invalid': petErrors.usia }">
-                      <small v-if="petErrors.usia" class="text-danger">{{ petErrors.usia }}</small>
-                    </div>
-                  </div>
-
-                  <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-secondary" @click="currentStep = 1">
-                      <i class="fa fa-arrow-left me-1"></i>Kembali
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                      <i class="fa fa-check me-1"></i>Selesai Registrasi
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3: Success -->
-        <div class="row" v-if="currentStep === 3">
-          <div class="col-lg-6 mx-auto">
-            <div class="card text-center">
-              <div class="card-body p-5">
-                <div class="mb-4">
-                  <i class="fa fa-check-circle text-success" style="font-size: 5rem;"></i>
-                </div>
-                <h5 class="card-title mb-3">Registrasi Berhasil!</h5>
-                <p class="text-secondary mb-4">
-                  Data pemilik dan hewan berhasil terdaftar dalam sistem.
-                </p>
-
-                <div class="alert alert-info" role="alert">
-                  <strong>Ringkasan:</strong>
-                  <ul class="text-start mt-2">
-                    <li><strong>Pemilik:</strong> {{ successData.ownerName }}</li>
-                    <li><strong>Hewan:</strong> {{ successData.petName }}</li>
-                    <li><strong>Spesies:</strong> {{ successData.species }}</li>
-                  </ul>
-                </div>
-
-                <div class="d-flex gap-2 justify-content-center">
-                  <button class="btn btn-primary" @click="resetForm">
-                    <i class="fa fa-plus me-1"></i>Daftar Hewan Lagi
-                  </button>
-                  <router-link to="/dashboard" class="btn btn-secondary">
-                    <i class="fa fa-home me-1"></i>Kembali ke Dashboard
-                  </router-link>
-                </div>
-              </div>
+            <div class="step-connector" :class="{ completed: currentStep > 2 }"></div>
+            <div class="step-indicator" :class="{ active: currentStep === 3 }">
+              <div class="step-number">✓</div>
+              <div class="step-label">Selesai</div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </body>
+  </div>
+
+  <!-- Step 1: Data Pemilik -->
+  <div class="row" v-if="currentStep === 1">
+    <div class="col-lg-8 mx-auto">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Form Data Pemilik</h6>
+          <p class="text-sm text-secondary">Isi data pemilik atau lewati jika hanya ingin tambah data hewan</p>
+        </div>
+        <div class="card-body">
+          <form @submit.prevent="submitOwner">
+            <div class="mb-3">
+              <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+              <input
+                id="nama_lengkap"
+                v-model="ownerForm.nama_lengkap"
+                type="text"
+                class="form-control"
+                placeholder="Masukkan nama lengkap"
+                autocomplete="name"
+                :class="{ 'is-invalid': ownerErrors.nama_lengkap }">
+              <small v-if="ownerErrors.nama_lengkap" class="text-danger">{{ ownerErrors.nama_lengkap }}</small>
+            </div>
+            <div class="mb-3">
+              <label for="alamat" class="form-label">Alamat</label>
+              <textarea
+                id="alamat"
+                v-model="ownerForm.alamat"
+                class="form-control"
+                rows="3"
+                placeholder="Masukkan alamat lengkap"
+                autocomplete="street-address address-line1 address-line2 address-level2 address-level1 postal-code"
+                :class="{ 'is-invalid': ownerErrors.alamat }"></textarea>
+              <small v-if="ownerErrors.alamat" class="text-danger">{{ ownerErrors.alamat }}</small>
+            </div>
+            <div class="mb-3">
+              <label for="nomor_telepon" class="form-label">No. Telepon/WhatsApp <span class="text-danger">*</span></label>
+              <input
+                id="nomor_telepon"
+                v-model="ownerForm.nomor_telepon"
+                type="tel"
+                class="form-control"
+                placeholder="Contoh: 08123456789"
+                autocomplete="tel-national"
+                :class="{ 'is-invalid': ownerErrors.nomor_telepon }">
+              <small v-if="ownerErrors.nomor_telepon" class="text-danger">{{ ownerErrors.nomor_telepon }}</small>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary" @click="skipOwnerForm">
+                <i class="fa fa-arrow-right me-1"></i>Lewati
+              </button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmittingOwner">
+                <span v-if="!isSubmittingOwner"><i class="fa fa-arrow-right me-1"></i>Lanjut ke Data Hewan</span>
+                <span v-else>
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Memproses...
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Data Hewan -->
+  <div class="row" v-if="currentStep === 2">
+    <div class="col-lg-8 mx-auto">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Form Data Hewan</h6>
+          <p class="text-sm text-secondary">Isi data hewan yang akan didaftarkan</p>
+        </div>
+        <div class="card-body">
+          <form @submit.prevent="submitPet">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <SearchableSelect
+                  id="pemilik"
+                  v-model="petForm.pemilik_id"
+                  :options="ownerOptions"
+                  label="Nama Pemilik"
+                  placeholder="Cari atau pilih pemilik"
+                  :error="petErrors.pemilik_id"
+                  required></SearchableSelect>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="nama_hewan" class="form-label">Nama Hewan <span class="text-danger">*</span></label>
+                <input
+                  id="nama_hewan"
+                  v-model="petForm.nama_hewan"
+                  type="text"
+                  class="form-control"
+                  placeholder="Masukkan nama hewan"
+                  :class="{ 'is-invalid': petErrors.nama_hewan }">
+                <small v-if="petErrors.nama_hewan" class="text-danger">{{ petErrors.nama_hewan }}</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <SearchableSelect
+                  id="jenis_hewan"
+                  v-model="petForm.jenis_id"
+                  :options="animalTypeOptions"
+                  label="Jenis Hewan"
+                  placeholder="Cari atau pilih jenis hewan"
+                  :error="petErrors.jenis_id"
+                  required></SearchableSelect>
+              </div>
+              <div class="col-md-6 mb-3" v-if="petForm.jenis_id === 'lainnya'">
+                <label for="nama_jenis_baru" class="form-label">Nama Jenis Hewan Baru <span class="text-danger">*</span></label>
+                <input
+                  id="nama_jenis_baru"
+                  v-model="newSpeciesForm.nama_jenis"
+                  type="text"
+                  class="form-control"
+                  placeholder="Masukkan nama jenis hewan baru"
+                  :class="{ 'is-invalid': petErrors.nama_jenis_baru }">
+                <small v-if="petErrors.nama_jenis_baru" class="text-danger">{{ petErrors.nama_jenis_baru }}</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <SearchableSelect
+                  id="jenis_kelamin"
+                  v-model="petForm.jenis_kelamin"
+                  :options="['Jantan', 'Betina'].map(g => ({ id: g, label: g }))"
+                  label="Jenis Kelamin"
+                  placeholder="Cari atau pilih jenis kelamin"
+                  :error="petErrors.jenis_kelamin"
+                  required></SearchableSelect>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="ciri_fisik" class="form-label">Ciri Fisik / Warna</label>
+                <input
+                  id="ciri_fisik"
+                  v-model="petForm.ciri_fisik"
+                  type="text"
+                  class="form-control"
+                  placeholder="Masukkan ciri fisik atau warna">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="usia" class="form-label">Usia (Tahun)</label>
+                <input
+                  id="usia"
+                  v-model.number="petForm.usia"
+                  type="number"
+                  class="form-control"
+                  placeholder="Masukkan usia dalam tahun"
+                  :class="{ 'is-invalid': petErrors.usia }">
+                <small v-if="petErrors.usia" class="text-danger">{{ petErrors.usia }}</small>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary" @click="currentStep = 1" :disabled="isSubmittingPet">
+                <i class="fa fa-arrow-left me-1"></i>Kembali
+              </button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmittingPet">
+                <span v-if="!isSubmittingPet"><i class="fa fa-check me-1"></i>Selesai Registrasi</span>
+                <span v-else>
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Memproses...
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Success -->
+  <div class="row" v-if="currentStep === 3">
+    <div class="col-lg-6 mx-auto">
+      <div class="card text-center">
+        <div class="card-body p-5">
+          <div class="mb-4">
+            <i class="fa fa-check-circle text-success" style="font-size: 5rem;"></i>
+          </div>
+          <h5 class="card-title mb-3">Registrasi Berhasil!</h5>
+          <p class="text-secondary mb-4">
+            Data pemilik dan hewan berhasil terdaftar dalam sistem.
+          </p>
+
+          <div class="alert alert-info" role="alert">
+            <strong>Ringkasan:</strong>
+            <ul class="text-start mt-2">
+              <li><strong>Pemilik:</strong> {{ successData.ownerName }}</li>
+              <li><strong>Hewan:</strong> {{ successData.petName }}</li>
+              <li><strong>Spesies:</strong> {{ successData.species }}</li>
+            </ul>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-center">
+            <button class="btn btn-primary" @click="resetForm">
+              <i class="fa fa-plus me-1"></i>Daftar Hewan Lagi
+            </button>
+            <Link :href="route('dashboard')" class="btn btn-secondary">
+              <i class="fa fa-home me-1"></i>Kembali ke Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
-<script>
-import axios from 'axios';
-import AdminDesktopNav from '@/views/oneTimeUseComponents/AdminDeskNav.vue';
-import AdminMobileNav from '@/views/oneTimeUseComponents/AdminMobileNav.vue';
-import AdminTopNav from '@/views/oneTimeUseComponents/AdminTopNav.vue';
+<script setup>
+import { Link, usePage, router } from '@inertiajs/vue3';
+import { ref, reactive, onMounted, inject, computed } from 'vue';
+import Layout from '@/Layouts/Layout.vue';
+import SearchableSelect from '@/Components/SearchableSelect.vue';
 
-export default {
-  components: {
-    AdminDesktopNav,
-    AdminMobileNav,
-    AdminTopNav,
-  },
+defineOptions({ layout: Layout })
 
-  data() {
-    return {
-      showAside: false,
-      currentStep: 1,
+const addNotification = inject('addNotification');
 
-      ownerForm: {
-        id: null,
-        nama_lengkap: '',
-        nomor_telepon: '',
-        alamat: '',
-      },
-      ownerErrors: {
-        nama_lengkap: '',
-        alamat: '',
-        nomor_telepon: ''
-      },
+const page = usePage();
 
-      petForm: {
-        id: null,
-        pemilik_id: null,
-        jenis_id: 1,
-        nama_hewan: '',
-        jenis_kelamin: '',
-        usia: null,
-        ciri_fisik: '',
-        birthDate: ''
-      },
-      petErrors: {
-        pemilik_id: '',
-        nama_hewan: '',
-        jenis_id: '',
-        jenis_kelamin: '',
-        usia: ''
-      },
+const currentStep = ref(1);
 
-      successData: {
-        ownerName: '',
-        petName: '',
-        species: ''
-      },
+const animalTypes = ref(page.props.animalTypes || []);
+const owners = ref(page.props.owners || []);
 
-      // Sample data - replace with API calls
-      owners: [
-        { id: 1, nama_lengkap: 'Budi Santoso', alamat: 'Jl. Merdeka No. 123', nomor_telepon: '08123456789' },
-        { id: 2, nama_lengkap: 'Siti Rahayu', alamat: 'Jl. Ahmad Yani No. 456', nomor_telepon: '08987654321' },
-        { id: 3, nama_lengkap: 'Ahmad Wijaya', alamat: 'Jl. Sudirman No. 789', nomor_telepon: '08765432109' },
-      ]
-    };
-  },
+const ownerOptions = computed(() => {
+  return owners.value.map(owner => ({
+    id: owner.id,
+    label: owner.nama_lengkap
+  }));
+});
 
-  mounted() {
-    document.title = 'Registrasi - Intelligent System';
-  },
-
-  methods: {
-    validateOwnerForm() {
-      this.ownerErrors = {};
-
-      if (!this.ownerForm.nomor_telepon.trim()) {
-        this.ownerErrors.nomor_telepon = 'No. Telepon/WhatsApp wajib diisi';
-      }
-
-      if (this.ownerForm.nama_lengkap.trim() && !this.ownerForm.alamat.trim()) {
-        this.ownerErrors.alamat = 'Alamat tidak boleh kosong jika mengisi nama';
-      }
-
-      return Object.keys(this.ownerErrors).length === 0;
-    },
-
-    submitOwner() {
-      if (!this.validateOwnerForm()) return;
-
-      // Check if owner already exists by phone
-      const existingOwner = this.owners.find(o =>
-        o.nomor_telepon === this.ownerForm.nomor_telepon
-      );
-
-      if (!existingOwner && this.ownerForm.nama_lengkap.trim()) {
-        // Create new owner
-        const newOwner = {
-          id: Math.max(...this.owners.map(o => o.id), 0) + 1,
-          nama_lengkap: this.ownerForm.nama_lengkap,
-          alamat: this.ownerForm.alamat,
-          nomor_telepon: this.ownerForm.nomor_telepon
-        };
-        this.owners.push(newOwner);
-        this.ownerForm.id = newOwner.id;
-      } else if (existingOwner) {
-        this.ownerForm.id = existingOwner.id;
-      }
-
-      // Store owner ID for pet form
-      this.petForm.pemilik_id = this.ownerForm.id;
-
-      // Move to step 2
-      this.currentStep = 2;
-    },
-
-    skipOwnerForm() {
-      this.currentStep = 2;
-    },
-
-    validatePetForm() {
-      this.petErrors = {};
-
-      if (!this.petForm.nama_hewan.trim()) {
-        this.petErrors.nama_hewan = 'Nama hewan wajib diisi';
-      }
-
-      if (!this.petForm.jenis_id) {
-        this.petErrors.jenis_id = 'Jenis hewan wajib dipilih';
-      }
-
-      if (!this.petForm.jenis_kelamin) {
-        this.petErrors.jenis_kelamin = 'Jenis kelamin wajib dipilih';
-      }
-
-      return Object.keys(this.petErrors).length === 0;
-    },
-
-    calculateAge() {
-      if (!this.petForm.birthDate) return;
-
-      const birthDate = new Date(this.petForm.birthDate);
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
-
-      this.petForm.usia = age > 0 ? age : 0;
-    },
-
-    submitPet() {
-      if (!this.validatePetForm()) return;
-
-      // Get owner name from selected owner in form
-      const owner = this.owners.find(o => o.nama_lengkap === this.ownerForm.nama_lengkap);
-
-      if (!owner) {
-        this.petErrors.pemilik_id = 'Nama pemilik tidak ditemukan';
-        return;
-      }
-
-      // Save success data
-      this.successData = {
-        ownerName: owner.nama_lengkap,
-        petName: this.petForm.nama_hewan,
-        species: this.getSpeciesName(this.petForm.jenis_id)
-      };
-
-      // Move to success step
-      this.currentStep = 3;
-
-      // In real app, save to database here
-      console.log('Owner registered:', this.ownerForm);
-      console.log('Pet registered:', this.petForm);
-    },
-
-    getSpeciesName(speciesId) {
-      const speciesMap = {
-        '1': 'Anjing',
-        '2': 'Kucing',
-        '3': 'Burung',
-        '4': 'Kelinci',
-        '5': 'Lainnya'
-      };
-      return speciesMap[speciesId] || 'Lainnya';
-    },
-
-    resetForm() {
-      this.currentStep = 1;
-      this.ownerForm = {
-        id: null,
-        nama_lengkap: '',
-        nomor_telepon: '',
-        alamat: ''
-      };
-      this.petForm = {
-        id: null,
-        pemilik_id: null,
-        jenis_id: 1,
-        nama_hewan: '',
-        jenis_kelamin: '',
-        usia: null,
-        ciri_fisik: '',
-        birthDate: ''
-      };
-      this.ownerErrors = {};
-      this.petErrors = {};
+const animalTypeOptions = computed(() => {
+  return [
+    ...animalTypes.value.map(jenis => ({
+      id: jenis.id,
+      label: jenis.nama_jenis
+    })),
+    {
+      id: 'lainnya',
+      label: 'Lainnya'
     }
+  ];
+});
+
+const ownerForm = reactive({
+  id: null,
+  nama_lengkap: '',
+  nomor_telepon: '',
+  alamat: '',
+});
+
+const ownerErrors = reactive({
+  nama_lengkap: '',
+  alamat: '',
+  nomor_telepon: ''
+});
+
+const petForm = reactive({
+  id: null,
+  pemilik_id: null,
+  jenis_id: null,
+  nama_hewan: '',
+  jenis_kelamin: '',
+  usia: null,
+  ciri_fisik: '',
+});
+
+const petErrors = reactive({
+  pemilik_id: '',
+  nama_hewan: '',
+  jenis_id: '',
+  jenis_kelamin: '',
+  usia: '',
+  nama_jenis_baru: ''
+});
+
+const newSpeciesForm = reactive({
+  nama_jenis: ''
+});
+
+const isSubmittingOwner = ref(false);
+const isSubmittingPet = ref(false);
+
+const successData = reactive({
+  ownerName: '',
+  petName: '',
+  species: ''
+});
+
+function submitOwner() {
+  isSubmittingOwner.value = true;
+
+  const payload = {
+    nama_lengkap: ownerForm.nama_lengkap,
+    nomor_telepon: ownerForm.nomor_telepon,
+    alamat: ownerForm.alamat
+  };
+
+  fetch(route('pemilik.register'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+    },
+    body: JSON.stringify(payload)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      owners.value.push(data.owner);
+      petForm.pemilik_id = data.owner_id;
+      console.log('Owner registered successfully:', data.owner);
+      addNotification('success', data.message || 'Data pemilik berhasil disimpan');
+      resetOwnerForm();
+      currentStep.value = 2;
+    } else {
+      if (data.errors) {
+        Object.keys(data.errors).forEach(key => {
+          if (ownerErrors.hasOwnProperty(key)) {
+            ownerErrors[key] = data.errors[key][0] || data.errors[key];
+          }
+        });
+      } else {
+        addNotification('danger', data.message || 'Gagal menyimpan data pemilik');
+      }
+    }
+    isSubmittingOwner.value = false;
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    addNotification('danger', 'Terjadi kesalahan saat menyimpan data');
+    isSubmittingOwner.value = false;
+  });
+}
+
+function skipOwnerForm() {
+  currentStep.value = 2;
+}
+
+// function calculateAge() {
+//   if (!petForm.birthDate) return;
+
+//   const birthDate = new Date(petForm.birthDate);
+//   const today = new Date();
+//   let age = today.getFullYear() - birthDate.getFullYear();
+//   const monthDiff = today.getMonth() - birthDate.getMonth();
+
+//   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+//     age--;
+//   }
+
+//   petForm.usia = age > 0 ? age : 0;
+// }
+
+function submitPet() {
+  isSubmittingPet.value = true;
+
+  const payload = {
+    pemilik_id: petForm.pemilik_id,
+    nama_hewan: petForm.nama_hewan,
+    jenis_id: petForm.jenis_id,
+    jenis_kelamin: petForm.jenis_kelamin,
+    usia: petForm.usia,
+    ciri_fisik: petForm.ciri_fisik,
+    nama_jenis_baru: petForm.jenis_id === 'lainnya' ? newSpeciesForm.nama_jenis : null
+  };
+
+  fetch(route('hewan.register'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+    },
+    body: JSON.stringify(payload)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      const selectedOwner = owners.value.find(o => o.id === petForm.pemilik_id);
+      successData.ownerName = selectedOwner?.nama_lengkap || 'Pemilik';
+      successData.petName = petForm.nama_hewan;
+      successData.species = data.species_name || getSpeciesName(petForm.jenis_id);
+      addNotification('success', data.message || 'Data hewan berhasil didaftarkan');
+      currentStep.value = 3;
+    } else {
+      if (data.errors) {
+        Object.keys(data.errors).forEach(key => {
+          if (petErrors.hasOwnProperty(key)) {
+            petErrors[key] = data.errors[key][0] || data.errors[key];
+          }
+        });
+      } else {
+        addNotification('danger', data.message || 'Gagal menyimpan data hewan');
+      }
+    }
+    isSubmittingPet.value = false;
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    addNotification('danger', 'Terjadi kesalahan saat menyimpan data');
+    isSubmittingPet.value = false;
+  });
+}
+
+function getSpeciesName(speciesId) {
+  if (speciesId === 'lainnya') {
+    return 'Lainnya';
   }
-};
+  const species = page.props.jenisHewan.find(j => j.id === speciesId);
+  return species ? species.nama_jenis : 'Lainnya';
+}
+
+function resetOwnerForm() {
+  Object.assign(ownerForm, { id: null, nama_lengkap: '', nomor_telepon: '', alamat: '' });
+  Object.keys(ownerErrors).forEach(key => ownerErrors[key] = '');
+}
+
+function resetForm() {
+  currentStep.value = 1;
+  Object.assign(ownerForm, { id: null, nama_lengkap: '', nomor_telepon: '', alamat: '' });
+  Object.assign(petForm, { id: null, pemilik_id: null, jenis_id: 1, nama_hewan: '', jenis_kelamin: '', usia: null, ciri_fisik: '', birthDate: '' });
+  Object.keys(ownerErrors).forEach(key => ownerErrors[key] = '');
+  Object.keys(petErrors).forEach(key => petErrors[key] = '');
+  Object.assign(newSpeciesForm, { nama_jenis: '' });
+}
+
+
 </script>
+
 
 <style scoped>
 .step-indicator {

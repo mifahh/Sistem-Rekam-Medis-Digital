@@ -13,12 +13,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
+    ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    // Guest only (forgot password dari login page)
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-        ->name('password.request');
+    ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');

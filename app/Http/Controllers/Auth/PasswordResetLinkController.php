@@ -32,6 +32,12 @@ class PasswordResetLinkController extends Controller
     {
         // Jika email tidak ada di request, ambil dari user session
         $email = $request->input('email') ?? $request->user()->email;
+        if (!$email) {
+            throw ValidationException::withMessages([
+                'email' => ['Email harus diisi'],
+                'error' => ['Email tidak valid atau belum terverifikasi'],
+            ]);
+        }
         $request->merge(['email' => $email]);
 
         $request->validate([
@@ -59,6 +65,8 @@ class PasswordResetLinkController extends Controller
 
         throw ValidationException::withMessages([
             'email' => [trans($status)],
+            'error' => [trans($status)]
+            // 'password_reset' => ['Gagal mengirim link reset password. Silakan coba lagi.']
         ]);
     }
 }

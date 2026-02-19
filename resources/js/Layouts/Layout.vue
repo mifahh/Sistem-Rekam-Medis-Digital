@@ -11,8 +11,22 @@
       <div class="container-fluid py-4">
         <!-- Alert Notification Container -->
         <div class="alert-notification-container">
-          <Alert type="success" :message="$page.props.flash.success" @close="$page.props.flash.success = null" />
-          <Alert type="danger" :message="$page.props.flash.error" @close="$page.props.flash.error = null" />
+          <Alert
+            v-for="notif in notifications"
+            :key="notif.id"
+            :type="notif.type"
+            :message="notif.message"
+            @close="removeNotification(notif.id)" />
+          <Alert
+            v-if="$page.props.flash.success"
+            type="success"
+            :message="$page.props.flash.success"
+            @close="$page.props.flash.success = null" />
+          <Alert
+            v-if="$page.props.flash.error"
+            type="danger"
+            :message="$page.props.flash.error"
+            @close="$page.props.flash.error = null" />
         </div>
         <!-- Statistics Cards -->
         <slot></slot>
@@ -26,9 +40,41 @@
 import AdminSideNav from '@/Layouts/Components/Dashboard/SideNav.vue';
 import AdminTopNav from '@/Layouts/Components/Dashboard/TopNav.vue';
 import Alert from '@/Components/Alert.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted, provide } from 'vue';
 
-const showAside = ref(true);
+const showAside = ref(typeof window !== 'undefined' ? window.innerWidth >= 992 : true);
+
+const notifications = ref([]);
+
+const handleResize = () => {
+  showAside.value = window.innerWidth >= 992;
+};
+
+const addNotification = (type, message) => {
+  if (!message) return;
+
+  const id = Date.now();
+  notifications.value.push({ id, type, message });
+
+  // Auto-dismiss setelah 5 detik
+  setTimeout(() => {
+    removeNotification(id);
+  }, 10000);
+};
+
+const removeNotification = (id) => {
+  notifications.value = notifications.value.filter(n => n.id !== id);
+};
+
+provide('addNotification', addNotification);
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+});
 </script>
 
 <style scoped>
