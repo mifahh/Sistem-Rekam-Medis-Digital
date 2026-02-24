@@ -15,10 +15,23 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        $messages = [
+            'required' => ':attribute wajib diisi, tidak boleh kosong',
+            'min' => ':attribute minimal :min karakter',
+            'exists' => ':attribute tidak terdaftar dalam sistem',
+            'email' => ':attribute harus berupa email yang valid',
+        ];
+
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
-        ]);
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/',
+                'confirmed',
+            ],
+        ], $messages);
 
         $request->user()->update([
             'password' => Hash::make($validated['password']),

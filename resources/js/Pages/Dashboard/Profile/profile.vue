@@ -146,6 +146,11 @@
                   <div v-if="emailErrors.email" class="invalid-feedback d-block">
                     {{ emailErrors.email }}
                   </div>
+                  <label for="current_password" class="form-label">Password</label>
+                  <input id="current_password" v-model="emailForm.current_password" type="password" class="form-control" :class="{ 'is-invalid': emailErrors.current_password }" placeholder="Masukkan password">
+                  <div v-if="emailErrors.current_password" class="invalid-feedback d-block">
+                    {{ emailErrors.current_password }}
+                  </div>
                   <small class="text-muted d-block mt-2">
                     Link verifikasi akan dikirim ke email baru Anda
                   </small>
@@ -220,6 +225,7 @@ const contactsErrors = computed(() => contactsForm.errors);
 
 const emailForm = useForm({
   email: '',
+  current_password:'',
 });
 const emailErrors = computed(() => emailForm.errors);
 
@@ -249,6 +255,28 @@ function validateContactForm() {
   return isValid
 }
 
+function validateEmailForm() {
+  let isValid = true
+
+  // Validasi nama
+  if (!emailForm.email?.trim()) {
+    emailForm.errors.email = 'Email tidak boleh kosong.'
+    isValid = false
+  } else {
+    emailForm.errors.email = ''
+  }
+
+  // Validasi nomor telepon
+  if (!emailForm.current_password?.trim()) {
+    emailForm.errors.current_password = 'Password tidak boleh kosong.'
+    isValid = false
+  } else {
+    emailForm.errors.current_password = ''
+  }
+
+  return isValid
+}
+
 
 function saveContacts() {
   if(!validateContactForm()) {
@@ -272,6 +300,10 @@ function cancelEditContacts() {
 }
 
 function saveEmail() {
+  if(!validateEmailForm()) {
+    return
+  }
+
   emailForm.patch(route('profile.update'), {
     preserveScroll: true,
     onError: (error) => {

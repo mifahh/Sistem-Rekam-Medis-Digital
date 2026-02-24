@@ -13,11 +13,10 @@ use Inertia\Response;
 class AnimalOwnerController extends Controller
 {
     /**
-     * newly created owner in storage.
+     * Store newly created owner in storage.
      */
-    public function create(Request $request)
+    public function store(Request $request)
     {
-
         try {
             $messages = [
                 'required' => ':attribute wajib diisi',
@@ -32,13 +31,13 @@ class AnimalOwnerController extends Controller
                 'nomor_telepon' => 'required|string|max:20|unique:pemilik,nomor_telepon|regex:/^08[0-9]{8,11}$/',
                 'alamat' => 'required|string|max:255',
             ], $messages);
+
             $owner = Pemilik::create($validated);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Data pemilik berhasil ditambahkan',
                 'owner' => $owner,
-                'owner_id' => $owner->id,
             ], 201);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
@@ -53,21 +52,78 @@ class AnimalOwnerController extends Controller
         }
     }
 
+    /**
+     * Get all owners data
+     */
     public function getData()
     {
-        return Pemilik::all();
+        try {
+            return Pemilik::all();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
-    public function update(Request $request): RedirectResponse
+    /**
+     * Update owner data
+     */
+    public function update(Request $request, Pemilik $pemilik)
     {
+        try {
+            $messages = [
+                'required' => ':attribute wajib diisi',
+                'max' => ':attribute tidak boleh lebih dari :max karakter',
+                'unique' => ':attribute sudah terdaftar dalam sistem',
+                'string' => ':attribute harus berupa teks',
+                'regex' => ':attribute tidak valid',
+            ];
 
-        return back();
+            $validated = $request->validate([
+                'nama_lengkap' => 'required|string|max:255|regex:/^[A-Za-z\s]+$/',
+                'nomor_telepon' => 'required|string|max:20|unique:pemilik,nomor_telepon,' . $pemilik->id . '|regex:/^08[0-9]{8,11}$/',
+                'alamat' => 'required|string|max:255',
+            ], $messages);
+
+            $pemilik->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data pemilik berhasil diperbarui',
+                'owner' => $pemilik
+            ], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat memperbarui data: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
-    public function destroy(Request $request): RedirectResponse
+    /**
+     * Delete owner data
+     */
+    public function destroy(Pemilik $pemilik)
     {
+        try {
+            $pemilik->delete();
 
-        return redirect('/');
+            return response()->json([
+                'success' => true,
+                'message' => 'Data pemilik berhasil dihapus'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
+            ], 500);
+        }
     }
-
 }

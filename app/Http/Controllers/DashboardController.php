@@ -13,8 +13,13 @@ class DashboardController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function index(): Response
+    public function index(Request $request)
     {
+        // Super admin only has kelola-akun, no dashboard
+        if ($request->user()->role === 'super_admin') {
+            return redirect()->route('kelola-akun');
+        }
+
         return Inertia::render('Dashboard/index');
     }
 

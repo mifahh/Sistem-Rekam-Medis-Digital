@@ -9,8 +9,8 @@
         </div> -->
     <div class="collapse sidestbar-collapse  w-auto mt-1" id="sidenavbar-collapse-main">
       <ul class="sidestbar-nav">
-        <!-- Ganti Role -->
-        <li class="nav-item has-treeview">
+        <!-- Ganti Role (hidden for super_admin) -->
+        <li v-if="currentRole !== 'super_admin'" class="nav-item has-treeview">
           <a class="nav-link" href="#" @click.prevent="toggleMenu('changeRole')" style="cursor: pointer;">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
@@ -46,7 +46,7 @@
         <hr class="horizontal dark mb-0">
 
 
-        <li class="nav-item">
+        <li v-if="currentRole !== 'super_admin'" class="nav-item">
           <Link class="nav-link" :href="route('dashboard')" :class="{ active: page.url === '/dashboard' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
@@ -57,7 +57,7 @@
         </li>
 
         <!-- Search -->
-        <li class="nav-item">
+        <li v-if="currentRole !== 'super_admin'" class="nav-item">
           <Link class="nav-link" :href="route('search')" :class="{ active: page.url === '/search' }">
             <div
               class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
@@ -67,7 +67,7 @@
           </Link>
         </li>
 
-        <hr class="horizontal dark mt-0">
+        <hr v-if="currentRole !== 'super_admin'" class="horizontal dark mt-0">
 
         <!-- Menu untuk STAFF -->
         <template v-if="currentRole === 'staff' || currentRole === null">
@@ -158,6 +158,19 @@
                 </Link>
               </li>
             </ul>
+          </li>
+        </template>
+
+        <!-- Menu untuk SUPER ADMIN -->
+        <template v-if="currentRole === 'super_admin'">
+          <li class="nav-item">
+            <Link class="nav-link" :href="route('kelola-akun')" :class="{ active: page.url === '/kelola-akun' }">
+              <div
+                class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                <i class="fa fa-users text-danger text-sm opacity-10"></i>
+              </div>
+              <span class="nav-link-text ms-1">Kelola Akun</span>
+            </Link>
           </li>
         </template>
       </ul>

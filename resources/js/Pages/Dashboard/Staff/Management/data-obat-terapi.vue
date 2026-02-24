@@ -1,379 +1,470 @@
 <template>
-  <body class="g-sidenavbar-show bg-gray-100">
-    <div class="min-height-300 bg-primary position-absolute w-100"></div>
-    <AdminDesktopNav></AdminDesktopNav>
-    <AdminMobileNav v-if="showAside == true"></AdminMobileNav>
-    <main class="main-content position-relative max-height-vh-100 h-100 border-radius-lg ">
-      <!-- Navbar -->
-      <AdminTopNav @toggle-aside="showAside = $event"></AdminTopNav>
-      <!-- End Navbar -->
-      <div class="container-fluid py-4">
-        <!-- Tabel Terapi/Tindakan -->
-        <div class="row">
-          <div class="col-12">
-            <div class="card mb-4">
-              <div class="card-header pb-0 d-flex justify-content-between align-items-center">
-                <h6>Tabel Terapi / Tindakan</h6>
-                <!-- <button @click="openAddTherapyModal" class="btn btn-sm btn-primary">
-                  <i class="fa fa-plus"></i> Tambah Terapi
-                </button> -->
-              </div>
-              <div class="card-body px-0 pt-0 pb-2">
-                <div class="table-responsive p-3">
-                  <DataTableVue :data="therapies" :columns="therapyColumns" :options="therapyOptions" class="table table-striped align-items-center mb-0"></DataTableVue>
-                </div>
-              </div>
-            </div>
-          </div>
+  <!-- Tabel Terapi/Tindakan -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+          <h6>Tabel Tindakan/Terapi</h6>
+          <button @click="openAddTherapyModal" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Tambah Tindakan
+          </button>
         </div>
-
-        <!-- Tabel Obat -->
-        <div class="row">
-          <div class="col-12">
-            <div class="card mb-4">
-              <div class="card-header pb-0 d-flex justify-content-between align-items-center">
-                <h6>Tabel Obat</h6>
-                <!-- <button @click="openAddDrugModal" class="btn btn-sm btn-primary">
-                  <i class="fa fa-plus"></i> Tambah Obat
-                </button> -->
-              </div>
-              <div class="card-body px-0 pt-0 pb-2">
-                <div class="table-responsive p-3">
-                  <DataTableVue :data="drugs" :columns="drugColumns" :options="drugOptions" class="table table-striped align-items-center mb-0"></DataTableVue>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Modal Terapi -->
-    <div class="modal fade" :class="{ show: showTherapyModal }" :style="{ display: showTherapyModal ? 'block' : 'none' }" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ therapyMode === 'add' ? 'Tambah Terapi' : 'Edit Terapi' }}</h5>
-            <button type="button" class="btn-close" @click="closeTherapyModal"></button>
-          </div>
-          <div class="modal-body">
-            <form>
-              <div class="mb-3">
-                <label class="form-label">Nama Tindakan</label>
-                <input v-model="therapyForm.name" type="text" class="form-control" placeholder="Masukkan nama tindakan">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Deskripsi</label>
-                <textarea v-model="therapyForm.description" class="form-control" rows="3" placeholder="Masukkan deskripsi"></textarea>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Harga</label>
-                <input v-model.number="therapyForm.price" type="number" class="form-control" placeholder="Masukkan harga">
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeTherapyModal">Batal</button>
-            <button type="button" class="btn btn-primary" @click="saveTherapy">Simpan</button>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-3">
+            <DataTableVue :data="therapies" :columns="therapyColumns" :options="therapyOptions_table" class="table table-striped align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
     </div>
-    <div v-if="showTherapyModal" class="modal-backdrop fade show"></div>
+  </div>
 
-    <!-- Modal Obat -->
-    <div class="modal fade" :class="{ show: showDrugModal }" :style="{ display: showDrugModal ? 'block' : 'none' }" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ drugMode === 'add' ? 'Tambah Obat' : 'Edit Obat' }}</h5>
-            <button type="button" class="btn-close" @click="closeDrugModal"></button>
-          </div>
-          <div class="modal-body">
-            <form>
-              <div class="mb-3">
-                <label class="form-label">Nama Obat</label>
-                <input v-model="drugForm.name" type="text" class="form-control" placeholder="Masukkan nama obat">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Deskripsi</label>
-                <textarea v-model="drugForm.description" class="form-control" rows="3" placeholder="Masukkan deskripsi"></textarea>
-              </div>
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Satuan</label>
-                  <input v-model="drugForm.unit" type="text" class="form-control" placeholder="Contoh: Tablet, ml">
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Harga</label>
-                  <input v-model.number="drugForm.price" type="number" class="form-control" placeholder="Masukkan harga">
-                </div>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeDrugModal">Batal</button>
-            <button type="button" class="btn btn-primary" @click="saveDrug">Simpan</button>
+  <!-- Tabel Obat -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+          <h6>Tabel Obat</h6>
+          <button @click="openAddDrugModal" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Tambah Obat
+          </button>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-3">
+            <DataTableVue :data="drugs" :columns="drugColumns" :options="drugOptions_table" class="table table-striped align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
     </div>
-    <div v-if="showDrugModal" class="modal-backdrop fade show"></div>
+  </div>
 
-    <!-- Modal Delete Confirmation -->
-    <div class="modal fade" :class="{ show: showDeleteModal }" :style="{ display: showDeleteModal ? 'block' : 'none' }" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Konfirmasi Hapus</h5>
-            <button type="button" class="btn-close" @click="closeDeleteModal"></button>
-          </div>
-          <div class="modal-body">
-            <p>Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeDeleteModal">Batal</button>
-            <button type="button" class="btn btn-danger" @click="confirmDelete">Hapus</button>
-          </div>
+  <!-- Modal Tindakan -->
+  <Modal
+    :show="showTherapyModal"
+    :title="therapyMode === 'create' ? 'Tambah Tindakan' : 'Edit Tindakan'"
+    :mode="therapyMode"
+    size="lg"
+    @close="closeTherapyModal"
+    @confirm="saveTherapy"
+    :primary-button-text="isSubmittingTherapy ? 'Menyimpan...' : (therapyMode === 'create' ? 'Simpan' : 'Perbarui')"
+  >
+    <form @submit.prevent="saveTherapy">
+      <div class="mb-3">
+        <label class="form-label">Nama Tindakan</label>
+        <input
+          v-model="therapyForm.nama_tindakan"
+          type="text"
+          class="form-control"
+          :class="{ 'is-invalid': therapyErrors.nama_tindakan }"
+          placeholder="Contoh: Vaksin Rabies"
+          :disabled="isSubmittingTherapy"
+        >
+        <small v-if="therapyErrors.nama_tindakan" class="text-danger d-block mt-1">{{ therapyErrors.nama_tindakan }}</small>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Deskripsi</label>
+        <textarea
+          v-model="therapyForm.deskripsi"
+          class="form-control"
+          rows="3"
+          placeholder="Masukkan deskripsi tindakan"
+          :disabled="isSubmittingTherapy"
+        ></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Harga</label>
+        <input
+          v-model.number="therapyForm.harga_dasar"
+          type="number"
+          class="form-control"
+          :class="{ 'is-invalid': therapyErrors.harga_dasar }"
+          placeholder="Contoh: 150000"
+          min="0"
+          :disabled="isSubmittingTherapy"
+        >
+        <small v-if="therapyErrors.harga_dasar" class="text-danger d-block mt-1">{{ therapyErrors.harga_dasar }}</small>
+      </div>
+    </form>
+  </Modal>
+
+  <!-- Modal Obat -->
+  <Modal
+    :show="showDrugModal"
+    :title="drugMode === 'create' ? 'Tambah Obat' : 'Edit Obat'"
+    :mode="drugMode"
+    size="lg"
+    @close="closeDrugModal"
+    @confirm="saveDrug"
+    :primary-button-text="isSubmittingDrug ? 'Menyimpan...' : (drugMode === 'create' ? 'Simpan' : 'Perbarui')"
+  >
+    <form @submit.prevent="saveDrug">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Nama Obat</label>
+          <input
+            v-model="drugForm.nama_obat"
+            type="text"
+            class="form-control"
+            :class="{ 'is-invalid': drugErrors.nama_obat }"
+            placeholder="Contoh: Amoxicillin"
+            :disabled="isSubmittingDrug"
+          >
+          <small v-if="drugErrors.nama_obat" class="text-danger d-block mt-1">{{ drugErrors.nama_obat }}</small>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Satuan</label>
+          <input
+            v-model="drugForm.satuan"
+            type="text"
+            class="form-control"
+            :class="{ 'is-invalid': drugErrors.satuan }"
+            placeholder="Contoh: Tablet, Botol, Tube"
+            :disabled="isSubmittingDrug"
+          >
+          <small v-if="drugErrors.satuan" class="text-danger d-block mt-1">{{ drugErrors.satuan }}</small>
         </div>
       </div>
-    </div>
-    <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
-  </body>
+      <div class="mb-3">
+        <label class="form-label">Harga per Satuan</label>
+        <input
+          v-model.number="drugForm.harga_satuan"
+          type="number"
+          class="form-control"
+          :class="{ 'is-invalid': drugErrors.harga_satuan }"
+          placeholder="Contoh: 5000"
+          min="0"
+          :disabled="isSubmittingDrug"
+        >
+        <small v-if="drugErrors.harga_satuan" class="text-danger d-block mt-1">{{ drugErrors.harga_satuan }}</small>
+      </div>
+    </form>
+  </Modal>
+
+  <!-- Modal Delete Confirmation -->
+  <Modal
+    :show="showDeleteModal"
+    title="Konfirmasi Hapus"
+    mode="delete"
+    size="sm"
+    @close="closeDeleteModal"
+    @confirm="confirmDelete"
+    :confirm-message="`Apakah Anda yakin ingin menghapus data ${deleteType === 'therapy' ? 'tindakan' : 'obat'} ini? Data yang dihapus tidak dapat dipulihkan.`"
+  />
 </template>
 
-<script>
-import axios from 'axios';
-import DataTablesCore from 'datatables.net-bs5';
-import DataTableVue from 'datatables.net-vue3';
-// import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
-import AdminDesktopNav from '@/views/oneTimeUseComponents/AdminDeskNav.vue';
-import AdminMobileNav from '@/views/oneTimeUseComponents/AdminMobileNav.vue';
-import AdminTopNav from '@/views/oneTimeUseComponents/AdminTopNav.vue';
+<script setup>
+import DataTablesCore from 'datatables.net-bs5'
+import DataTableVue from 'datatables.net-vue3'
+import { ref, reactive, onMounted, watch } from 'vue'
+import Layout from '@/Layouts/Layout.vue'
+import Modal from '@/Components/Modal.vue'
+import { apiRequest, deleteRequest } from '@/helpers/fetchHelper'
+import { clearErrors, assignErrors } from '@/helpers/formHelper'
+import { useNotification } from '@/helpers/notificationHelper'
+import { getTableOptions } from '@/helpers/datatableHelper'
 
-DataTableVue.use(DataTablesCore);
+defineOptions({ layout: Layout })
 
-export default {
-  components: {
-    AdminDesktopNav,
-    AdminMobileNav,
-    AdminTopNav,
-    DataTableVue,
+DataTableVue.use(DataTablesCore)
+
+const { showNotification } = useNotification()
+
+// State
+const showTherapyModal = ref(false)
+const showDrugModal = ref(false)
+const showDeleteModal = ref(false)
+
+const therapyMode = ref('create')
+const drugMode = ref('create')
+const deleteType = ref(null)
+const deleteId = ref(null)
+
+const isSubmittingTherapy = ref(false)
+const isSubmittingDrug = ref(false)
+
+// Data
+const therapies = ref([])
+const drugs = ref([])
+
+// Forms
+const therapyForm = reactive({
+  id: null,
+  nama_tindakan: '',
+  deskripsi: '',
+  harga_dasar: 0
+})
+
+const therapyErrors = reactive({
+  nama_tindakan: '',
+  harga_dasar: ''
+})
+
+const drugForm = reactive({
+  id: null,
+  nama_obat: '',
+  satuan: '',
+  harga_satuan: 0
+})
+
+const drugErrors = reactive({
+  nama_obat: '',
+  satuan: '',
+  harga_satuan: ''
+})
+
+// Table columns
+const therapyColumns = [
+  { data: 'nama_tindakan', title: 'Nama Tindakan' },
+  { data: 'deskripsi', title: 'Deskripsi' },
+  {
+    data: 'harga_dasar',
+    title: 'Harga',
+    render: (data) => `Rp. ${new Intl.NumberFormat('id-ID').format(data)}`
   },
+  {
+    data: null,
+    title: 'Tindakan',
+    orderable: false,
+    render: (data, type, row) => `
+      <button class="btn btn-sm btn-info m-0 me-2 edit-therapy-btn"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-therapy-btn"><i class="fa fa-trash"></i> Hapus</button>
+    `
+  }
+]
 
-  data() {
-    return {
-      showAside: false,
-      showTherapyModal: false,
-      showDrugModal: false,
-      showDeleteModal: false,
-      therapyMode: 'add',
-      drugMode: 'add',
-      deleteType: null, // 'therapy' atau 'drug'
-      deleteId: null,
-      therapyColumns: [
-        { data: 'name', title: 'Nama Tindakan' },
-        { data: 'description', title: 'Deskripsi' },
-        {
-          data: 'price',
-          title: 'Harga',
-          render: (data) => `Rp. ${new Intl.NumberFormat('id-ID').format(data)}`
-        },
-        {
-          data: null,
-          title: 'Tindakan',
-          orderable: false,
-          render: (data, type, row) => `
-            <button class="btn btn-sm btn-info m-0 me-2"><i class="fa fa-edit"></i> Edit</button>
-            <button class="btn btn-sm btn-danger m-0"><i class="fa fa-trash"></i> Hapus</button>
-          `
-        }
-      ],
-      therapyOptions: {
-        columnDefs: [{ targets: -1, orderable: false }],
-        language: {
-          search: 'Cari:',
-          lengthMenu: 'Tampilkan _MENU_ data',
-          info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
-          infoEmpty: 'Tidak ada data',
-        }
-      },
-      drugColumns: [
-        { data: 'name', title: 'Nama Obat' },
-        { data: 'description', title: 'Deskripsi' },
-        { data: 'unit', title: 'Satuan' },
-        {
-          data: 'price',
-          title: 'Harga',
-          render: (data) => `Rp. ${new Intl.NumberFormat('id-ID').format(data)}`
-        },
-        {
-          data: null,
-          title: 'Tindakan',
-          orderable: false,
-          render: (data, type, row) => `
-            <button class="btn btn-sm btn-info m-0 me-2"><i class="fa fa-edit"></i> Edit</button>
-            <button class="btn btn-sm btn-danger m-0"><i class="fa fa-trash"></i> Hapus</button>
-          `
-        }
-      ],
-      drugOptions: {
-        columnDefs: [{ targets: -1, orderable: false }],
-        language: {
-          search: 'Cari:',
-          lengthMenu: 'Tampilkan _MENU_ data',
-          info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
-          infoEmpty: 'Tidak ada data',
-        }
-      },
+const therapyOptions_table = getTableOptions()
 
-      therapies: [
-        { id: 1, name: 'Vaksin Rabies', description: 'Vaksinasi rabies untuk hewan peliharaan', price: 150000 },
-        { id: 2, name: 'Operasi Minor', description: 'Operasi kecil seperti penjahitan luka', price: 300000 },
-        { id: 3, name: 'Konsultasi', description: 'Konsultasi dengan dokter hewan', price: 75000 },
-        { id: 4, name: 'Grooming', description: 'Perawatan dan pembersihan hewan', price: 200000 },
-      ],
-
-      drugs: [
-        { id: 1, name: 'Amoxicillin', description: 'Antibiotik untuk infeksi', unit: 'Tablet', price: 5000 },
-        { id: 2, name: 'Vitamin B', description: 'Vitamin untuk kesehatan umum', unit: 'Botol', price: 35000 },
-        { id: 3, name: 'Antiparasit', description: 'Obat untuk parasit internal', unit: 'Tablet', price: 25000 },
-        { id: 4, name: 'Salep Antibiotik', description: 'Salep untuk luka eksternal', unit: 'Tube', price: 15000 },
-      ],
-
-      therapyForm: {
-        id: null,
-        name: '',
-        description: '',
-        price: 0,
-      },
-
-      drugForm: {
-        id: null,
-        name: '',
-        description: '',
-        unit: '',
-        price: 0,
-      },
-    };
+const drugColumns = [
+  { data: 'nama_obat', title: 'Nama Obat' },
+  { data: 'satuan', title: 'Satuan' },
+  {
+    data: 'harga_satuan',
+    title: 'Harga',
+    render: (data) => `Rp. ${new Intl.NumberFormat('id-ID').format(data)}`
   },
+  {
+    data: null,
+    title: 'Tindakan',
+    orderable: false,
+    render: (data, type, row) => `
+      <button class="btn btn-sm btn-info m-0 me-2 edit-drug-btn"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-drug-btn"><i class="fa fa-trash"></i> Hapus</button>
+    `
+  }
+]
 
-  mounted() {
-    document.title = 'Manajemen Obat dan Terapi - Intelligent system';
-  },
+const drugOptions_table = getTableOptions()
 
-  methods: {
-    formatCurrency(value) {
-      return new Intl.NumberFormat('id-ID').format(value);
-    },
+// Lifecycle
+onMounted(() => {
+  document.title = 'Manajemen Obat dan Terapi - Intelligent system'
+  loadData()
+})
 
-    // Therapy Methods
-    openAddTherapyModal() {
-      this.therapyMode = 'add';
-      this.therapyForm = { id: null, name: '', description: '', price: 0 };
-      this.showTherapyModal = true;
-    },
+// Watch untuk table actions
+watch([therapies, drugs], () => {
+  setTimeout(() => {
+    attachTableListeners()
+  }, 0)
+}, { deep: true })
 
-    editTherapy(therapy) {
-      this.therapyMode = 'edit';
-      this.therapyForm = { ...therapy };
-      this.showTherapyModal = true;
-    },
+// Methods
+function loadData() {
+  fetch(route('tindakan.getData'))
+    .then(res => res.json())
+    .then(data => {
+      therapies.value = data
+    })
+    .catch(err => console.error('Error loading therapies:', err))
 
-    closeTherapyModal() {
-      this.showTherapyModal = false;
-      this.therapyForm = { id: null, name: '', description: '', price: 0 };
-    },
+  fetch(route('obat.getData'))
+    .then(res => res.json())
+    .then(data => {
+      drugs.value = data
+    })
+    .catch(err => console.error('Error loading drugs:', err))
+}
 
-    saveTherapy() {
-      if (!this.therapyForm.name.trim()) {
-        alert('Nama tindakan tidak boleh kosong');
-        return;
-      }
+function attachTableListeners() {
+  // Therapy table listeners
+  document.querySelectorAll('.edit-therapy-btn').forEach((btn, idx) => {
+    btn.onclick = () => editTherapy(therapies.value[idx])
+  })
+  document.querySelectorAll('.delete-therapy-btn').forEach((btn, idx) => {
+    btn.onclick = () => deleteTherapy(therapies.value[idx])
+  })
 
-      if (this.therapyMode === 'add') {
-        this.therapyForm.id = Math.max(...this.therapies.map(t => t.id), 0) + 1;
-        this.therapies.push({ ...this.therapyForm });
+  // Drug table listeners
+  document.querySelectorAll('.edit-drug-btn').forEach((btn, idx) => {
+    btn.onclick = () => editDrug(drugs.value[idx])
+  })
+  document.querySelectorAll('.delete-drug-btn').forEach((btn, idx) => {
+    btn.onclick = () => deleteDrug(drugs.value[idx])
+  })
+}
+
+// Therapy modal methods
+function openAddTherapyModal() {
+  therapyMode.value = 'create'
+  Object.assign(therapyForm, { id: null, nama_tindakan: '', deskripsi: '', harga_dasar: 0 })
+  clearErrors(therapyErrors)
+  showTherapyModal.value = true
+}
+
+function editTherapy(therapy) {
+  therapyMode.value = 'update'
+  Object.assign(therapyForm, therapy)
+  clearErrors(therapyErrors)
+  showTherapyModal.value = true
+}
+
+function closeTherapyModal() {
+  showTherapyModal.value = false
+  Object.assign(therapyForm, { id: null, nama_tindakan: '', deskripsi: '', harga_dasar: 0 })
+  clearErrors(therapyErrors)
+}
+
+function saveTherapy() {
+  if (isSubmittingTherapy.value) return
+
+  isSubmittingTherapy.value = true
+  clearErrors(therapyErrors)
+
+  const endpoint = therapyMode.value === 'create'
+    ? route('tindakan.store')
+    : route('tindakan.update', therapyForm.id)
+
+  const method = therapyMode.value === 'create' ? 'POST' : 'PUT'
+
+  const payload = {
+    nama_tindakan: therapyForm.nama_tindakan,
+    deskripsi: therapyForm.deskripsi,
+    harga_dasar: therapyForm.harga_dasar
+  }
+
+  apiRequest(endpoint, method, payload)
+  .then(data => {
+    if (data.success) {
+      loadData()
+      closeTherapyModal()
+      showNotification('success', data.message || 'Data tindakan berhasil disimpan')
+    } else {
+      if (data.errors) {
+        assignErrors(therapyErrors, data.errors)
       } else {
-        const index = this.therapies.findIndex(t => t.id === this.therapyForm.id);
-        if (index !== -1) {
-          this.therapies[index] = { ...this.therapyForm };
-        }
+        showNotification('danger', data.message || 'Gagal menyimpan data')
       }
+    }
+    isSubmittingTherapy.value = false
+  })
+  .catch(err => {
+    console.error('Error:', err)
+    showNotification('danger', 'Terjadi kesalahan saat menyimpan data')
+    isSubmittingTherapy.value = false
+  })
+}
 
-      this.closeTherapyModal();
-      alert('Data terapi berhasil disimpan');
-    },
+function deleteTherapy(therapy) {
+  deleteType.value = 'therapy'
+  deleteId.value = therapy.id
+  showDeleteModal.value = true
+}
 
-    deleteTherapy(therapy) {
-      this.deleteType = 'therapy';
-      this.deleteId = therapy.id;
-      this.showDeleteModal = true;
-    },
+// Drug modal methods
+function openAddDrugModal() {
+  drugMode.value = 'create'
+  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0 })
+  clearErrors(drugErrors)
+  showDrugModal.value = true
+}
 
-    // Drug Methods
-    openAddDrugModal() {
-      this.drugMode = 'add';
-      this.drugForm = { id: null, name: '', description: '', unit: '', price: 0 };
-      this.showDrugModal = true;
-    },
+function editDrug(drug) {
+  drugMode.value = 'update'
+  Object.assign(drugForm, drug)
+  clearErrors(drugErrors)
+  showDrugModal.value = true
+}
 
-    editDrug(drug) {
-      this.drugMode = 'edit';
-      this.drugForm = { ...drug };
-      this.showDrugModal = true;
-    },
+function closeDrugModal() {
+  showDrugModal.value = false
+  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0 })
+  clearErrors(drugErrors)
+}
 
-    closeDrugModal() {
-      this.showDrugModal = false;
-      this.drugForm = { id: null, name: '', description: '', unit: '', price: 0 };
-    },
+function saveDrug() {
+  if (isSubmittingDrug.value) return
 
-    saveDrug() {
-      if (!this.drugForm.name.trim()) {
-        alert('Nama obat tidak boleh kosong');
-        return;
-      }
+  isSubmittingDrug.value = true
+  clearErrors(drugErrors)
 
-      if (this.drugMode === 'add') {
-        this.drugForm.id = Math.max(...this.drugs.map(d => d.id), 0) + 1;
-        this.drugs.push({ ...this.drugForm });
+  const endpoint = drugMode.value === 'create'
+    ? route('obat.store')
+    : route('obat.update', drugForm.id)
+
+  const method = drugMode.value === 'create' ? 'POST' : 'PUT'
+
+  const payload = {
+    nama_obat: drugForm.nama_obat,
+    satuan: drugForm.satuan,
+    harga_satuan: drugForm.harga_satuan
+  }
+
+  apiRequest(endpoint, method, payload)
+  .then(data => {
+    if (data.success) {
+      loadData()
+      closeDrugModal()
+      showNotification('success', data.message || 'Data obat berhasil disimpan')
+    } else {
+      if (data.errors) {
+        assignErrors(drugErrors, data.errors)
       } else {
-        const index = this.drugs.findIndex(d => d.id === this.drugForm.id);
-        if (index !== -1) {
-          this.drugs[index] = { ...this.drugForm };
-        }
+        showNotification('danger', data.message || 'Gagal menyimpan data')
       }
+    }
+    isSubmittingDrug.value = false
+  })
+  .catch(err => {
+    console.error('Error:', err)
+    showNotification('danger', 'Terjadi kesalahan saat menyimpan data')
+    isSubmittingDrug.value = false
+  })
+}
 
-      this.closeDrugModal();
-      alert('Data obat berhasil disimpan');
-    },
+function deleteDrug(drug) {
+  deleteType.value = 'drug'
+  deleteId.value = drug.id
+  showDeleteModal.value = true
+}
 
-    deleteDrug(drug) {
-      this.deleteType = 'drug';
-      this.deleteId = drug.id;
-      this.showDeleteModal = true;
-    },
+// Delete methods
+function confirmDelete() {
+  const endpoint = deleteType.value === 'therapy'
+    ? route('tindakan.delete', deleteId.value)
+    : route('obat.delete', deleteId.value)
 
-    // Delete Confirmation
-    confirmDelete() {
-      if (this.deleteType === 'therapy') {
-        this.therapies = this.therapies.filter(t => t.id !== this.deleteId);
-      } else if (this.deleteType === 'drug') {
-        this.drugs = this.drugs.filter(d => d.id !== this.deleteId);
-      }
+  deleteRequest(endpoint)
+  .then(data => {
+    if (data.success) {
+      loadData()
+      closeDeleteModal()
+      showNotification('success', data.message || 'Data berhasil dihapus')
+    } else {
+      showNotification('danger', data.message || 'Gagal menghapus data')
+    }
+  })
+  .catch(err => {
+    console.error('Error:', err)
+    showNotification('danger', 'Terjadi kesalahan saat menghapus data')
+  })
+}
 
-      this.closeDeleteModal();
-      alert('Data berhasil dihapus');
-    },
+function closeDeleteModal() {
+  showDeleteModal.value = false
+  deleteType.value = null
+  deleteId.value = null
+}
 
-    closeDeleteModal() {
-      this.showDeleteModal = false;
-      this.deleteType = null;
-      this.deleteId = null;
-    },
-  },
-};
+
 </script>
 
 <style scoped>
@@ -391,16 +482,6 @@ export default {
   font-size: 0.75rem;
 }
 
-.modal {
-  backdrop-filter: blur(5px);
-}
-
-.modal-content {
-  border: 0;
-  border-radius: 0.5rem;
-  box-shadow: 0 5rem 15rem rgba(0, 0, 0, 0.3);
-}
-
 .form-control, .form-select {
   border: 1px solid #d2d6de;
   border-radius: 0.375rem;
@@ -413,160 +494,12 @@ export default {
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
-/* DataTable DOM Styling */
-.dt-length {
-  margin-bottom: 1rem;
-  padding: 0.75rem 0;
+.form-control.is-invalid {
+  border-color: #dc3545;
 }
 
-.dt-length label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #525f7f;
-}
-
-.dt-length select {
-  padding: 0.375rem 0.5rem;
-  border: 1px solid #d2d6de;
-  border-radius: 0.375rem;
-  background-color: #fff;
-  color: #525f7f;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.dt-length select:hover {
-  border-color: #80bdff;
-}
-
-.dt-length select:focus {
-  outline: none;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.dt-search {
-  margin-bottom: 1rem;
-  padding: 0.75rem 0;
-}
-
-.dt-search label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #525f7f;
-}
-
-.dt-search input {
-  padding: 0.375rem 0.75rem;
-  border: 1px solid #d2d6de;
-  border-radius: 0.375rem;
-  background-color: #fff;
-  color: #525f7f;
-  font-size: 0.875rem;
-  transition: all 0.3s ease;
-}
-
-.dt-search input:placeholder-shown {
-  color: #b2bec3;
-}
-
-.dt-search input:hover {
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.1);
-}
-
-.dt-search input:focus {
-  outline: none;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.dt-info {
-  margin-top: 1rem;
-  padding: 0.75rem 0;
-  font-size: 0.875rem;
-  color: #525f7f;
-  font-weight: 500;
-}
-
-.dt-paging {
-  margin-top: 1rem;
-  padding: 0.75rem 0;
-  display: flex;
-  justify-content: center;
-}
-
-.dt-paging .pagination {
-  margin: 0;
-  display: flex;
-  gap: 0.25rem;
-}
-
-.dt-paging .pagination .page-link {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.875rem;
-  color: #525f7f;
-  border: 1px solid #d2d6de;
-  border-radius: 0.375rem;
-  transition: all 0.3s ease;
-  background-color: #fff;
-}
-
-.dt-paging .pagination .page-link:hover {
-  color: #fff;
-  background-color: #80bdff;
-  border-color: #80bdff;
-}
-
-.dt-paging .pagination .page-item.active .page-link {
-  background-color: #667eea;
-  border-color: #667eea;
-  color: #fff;
-  font-weight: 600;
-}
-
-.dt-paging .pagination .page-item.disabled .page-link {
-  color: #b2bec3;
-  background-color: #f8f9fa;
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.dt-container {
-  width: 100%;
-}
-
-/* Wrapper styling for DataTable controls */
-.dt-container .dataTables_wrapper {
-  padding: 0.75rem;
-}
-
-.dt-container .dataTables_top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid #f0f0f0;
-}
-
-.dt-container .dataTables_bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 2px solid #f0f0f0;
+.is-invalid:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
 }
 </style>

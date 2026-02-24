@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'nomor_telepon' => fake()->phoneNumber(),
             'role' => fake()->randomElement(['staff', 'dokter']),
+            'is_active' => 1,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
         ];

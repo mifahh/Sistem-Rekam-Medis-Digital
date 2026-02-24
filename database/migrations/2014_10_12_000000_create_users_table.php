@@ -18,10 +18,11 @@ class CreateUsersTable extends Migration
             $table->string('nama_lengkap');
             $table->string('email')->unique();
             $table->string('nomor_telepon')->unique();
-            $table->enum('role', ['staff', 'dokter'])->default('staff');
+            $table->enum('role', ['super_admin', 'staff', 'dokter'])->default('staff');
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

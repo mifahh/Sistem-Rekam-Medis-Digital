@@ -236,10 +236,12 @@
 </template>
 
 <script setup>
-import { Link, usePage, router } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ref, reactive, onMounted, inject, computed } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
+import { apiRequest } from '@/helpers/fetchHelper'
+import { clearErrors, assignErrors } from '@/helpers/formHelper'
 
 defineOptions({ layout: Layout })
 
@@ -250,7 +252,7 @@ const page = usePage();
 const currentStep = ref(1);
 
 const animalTypes = ref(page.props.animalTypes || []);
-const owners = ref(page.props.owners || []);
+const owners = ref([]);
 
 const ownerOptions = computed(() => {
   return owners.value.map(owner => ({
@@ -317,8 +319,24 @@ const successData = reactive({
   species: ''
 });
 
+// Lifecycle
+onMounted(() => {
+  loadData()
+})
+
+// Methods
+function loadData() {
+  fetch(route('pemilik.getData'))
+    .then(res => res.json())
+    .then(data => {
+      owners.value = data
+    })
+    .catch(err => console.error('Error loading owners:', err))
+}
+
 function submitOwner() {
   isSubmittingOwner.value = true;
+  clearErrors(ownerErrors);
 
   const payload = {
     nama_lengkap: ownerForm.nama_lengkap,
@@ -326,30 +344,18 @@ function submitOwner() {
     alamat: ownerForm.alamat
   };
 
-  fetch(route('pemilik.register'), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-    },
-    body: JSON.stringify(payload)
-  })
-  .then(response => response.json())
+  apiRequest(route('pemilik.register'), 'POST', payload)
   .then(data => {
     if (data.success) {
-      owners.value.push(data.owner);
-      petForm.pemilik_id = data.owner_id;
-      console.log('Owner registered successfully:', data.owner);
+      loadData();
+      petForm.pemilik_id = data.owner.id;
+      console.log(data.owner)
       addNotification('success', data.message || 'Data pemilik berhasil disimpan');
       resetOwnerForm();
       currentStep.value = 2;
     } else {
       if (data.errors) {
-        Object.keys(data.errors).forEach(key => {
-          if (ownerErrors.hasOwnProperty(key)) {
-            ownerErrors[key] = data.errors[key][0] || data.errors[key];
-          }
-        });
+        assignErrors(ownerErrors, data.errors);
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan data pemilik');
       }
@@ -384,7 +390,7 @@ function skipOwnerForm() {
 
 function submitPet() {
   isSubmittingPet.value = true;
-
+  clearErrors(petErrors);
   const payload = {
     pemilik_id: petForm.pemilik_id,
     nama_hewan: petForm.nama_hewan,
@@ -395,30 +401,29 @@ function submitPet() {
     nama_jenis_baru: petForm.jenis_id === 'lainnya' ? newSpeciesForm.nama_jenis : null
   };
 
-  fetch(route('hewan.register'), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-    },
-    body: JSON.stringify(payload)
-  })
-  .then(response => response.json())
+  apiRequest(route('hewan.register'), 'POST', payload)
   .then(data => {
     if (data.success) {
+      const species = data.hewan?.jenis;
+
+      // Cek apakah jenis_id sudah ada di list
+      if (species) {
+        const speciesExists = animalTypes.value.some(jenis => jenis.id === species.id);
+        // Hanya tambah ke list jika belum ada
+        if (!speciesExists) {
+          animalTypes.value.push(species);
+        }
+      }
+
       const selectedOwner = owners.value.find(o => o.id === petForm.pemilik_id);
       successData.ownerName = selectedOwner?.nama_lengkap || 'Pemilik';
       successData.petName = petForm.nama_hewan;
-      successData.species = data.species_name || getSpeciesName(petForm.jenis_id);
+      successData.species = species?.nama_jenis || getSpeciesName(petForm.jenis_id);
       addNotification('success', data.message || 'Data hewan berhasil didaftarkan');
       currentStep.value = 3;
     } else {
       if (data.errors) {
-        Object.keys(data.errors).forEach(key => {
-          if (petErrors.hasOwnProperty(key)) {
-            petErrors[key] = data.errors[key][0] || data.errors[key];
-          }
-        });
+        assignErrors(petErrors, data.errors);
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan data hewan');
       }
@@ -442,19 +447,17 @@ function getSpeciesName(speciesId) {
 
 function resetOwnerForm() {
   Object.assign(ownerForm, { id: null, nama_lengkap: '', nomor_telepon: '', alamat: '' });
-  Object.keys(ownerErrors).forEach(key => ownerErrors[key] = '');
+  clearErrors(ownerErrors);
 }
 
 function resetForm() {
   currentStep.value = 1;
   Object.assign(ownerForm, { id: null, nama_lengkap: '', nomor_telepon: '', alamat: '' });
-  Object.assign(petForm, { id: null, pemilik_id: null, jenis_id: 1, nama_hewan: '', jenis_kelamin: '', usia: null, ciri_fisik: '', birthDate: '' });
-  Object.keys(ownerErrors).forEach(key => ownerErrors[key] = '');
-  Object.keys(petErrors).forEach(key => petErrors[key] = '');
+  Object.assign(petForm, { id: null, pemilik_id: null, jenis_id: null, nama_hewan: '', jenis_kelamin: '', usia: null, ciri_fisik: ''});
+  clearErrors(ownerErrors);
+  clearErrors(petErrors);
   Object.assign(newSpeciesForm, { nama_jenis: '' });
 }
-
-
 </script>
 
 

@@ -16,7 +16,6 @@ class PatientController extends Controller
         public function create()
         {
             return Inertia::render('Dashboard/Staff/registrasi', [
-                'owners' => Pemilik::all(),
                 'animalTypes' => MasterJenisHewan::all()
             ]);
         }
@@ -30,8 +29,7 @@ class PatientController extends Controller
         {
             // Logic to display list of registered patients
             return Inertia::render('Dashboard/Staff/Management/data-pemilik-pasien', [
-                'owners' => Pemilik::all(),
-                'animals' => Hewan::with('jenis')->get()
+                'animalTypes' => MasterJenisHewan::all()
             ]);
         }
 }

@@ -1,123 +1,233 @@
+<template>
+  <Teleport to="body">
+    <!-- Modal -->
+    <div
+      class="modal fade"
+      :class="{ show: show }"
+      :style="{ display: show ? 'block' : 'none' }"
+      tabindex="-1"
+      role="dialog"
+    >
+      <div class="modal-dialog" :class="`modal-${size}`" role="document">
+        <div class="modal-content">
+          <!-- Header -->
+          <div class="modal-header">
+            <h5 class="modal-title">{{ title }}</h5>
+            <button
+              type="button"
+              class="btn-close"
+              @click="handleClose"
+              :disabled="!closeable"
+              aria-label="Close"
+            ></button>
+          </div>
+
+          <!-- Body -->
+          <div class="modal-body">
+            <!-- Delete Confirmation Message -->
+            <div v-if="mode === 'delete'" class="alert alert-warning" role="alert">
+              {{ confirmMessage || 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.' }}
+            </div>
+            <!-- Content Slot -->
+            <slot></slot>
+          </div>
+
+          <!-- Footer -->
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              @click="handleClose"
+              :disabled="!closeable"
+            >
+              {{ cancelButtonText }}
+            </button>
+            <button
+              type="button"
+              :class="primaryButtonClass"
+              @click="handleConfirm"
+            >
+              {{ primaryButtonText }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backdrop -->
+    <div
+      v-if="show"
+      class="modal-backdrop fade show"
+    ></div>
+  </Teleport>
+</template>
+
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 
 const props = defineProps({
-    show: {
-        type: Boolean,
-        default: false,
-    },
-    maxWidth: {
-        type: String,
-        default: '2xl',
-    },
-    closeable: {
-        type: Boolean,
-        default: true,
-    },
+  // Control visibility
+  show: {
+    type: Boolean,
+    default: false,
+  },
+
+  // Modal content & behavior
+  title: {
+    type: String,
+    required: true,
+  },
+  mode: {
+    type: String,
+    enum: ['create', 'update', 'delete'],
+    default: 'create',
+  },
+  size: {
+    type: String,
+    enum: ['sm', 'lg', 'xl'],
+    default: 'lg',
+  },
+  closeable: {
+    type: Boolean,
+    default: true,
+  },
+
+  // Custom button text
+  primaryButtonText: {
+    type: String,
+    default: null,
+  },
+  cancelButtonText: {
+    type: String,
+    default: 'Batal',
+  },
+  confirmMessage: {
+    type: String,
+    default: null,
+  },
 });
 
-const emit = defineEmits(['close']);
-const dialog = ref();
-const showSlot = ref(props.show);
+const emit = defineEmits(['close', 'confirm', 'cancel']);
 
+// Computed properties for button text and styling
+const primaryButtonText = computed(() => {
+  if (props.primaryButtonText) return props.primaryButtonText;
+
+  const buttonLabels = {
+    create: 'Simpan',
+    update: 'Perbarui',
+    delete: 'Hapus',
+  };
+
+  return buttonLabels[props.mode] || 'Simpan';
+});
+
+const primaryButtonClass = computed(() => {
+  const baseClass = 'btn';
+  const modeClass = {
+    create: 'btn-primary',
+    update: 'btn-info',
+    delete: 'btn-danger',
+  };
+
+  return `${baseClass} ${modeClass[props.mode] || 'btn-primary'}`;
+});
+
+// Handle close
+const handleClose = () => {
+  if (props.closeable) {
+    emit('close');
+  }
+};
+
+// Handle confirm action
+const handleConfirm = () => {
+  emit('confirm', props.mode);
+};
+
+// Close on Escape key
+const handleKeyDown = (e) => {
+  if (e.key === 'Escape' && props.show && props.closeable) {
+    e.preventDefault();
+    emit('close');
+  }
+};
+
+// Manage body scroll
 watch(
-    () => props.show,
-    () => {
-        if (props.show) {
-            document.body.style.overflow = 'hidden';
-            showSlot.value = true;
-
-            dialog.value?.showModal();
-        } else {
-            document.body.style.overflow = '';
-
-            setTimeout(() => {
-                dialog.value?.close();
-                showSlot.value = false;
-            }, 200);
-        }
-    },
+  () => props.show,
+  (newVal) => {
+    if (newVal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  }
 );
 
-const close = () => {
-    if (props.closeable) {
-        emit('close');
-    }
-};
-
-const closeOnEscape = (e) => {
-    if (e.key === 'Escape') {
-        e.preventDefault();
-
-        if (props.show) {
-            close();
-        }
-    }
-};
-
-onMounted(() => document.addEventListener('keydown', closeOnEscape));
-
-onUnmounted(() => {
-    document.removeEventListener('keydown', closeOnEscape);
-
-    document.body.style.overflow = '';
+// Setup and cleanup
+onMounted(() => {
+  document.addEventListener('keydown', handleKeyDown);
 });
 
-const maxWidthClass = computed(() => {
-    return {
-        sm: 'sm:max-w-sm',
-        md: 'sm:max-w-md',
-        lg: 'sm:max-w-lg',
-        xl: 'sm:max-w-xl',
-        '2xl': 'sm:max-w-2xl',
-    }[props.maxWidth];
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeyDown);
+  document.body.style.overflow = '';
 });
 </script>
 
-<template>
-    <dialog
-        class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent"
-        ref="dialog"
-    >
-        <div
-            class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"
-            scroll-region
-        >
-            <Transition
-                enter-active-class="ease-out duration-300"
-                enter-from-class="opacity-0"
-                enter-to-class="opacity-100"
-                leave-active-class="ease-in duration-200"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0"
-            >
-                <div
-                    v-show="show"
-                    class="fixed inset-0 transform transition-all"
-                    @click="close"
-                >
-                    <div
-                        class="absolute inset-0 bg-gray-500 opacity-75"
-                    />
-                </div>
-            </Transition>
+<style scoped>
+.modal {
+  animation: fadeIn 0.3s ease-out;
+  backdrop-filter: blur(5px);
+}
 
-            <Transition
-                enter-active-class="ease-out duration-300"
-                enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-                leave-active-class="ease-in duration-200"
-                leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-                leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-                <div
-                    v-show="show"
-                    class="mb-6 transform overflow-hidden rounded-lg bg-white shadow-xl transition-all sm:mx-auto sm:w-full"
-                    :class="maxWidthClass"
-                >
-                    <slot v-if="showSlot" />
-                </div>
-            </Transition>
-        </div>
-    </dialog>
-</template>
+.modal-backdrop {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 5rem 15rem rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+  border-bottom: 1px solid #dee2e6;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.modal-footer {
+  border-top: 1px solid #dee2e6;
+}
+
+.btn-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alert {
+  margin-bottom: 0;
+}
+
+.form-control, .form-select {
+  border: 1px solid #d2d6de;
+  border-radius: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+</style>

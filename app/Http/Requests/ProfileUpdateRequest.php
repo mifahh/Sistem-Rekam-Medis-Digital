@@ -25,6 +25,7 @@ class ProfileUpdateRequest extends FormRequest
                 'regex:/^[\w\.-]+@[\w\.-]+\.\w{2,4}$/',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'current_password' => ['current_password'],
             'nomor_telepon' => [
                 'string',
                 'max:20',
@@ -44,6 +45,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => ':attribute harus berupa email yang valid',
             'string' => ':attribute harus berupa huruf',
             'regex' => ':attribute tidak valid',
+            'current_password' => 'Password yang Anda masukkan tidak sesuai',
         ];
     }
 }

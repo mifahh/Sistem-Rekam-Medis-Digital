@@ -28,7 +28,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => 'required|email|exists:users,email',
-            'password' => 'required|min:6',
+            'password' => 'required',
         ];
     }
 
@@ -36,7 +36,6 @@ class LoginRequest extends FormRequest
     {
         return [
             'required' => ':attribute wajib diisi, tidak boleh kosong',
-            'min' => ':attribute minimal :min karakter',
             'exists' => ':attribute tidak terdaftar dalam sistem',
             'email' => ':attribute harus berupa email yang valid',
         ];

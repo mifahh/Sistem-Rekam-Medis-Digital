@@ -34,11 +34,24 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $messages = [
+            'required' => ':attribute wajib diisi, tidak boleh kosong',
+            'min' => ':attribute minimal :min karakter',
+            'exists' => ':attribute tidak terdaftar dalam sistem',
+            'email' => ':attribute harus berupa email yang valid',
+        ];
+
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => ['required', 'confirmed', 'regex:/^(?=.*[A-Z])(?=.*\d).+$/', Rules\Password::defaults()],
-        ]);
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/',
+                'confirmed'
+            ],
+        ], $messages);
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
