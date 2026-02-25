@@ -22,10 +22,14 @@ return new class extends Migration
             $table->unsignedTinyInteger('suhu')->nullable();
             $table->decimal('berat_badan', 8, 2)->unsigned()->nullable(); //format: kg
             $table->text('catatan')->nullable();
+            $table->enum('status', ['draft', 'final'])->default('draft');
+            $table->unsignedTinyInteger('current_step')->default(1);
+            $table->boolean('is_locked')->default(false);
+            $table->dateTime('finalized_at')->nullable();
             $table->timestamps();
 
-            $table->foreign('hewan_id')->references('id')->on('hewan')->onDelete('cascade');
-            $table->foreign('pemilik_id')->references('id')->on('pemilik')->onDelete('restrict');
+            $table->foreign('hewan_id')->references('id')->on('hewan')->cascadeOnDelete();
+            $table->foreign('pemilik_id')->references('id')->on('pemilik')->restrictOnDelete();
             $table->index('nomor_ambulator');
             $table->index('pemilik_id');
             $table->index('hewan_id');

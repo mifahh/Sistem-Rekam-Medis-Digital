@@ -25,7 +25,7 @@ return new class extends Migration
             $table->dateTime('tanggal_pembayaran')->nullable();
             $table->timestamps();
 
-            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->onDelete('cascade');
+            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
             $table->unique('rekam_medis_id');
             $table->index('status');
         });

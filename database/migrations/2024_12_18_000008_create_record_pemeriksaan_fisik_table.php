@@ -20,8 +20,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->onDelete('cascade');
-            $table->foreign('pemeriksaan_fisik_id')->references('id')->on('master_pemeriksaan_fisik')->onDelete('restrict');
+            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
+            $table->foreign('pemeriksaan_fisik_id')->references('id')->on('master_pemeriksaan_fisik')->restrictOnDelete();
         });
     }
 

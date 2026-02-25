@@ -21,8 +21,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->onDelete('cascade');
-            $table->foreign('obat_id')->references('id')->on('master_obat')->onDelete('restrict');
+            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
+            $table->foreign('obat_id')->references('id')->on('master_obat')->restrictOnDelete();
         });
     }
 

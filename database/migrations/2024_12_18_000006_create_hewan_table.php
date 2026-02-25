@@ -22,8 +22,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('pemilik_id')->references('id')->on('pemilik')->onDelete('cascade');
-            $table->foreign('jenis_id')->references('id')->on('master_jenis_hewan')->onDelete('restrict');
+            $table->foreign('pemilik_id')->references('id')->on('pemilik')->cascadeOnDelete();
+            $table->foreign('jenis_id')->references('id')->on('master_jenis_hewan')->restrictOnDelete();
         });
     }
 

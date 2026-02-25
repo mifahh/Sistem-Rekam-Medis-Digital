@@ -45,7 +45,8 @@
     size="lg"
     @close="closeTherapyModal"
     @confirm="saveTherapy"
-    :primary-button-text="isSubmittingTherapy ? 'Menyimpan...' : (therapyMode === 'create' ? 'Simpan' : 'Perbarui')"
+    :submit-state="isSubmittingTherapy"
+    :primary-button-text="therapyMode === 'create' ? 'Simpan' : 'Perbarui'"
   >
     <form @submit.prevent="saveTherapy">
       <div class="mb-3">
@@ -94,7 +95,8 @@
     size="lg"
     @close="closeDrugModal"
     @confirm="saveDrug"
-    :primary-button-text="isSubmittingDrug ? 'Menyimpan...' : (drugMode === 'create' ? 'Simpan' : 'Perbarui')"
+    :submit-state="isSubmittingDrug"
+    :primary-button-text="drugMode === 'create' ? 'Simpan' : 'Perbarui'"
   >
     <form @submit.prevent="saveDrug">
       <div class="row">

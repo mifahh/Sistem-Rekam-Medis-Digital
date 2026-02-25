@@ -44,10 +44,15 @@
             </button>
             <button
               type="button"
+              :disabled="submitState"
               :class="primaryButtonClass"
               @click="handleConfirm"
             >
-              {{ primaryButtonText }}
+              <span v-if="!submitState">{{ primaryButtonText }}</span>
+              <span v-else>
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Memproses...
+              </span>
             </button>
           </div>
         </div>
@@ -93,6 +98,10 @@ const props = defineProps({
   },
 
   // Custom button text
+  submitState:{
+    type:Boolean,
+    default:false,
+  },
   primaryButtonText: {
     type: String,
     default: null,

@@ -42,7 +42,8 @@
   <!-- Modal Pemilik -->
   <Modal :show="showOwnerModal" :title="ownerMode === 'create' ? 'Tambah Pemilik' : 'Edit Pemilik'" :mode="ownerMode"
     size="lg" @close="closeOwnerModal" @confirm="saveOwner"
-    :primary-button-text="isSubmittingOwner ? 'Menyimpan...' : (ownerMode === 'create' ? 'Simpan' : 'Perbarui')">
+    :submit-state="isSubmittingOwner"
+    :primary-button-text="ownerMode === 'create' ? 'Simpan' : 'Perbarui'">
     <form @submit.prevent="saveOwner">
       <div class="mb-3">
         <label class="form-label">Nama Pemilik</label>
@@ -70,13 +71,14 @@
   <!-- Modal Hewan -->
   <Modal :show="showAnimalModal" :title="animalMode === 'create' ? 'Tambah Hewan' : 'Edit Hewan'" :mode="animalMode"
     size="lg" @close="closeAnimalModal" @confirm="saveAnimal"
-    :primary-button-text="isSubmittingAnimal ? 'Menyimpan...' : (animalMode === 'create' ? 'Simpan' : 'Perbarui')">
+    :submit-state="isSubmittingAnimal"
+    :primary-button-text="animalMode === 'create' ? 'Simpan' : 'Perbarui'">
     <form @submit.prevent="saveAnimal">
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Nama Pemilik</label>
-          <SearchableSelect v-model="animalForm.pemilik_id" :options="ownerOptions" placeholder="Pilih pemilik"
-            :disabled="isSubmittingAnimal" />
+          <SearchableSelect id="nama_pemilik" v-model="animalForm.pemilik_id" :options="ownerOptions" placeholder="Pilih pemilik"
+            :disabled="isSubmittingAnimal" required/>
           <small v-if="animalErrors.pemilik_id" class="text-danger d-block mt-1">{{ animalErrors.pemilik_id }}</small>
         </div>
         <div class="col-md-6 mb-3">
@@ -90,8 +92,8 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Jenis Hewan</label>
-          <SearchableSelect v-model="animalForm.jenis_id" :options="animalTypeOptions" placeholder="Pilih jenis hewan"
-            :disabled="isSubmittingAnimal" />
+          <SearchableSelect id="jenis_hewan" v-model="animalForm.jenis_id" :options="animalTypeOptions" placeholder="Pilih jenis hewan"
+            :disabled="isSubmittingAnimal" required/>
           <small v-if="animalErrors.jenis_id" class="text-danger d-block mt-1">{{ animalErrors.jenis_id }}</small>
         </div>
         <div class="col-md-6 mb-3">

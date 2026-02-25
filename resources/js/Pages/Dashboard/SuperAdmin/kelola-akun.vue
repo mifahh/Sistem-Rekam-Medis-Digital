@@ -22,7 +22,8 @@
   <!-- Modal Tambah Akun -->
   <Modal :show="showAddModal" title="Tambah Akun" mode="create" size="lg"
     @close="closeAddModal" @confirm="saveUser"
-    :primary-button-text="isSubmitting ? 'Menyimpan...' : 'Simpan'">
+    :submit-state="isSubmitting"
+    :primary-button-text="'Simpan'">
     <form @submit.prevent="saveUser">
       <div class="row">
         <div class="col-md-6 mb-3">
@@ -81,7 +82,8 @@
   <!-- Modal Update Email -->
   <Modal :show="showEmailModal" title="Ubah Email" mode="update" size="lg"
     @close="closeEmailModal" @confirm="submitUpdateEmail"
-    :primary-button-text="isSubmitting ? 'Menyimpan...' : 'Simpan & Kirim Verifikasi'">
+    :submit-state="isSubmitting"
+    :primary-button-text="'Simpan & Kirim Verifikasi'">
     <form @submit.prevent="submitUpdateEmail">
       <div class="alert alert-info" role="alert">
         <i class="fa fa-info-circle me-2"></i>
@@ -104,7 +106,8 @@
   <!-- Modal Reset Password -->
   <Modal :show="showResetModal" title="Reset Password" mode="update" size="sm"
     @close="closeResetModal" @confirm="submitResetPassword"
-    :primary-button-text="isSubmitting ? 'Mengirim...' : 'Kirim Link Reset'">
+    :submit-state="isSubmitting"
+    :primary-button-text="'Kirim Link Reset'">
     <div class="alert alert-warning" role="alert">
       <i class="fa fa-exclamation-triangle me-2"></i>
       Link reset password akan dikirim ke email <strong>{{ selectedUser?.email }}</strong>.
@@ -115,7 +118,8 @@
   <!-- Modal Toggle Active -->
   <Modal :show="showToggleModal" :title="selectedUser?.is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun'" mode="delete" size="sm"
     @close="closeToggleModal" @confirm="submitToggleActive"
-    :primary-button-text="isSubmitting ? 'Memproses...' : (selectedUser?.is_active ? 'Nonaktifkan' : 'Aktifkan')"
+    :submit-state="isSubmitting"
+    :primary-button-text="selectedUser?.is_active ? 'Nonaktifkan' : 'Aktifkan'"
     :confirm-message="selectedUser?.is_active
       ? `Apakah Anda yakin ingin menonaktifkan akun ${selectedUser?.nama_lengkap}? Akun yang dinonaktifkan tidak dapat login.`
       : `Apakah Anda yakin ingin mengaktifkan kembali akun ${selectedUser?.nama_lengkap}?`" />

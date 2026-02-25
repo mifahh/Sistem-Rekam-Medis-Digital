@@ -1,7 +1,7 @@
 import '../css/app.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import 'vue-select/dist/vue-select.css';
-import 'datatables.net-bs5/css/dataTables.bootstrap5.css'
+import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
 
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
