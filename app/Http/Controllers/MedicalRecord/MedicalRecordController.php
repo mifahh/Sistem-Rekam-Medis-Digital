@@ -74,6 +74,36 @@ class MedicalRecordController extends Controller
     }
 
     /**
+     * Get rekam medis data by hewan_id.
+     */
+    public function getRecordsByHewan($id)
+    {
+        try {
+            $records = RekamMedis::where('hewan_id', $id)
+                ->with([
+                    'hewan',
+                    'pemilik',
+                    'recordPemeriksaanFisik.pemeriksaanFisik',
+                    'recordDiagnosa.diagnosa',
+                    'recordTindakan.tindakan',
+                    'recordResep.obat',
+                ])
+                ->orderBy('tanggal_waktu', 'desc')
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $records
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data rekam medis: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Delete a draft rekam medis.
      */
     public function deleteDraft($id)

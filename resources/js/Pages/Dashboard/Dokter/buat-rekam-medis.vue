@@ -25,34 +25,7 @@
   <!-- Pet Selection -->
   <div class="row mb-4" v-if="!selectedPet && currentStep === 0">
     <div class="col-lg-10 mx-auto">
-      <div class="card">
-        <div class="card-header pb-0">
-          <h6>Pilih Pasien (Hewan)</h6>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div v-if="pets.length > 0" v-for="pet in pets" :key="pet.id" class="col-md-6 col-lg-4 mb-3">
-              <div class="pet-card card h-100 cursor-pointer" @click="selectPet(pet)">
-                <div class="card-body text-center">
-                  <div class="pet-icon mb-3">
-                    <i class="fa fa-paw" style="font-size: 3rem;"></i>
-                  </div>
-                  <h6 class="card-title">{{ pet.nama_hewan }}</h6>
-                  <p class="text-xs text-secondary mb-2">
-                    <strong>{{ pet.jenis.nama_jenis }}</strong> - {{ pet.jenis_kelamin }}
-                  </p>
-                  <p class="text-xs text-secondary mb-0">
-                    Pemilik: <strong>{{ pet.pemilik.nama_lengkap }}</strong>
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div v-else>
-              <p>Belum ada data hewan, Mohon tambahkan data hewan terlebih dahulu</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PetSelection :pets="pets" @select="selectPet" />
     </div>
   </div>
 
@@ -521,6 +494,7 @@ import Layout from '@/Layouts/Layout.vue';
 import Modal from '@/Components/Modal.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
+import PetSelection from '@/Components/PetSelection.vue';
 import { apiRequest } from '@/helpers/fetchHelper';
 import { clearErrors, assignErrors } from '@/helpers/formHelper';
 

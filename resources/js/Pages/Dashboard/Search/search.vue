@@ -1,142 +1,124 @@
 <template>
-  <body class="g-sidenavbar-show bg-gray-100">
-    <div class="min-height-300 bg-primary position-absolute w-100"></div>
-    <AdminDesktopNav></AdminDesktopNav>
-    <AdminMobileNav v-if="showAside == true"></AdminMobileNav>
-    <div class="main-content position-relative max-height-vh-100 h-100 border-radius-lg">
-      <!-- Navbar -->
-      <AdminTopNav @toggle-aside="showAside = $event"></AdminTopNav>
-      <!-- End Navbar -->
-      <div class="container-fluid py-4">
-        <!-- Global Search Bar -->
-        <div class="row mb-4">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header pb-0">
-                <h6>Global Search</h6>
-                <p class="text-sm text-secondary">Cari Nama Hewan, Spesies, Pemilik, Tanggal, atau Dokter Hewan</p>
+  <!-- Global Search Bar -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Global Search</h6>
+          <p class="text-sm text-secondary">Cari Nama Hewan, Spesies, Pemilik, Tanggal, Dokter Hewan, atau Nomor Ambulator</p>
+        </div>
+        <div class="card-body">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white border-end-0">
+              <i class="fa fa-search"></i>
+            </span>
+            <input
+              v-model="searchQuery"
+              type="text"
+              class="form-control border-start-0"
+              placeholder="Ketik untuk mencari rekam medis..."
+              @input="onSearchInput">
+            <button class="btn btn-outline-secondary mb-0" type="button" @click="clearSearch">
+              <i class="fa fa-times"></i> Clear
+            </button>
+          </div>
+
+          <!-- Filters (Optional) -->
+          <div class="row mt-3">
+            <div class="col-md-6 mb-2">
+              <label class="form-label text-xs">Status</label>
+              <select v-model="filterStatus" class="form-control form-control-sm">
+                <option value="">Semua Status</option>
+                <option value="draft">Draft</option>
+                <option value="final">Final</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-2">
+              <label class="form-label text-xs">Urutkan</label>
+              <select v-model="sortBy" class="form-control form-control-sm">
+                <option value="newest">Terbaru Dulu</option>
+                <option value="oldest">Terlama Dulu</option>
+                <option value="name">Nama Pasien (A-Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="row" v-if="isLoading">
+    <div class="col-12 text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="text-secondary mt-2">Mencari data...</p>
+    </div>
+  </div>
+
+  <!-- Search Results -->
+  <div class="row" v-else>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>
+            Hasil Pencarian
+            <span v-if="searchQuery" class="badge bg-primary ms-2">{{ filteredResults.length }} hasil</span>
+          </h6>
+        </div>
+        <div class="card-body pb-0">
+          <!-- Empty State -->
+          <div v-if="searchQuery && filteredResults.length === 0" class="text-center py-5">
+            <i class="fa fa-search text-secondary" style="font-size: 3rem;"></i>
+            <p class="text-secondary mt-3">Tidak ada hasil pencarian untuk "<strong>{{ searchQuery }}</strong>"</p>
+          </div>
+
+          <!-- No Search Yet -->
+          <div v-if="!searchQuery" class="text-center py-5">
+            <i class="fa fa-info-circle text-secondary" style="font-size: 3rem;"></i>
+            <p class="text-secondary mt-3">Mulai ketik untuk mencari data</p>
+          </div>
+
+          <!-- Timeline Results -->
+          <div v-if="filteredResults.length > 0" class="timeline">
+            <div v-for="(result, index) in filteredResults" :key="index" class="timeline-item mb-4">
+              <div class="timeline-marker bg-info">
+                <i class="fa fa-file-text"></i>
               </div>
-              <div class="card-body">
-                <div class="input-group input-group-lg">
-                  <span class="input-group-text bg-white border-end-0">
-                    <i class="fa fa-search"></i>
+              <div class="timeline-content card">
+                <div class="card-header pb-2 d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="mb-1">{{ result.hewan?.nama_hewan || 'Tanpa Nama' }}</h6>
+                    <p class="text-xs text-secondary mb-1">
+                      <strong>Pemilik:</strong> {{ result.pemilik?.nama_lengkap || 'Unknown' }}
+                    </p>
+                    <p class="text-xs text-secondary mb-1">
+                      <strong>Spesies:</strong> {{ result.hewan?.jenis?.nama_jenis || 'Unknown' }}
+                    </p>
+                    <p class="text-xs text-secondary mb-1">
+                      <strong>Dokter:</strong> {{ result.nama_dokter_hewan }}
+                    </p>
+                    <p class="text-xs text-secondary mb-0">
+                      <strong>Nomor Ambulator:</strong> {{ result.nomor_ambulator || '-' }}
+                    </p>
+                  </div>
+                  <span class="badge" :class="result.status === 'draft' ? 'bg-warning text-dark' : 'bg-success'">
+                    {{ result.status === 'draft' ? 'Draft' : 'Final' }}
                   </span>
-                  <input
-                    v-model="searchQuery"
-                    type="text"
-                    class="form-control border-start-0"
-                    placeholder="Cari data..."
-                    @keyup="performSearch">
-                  <button class="btn btn-outline-secondary mb-0" type="button" @click="clearSearch">
-                    <i class="fa fa-times"></i> Clear
-                  </button>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search Results -->
-        <div class="row">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header pb-0">
-                <h6>
-                  Hasil Pencarian
-                  <span v-if="searchQuery" class="badge bg-primary ms-2">{{ filteredResults.length }} hasil</span>
-                </h6>
-              </div>
-              <div class="card-body pb-0">
-                <!-- Empty State -->
-                <div v-if="searchQuery && filteredResults.length === 0" class="text-center py-5">
-                  <i class="fa fa-search text-secondary" style="font-size: 3rem;"></i>
-                  <p class="text-secondary mt-3">Tidak ada hasil pencarian untuk "<strong>{{ searchQuery }}</strong>"</p>
-                </div>
-
-                <!-- No Search Yet -->
-                <div v-if="!searchQuery" class="text-center py-5">
-                  <i class="fa fa-info-circle text-secondary" style="font-size: 3rem;"></i>
-                  <p class="text-secondary mt-3">Mulai ketik untuk mencari data</p>
-                </div>
-
-                <!-- Timeline Results -->
-                <div v-if="filteredResults.length > 0" class="timeline">
-                  <div v-for="(result, index) in filteredResults" :key="index" class="timeline-item mb-4">
-                    <div class="timeline-marker" :class="getTypeColor(result.type)">
-                      <i :class="getTypeIcon(result.type)"></i>
-                    </div>
-                    <div class="timeline-content card">
-                      <div class="card-header pb-2 d-flex justify-content-between align-items-start">
-                        <div>
-                          <h6 class="mb-1">{{ result.petName }}</h6>
-                          <p class="text-xs text-secondary mb-1">
-                            <strong>Pemilik:</strong> {{ result.ownerName }}
-                          </p>
-                          <p class="text-xs text-secondary mb-1">
-                            <strong>Spesies:</strong> {{ result.species }}
-                          </p>
-                          <p class="text-xs text-secondary mb-0">
-                            <strong>Dokter:</strong> {{ result.veterinarian }}
-                          </p>
-                        </div>
-                        <!-- <span class="badge" :class="getStatusBadge(result.status)">
-                          {{ result.status }}
-                        </span> -->
-                      </div>
-                      <div class="card-body pt-2">
-                        <p class="text-sm mb-2">{{ result.description }}</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                          <small class="text-secondary">
-                            <i class="fa fa-calendar me-1"></i>
-                            {{ formatDate(result.date) }}
-                          </small>
-                          <button class="btn btn-sm btn-info">
-                            <i class="fa fa-eye"></i> Detail
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search Filters (Optional) -->
-        <div class="row mt-4" v-if="searchQuery && filteredResults.length > 0">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header pb-0">
-                <h6>Filter Hasil</h6>
-              </div>
-              <div class="card-body">
-                <div class="row">
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Tipe</label>
-                    <select v-model="filterType" class="form-control">
-                      <option value="">Semua Tipe</option>
-                      <option value="medical-record">Rekam Medis</option>
-                      <option value="treatment">Perawatan</option>
-                      <option value="consultation">Konsultasi</option>
-                    </select>
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Status</label>
-                    <select v-model="filterStatus" class="form-control">
-                      <option value="">Semua Status</option>
-                      <option value="Selesai">Selesai</option>
-                      <option value="Proses">Proses</option>
-                      <option value="Menunggu">Menunggu</option>
-                    </select>
-                  </div>
-                  <div class="col-md-4 mb-3">
-                    <label class="form-label">Urutkan</label>
-                    <select v-model="sortBy" class="form-control">
-                      <option value="newest">Terbaru Dulu</option>
-                      <option value="oldest">Terlama Dulu</option>
-                      <option value="name">Nama A-Z</option>
-                    </select>
+                <div class="card-body pt-2">
+                  <p class="text-sm mb-2 text-secondary">
+                    <em>"{{ truncateText(result.catatan || result.tujuan || 'Tidak ada catatan khusus') }}"</em>
+                  </p>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-secondary">
+                      <i class="fa fa-calendar me-1"></i>
+                      {{ formatDate(result.tanggal_waktu) }}
+                    </small>
+                    <Link :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
+                      <i class="fa fa-eye"></i> Detail
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -145,187 +127,118 @@
         </div>
       </div>
     </div>
-  </body>
+  </div>
 </template>
 
-<script>
-import axios from 'axios';
-import AdminDesktopNav from '@/views/oneTimeUseComponents/AdminDeskNav.vue';
-import AdminMobileNav from '@/views/oneTimeUseComponents/AdminMobileNav.vue';
-import AdminTopNav from '@/views/oneTimeUseComponents/AdminTopNav.vue';
+<script setup>
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ref, onMounted, inject, computed } from 'vue';
+import Layout from '@/Layouts/Layout.vue';
 
-export default {
-  components: {
-    AdminDesktopNav,
-    AdminMobileNav,
-    AdminTopNav,
-  },
+defineOptions({ layout: Layout })
 
-  data() {
-    return {
-      showAside: false,
-      searchQuery: '',
-      filterType: '',
-      filterStatus: '',
-      sortBy: 'newest',
+const addNotification = inject('addNotification');
+const page = usePage();
 
-      // Sample data - Replace with API calls
-      medicalRecords: [
-        {
-          id: 1,
-          petName: 'Fluffy',
-          ownerName: 'Budi Santoso',
-          species: 'Kucing',
-          veterinarian: 'Dr. Ahmad',
-          date: new Date('2025-12-20'),
-          status: 'Selesai',
-          type: 'medical-record',
-          description: 'Pemeriksaan rutin dan vaksinasi. Kondisi kesehatan baik, tidak ada kelainan yang signifikan.'
-        },
-        {
-          id: 2,
-          petName: 'Max',
-          ownerName: 'Siti Rahayu',
-          species: 'Anjing',
-          veterinarian: 'Dr. Siska',
-          date: new Date('2025-12-19'),
-          status: 'Selesai',
-          type: 'treatment',
-          description: 'Perawatan luka di kaki akibat tergores. Luka sudah dibersihkan dan diberi obat antiseptik.'
-        },
-        {
-          id: 3,
-          petName: 'Tweety',
-          ownerName: 'Ahmad Wijaya',
-          species: 'Burung',
-          veterinarian: 'Dr. Rudi',
-          date: new Date('2025-12-18'),
-          status: 'Proses',
-          type: 'consultation',
-          description: 'Konsultasi mengenai penurunan nafsu makan. Sedang dalam pengamatan.'
-        },
-        {
-          id: 4,
-          petName: 'Fluffy',
-          ownerName: 'Budi Santoso',
-          species: 'Kucing',
-          veterinarian: 'Dr. Ahmad',
-          date: new Date('2025-12-15'),
-          status: 'Selesai',
-          type: 'medical-record',
-          description: 'Pemeriksaan follow-up setelah vaksinasi. Tidak ada efek samping negatif.'
-        },
-        {
-          id: 5,
-          petName: 'Max',
-          ownerName: 'Siti Rahayu',
-          species: 'Anjing',
-          veterinarian: 'Dr. Siska',
-          date: new Date('2025-12-10'),
-          status: 'Menunggu',
-          type: 'treatment',
-          description: 'Jadwal operasi minor untuk pengangkatan tumor jinak. Menunggu konfirmasi pemilik.'
-        },
-      ],
-    };
-  },
+// State
+const searchQuery = ref('');
+const filterStatus = ref('');
+const sortBy = ref('newest');
+const searchResults = ref([]); // Raw data from backend
+const isLoading = ref(false);
+let searchTimeout = null;
 
-  computed: {
-    filteredResults() {
-      let results = this.medicalRecords;
+// Computed: Apply frontend filters to the backend results
+const filteredResults = computed(() => {
+  let results = [...searchResults.value];
 
-      // Search filter
-      if (this.searchQuery) {
-        const query = this.searchQuery.toLowerCase();
-        results = results.filter(item =>
-          item.petName.toLowerCase().includes(query) ||
-          item.species.toLowerCase().includes(query) ||
-          item.ownerName.toLowerCase().includes(query) ||
-          item.veterinarian.toLowerCase().includes(query) ||
-          item.description.toLowerCase().includes(query) ||
-          this.formatDate(item.date).includes(query)
-        );
-      }
-
-      // Type filter
-      if (this.filterType) {
-        results = results.filter(item => item.type === this.filterType);
-      }
-
-      // Status filter
-      if (this.filterStatus) {
-        results = results.filter(item => item.status === this.filterStatus);
-      }
-
-      // Sorting
-      if (this.sortBy === 'newest') {
-        results.sort((a, b) => new Date(b.date) - new Date(a.date));
-      } else if (this.sortBy === 'oldest') {
-        results.sort((a, b) => new Date(a.date) - new Date(b.date));
-      } else if (this.sortBy === 'name') {
-        results.sort((a, b) => a.petName.localeCompare(b.petName));
-      }
-
-      return results;
-    }
-  },
-
-  methods: {
-    performSearch() {
-      // This will trigger computed property reactivity
-      // Can add API call here if needed
-    },
-
-    clearSearch() {
-      this.searchQuery = '';
-      this.filterType = '';
-      this.filterStatus = '';
-      this.sortBy = 'newest';
-    },
-
-    formatDate(date) {
-      return new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }).format(date);
-    },
-
-    getTypeIcon(type) {
-      const icons = {
-        'medical-record': 'fa fa-file-text text-info',
-        'treatment': 'fa fa-heartbeat text-success',
-        'consultation': 'fa fa-stethoscope text-warning'
-      };
-      return icons[type] || 'fa fa-circle';
-    },
-
-    getTypeColor(type) {
-      const colors = {
-        'medical-record': 'bg-info',
-        'treatment': 'bg-success',
-        'consultation': 'bg-warning'
-      };
-      return colors[type] || 'bg-secondary';
-    },
-
-    getStatusBadge(status) {
-      const badges = {
-        'Selesai': 'bg-success',
-        'Proses': 'bg-warning',
-        'Menunggu': 'bg-secondary'
-      };
-      return badges[status] || 'bg-info';
-    }
-  },
-
-  mounted() {
-    document.title = 'Global Search - Intelligent System';
+  // Apply Status Filter
+  if (filterStatus.value) {
+    results = results.filter(item => item.status === filterStatus.value);
   }
-};
+
+  // Apply Sorting
+  if (sortBy.value === 'newest') {
+    results.sort((a, b) => new Date(b.tanggal_waktu).getTime() - new Date(a.tanggal_waktu).getTime()); // The backend already sorted descending but just to be sure if they swap
+    results.sort((a, b) => new Date(b.tanggal_waktu) - new Date(a.tanggal_waktu));
+  } else if (sortBy.value === 'oldest') {
+    results.sort((a, b) => new Date(a.tanggal_waktu) - new Date(b.tanggal_waktu));
+  } else if (sortBy.value === 'name') {
+    results.sort((a, b) => {
+      const nameA = a.hewan?.nama_hewan || '';
+      const nameB = b.hewan?.nama_hewan || '';
+      return nameA.localeCompare(nameB);
+    });
+  }
+
+  return results;
+});
+
+// Methods
+function onSearchInput() {
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  if (!searchQuery.value.trim()) {
+    searchResults.value = [];
+    return;
+  }
+
+  // Debounce API call for 300ms
+  searchTimeout = setTimeout(() => {
+    performSearch();
+  }, 300);
+}
+
+function performSearch() {
+  isLoading.value = true;
+
+  fetch(route('rekam-medis.search') + `?q=${searchQuery.value}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        searchResults.value = data.data;
+      }
+    })
+    .catch(err => {
+      console.error('Search error:', err);
+      // Optional: addNotification({ type: 'error', message: 'Gagal melakukan pencarian' });
+    })
+    .finally(() => {
+      isLoading.value = false;
+    });
+}
+
+function clearSearch() {
+  searchQuery.value = '';
+  filterStatus.value = '';
+  sortBy.value = 'newest';
+  searchResults.value = [];
+}
+
+function formatDate(dateString) {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+}
+
+function truncateText(text) {
+  if (!text) return '';
+  return text.length > 100 ? text.substring(0, 100) + '...' : text;
+}
+
+// Lifecycle
+onMounted(() => {
+  document.title = 'Global Search - Intelligent System';
+});
 </script>
 
 <style scoped>
@@ -357,14 +270,6 @@ export default {
 
 .timeline-marker.bg-info {
   background: linear-gradient(135deg, #0066ff, #0099ff);
-}
-
-.timeline-marker.bg-success {
-  background: linear-gradient(135deg, #28a745, #5cb85c);
-}
-
-.timeline-marker.bg-warning {
-  background: linear-gradient(135deg, #ffc107, #ff9800);
 }
 
 .timeline-content {

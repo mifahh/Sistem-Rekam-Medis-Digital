@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search', [SearchController::class, 'index'])->name('search');
     // get data rekam medis by search
     Route::middleware('throttle:10,1')->group(function () {
-
+        Route::get('/rekam-medis/search', [SearchController::class, 'search'])->name('rekam-medis.search');
     });
 });
 
@@ -107,13 +107,14 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
     // Wizard step routes
     Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
     // Medical Record Management
-    Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
     Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep');
 
-    // get data by hewan
     Route::middleware('throttle:10,1')->group(function () {
-
+        // get data by id
+        Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
+        // get data by hewan
+        Route::get('rekam-medis/hewan/{id}', [MedicalRecordController::class, 'getRecordsByHewan'])->name('rekam-medis.hewan');
     });
 });
 
