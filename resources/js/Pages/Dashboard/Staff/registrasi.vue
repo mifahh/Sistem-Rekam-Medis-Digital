@@ -36,7 +36,7 @@
         <div class="card-body">
           <form @submit.prevent="submitOwner">
             <div class="mb-3">
-              <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+              <label for="nama_lengkap" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
               <input
                 id="nama_lengkap"
                 v-model="ownerForm.nama_lengkap"
@@ -48,7 +48,7 @@
               <small v-if="ownerErrors.nama_lengkap" class="text-danger">{{ ownerErrors.nama_lengkap }}</small>
             </div>
             <div class="mb-3">
-              <label for="alamat" class="form-label">Alamat</label>
+              <label for="alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
               <textarea
                 id="alamat"
                 v-model="ownerForm.alamat"
@@ -135,17 +135,6 @@
                   :error="petErrors.jenis_id"
                   required></SearchableSelect>
               </div>
-              <div class="col-md-6 mb-3" v-if="petForm.jenis_id === 'lainnya'">
-                <label for="nama_jenis_baru" class="form-label">Nama Jenis Hewan Baru <span class="text-danger">*</span></label>
-                <input
-                  id="nama_jenis_baru"
-                  v-model="newSpeciesForm.nama_jenis"
-                  type="text"
-                  class="form-control"
-                  placeholder="Masukkan nama jenis hewan baru"
-                  :class="{ 'is-invalid': petErrors.nama_jenis_baru }">
-                <small v-if="petErrors.nama_jenis_baru" class="text-danger">{{ petErrors.nama_jenis_baru }}</small>
-              </div>
               <div class="col-md-6 mb-3">
                 <SearchableSelect
                   id="jenis_kelamin"
@@ -155,6 +144,17 @@
                   placeholder="Cari atau pilih jenis kelamin"
                   :error="petErrors.jenis_kelamin"
                   required></SearchableSelect>
+              </div>
+              <div class="mb-3 p-3 border rounded bg-light" v-if="petForm.jenis_id === 'lainnya'">
+                <label for="nama_jenis_baru" class="form-label">Nama Jenis Hewan Baru <span class="text-danger">*</span></label>
+                <input
+                  id="nama_jenis_baru"
+                  v-model="newSpeciesForm.nama_jenis"
+                  type="text"
+                  class="form-control"
+                  placeholder="Masukkan nama jenis hewan baru"
+                  :class="{ 'is-invalid': petErrors.nama_jenis_baru }">
+                <small v-if="petErrors.nama_jenis_baru" class="text-danger">{{ petErrors.nama_jenis_baru }}</small>
               </div>
             </div>
 

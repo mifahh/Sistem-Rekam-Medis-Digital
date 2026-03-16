@@ -17,10 +17,14 @@ class MasterObat extends Model
         'nama_obat',
         'satuan',
         'harga_satuan',
+        'stok',
+        'tanggal_expired',
     ];
 
     protected $casts = [
         'harga_satuan' => 'decimal:2',
+        'stok' => 'integer',
+        'tanggal_expired' => 'date:Y-m-d',
     ];
 
     /**

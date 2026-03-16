@@ -81,7 +81,7 @@
               <span class="nav-link-text ms-1">Data Management</span>
               <i class="fa" :class="expandedMenus.dataManagement ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
             </a>
-            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement">
+            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi'">
               <li class="nav-item">
                 <Link class="nav-link" :href="route('data-pemilik-pasien')" :class="{ active: page.url === '/data-pemilik-pasien' }">
                   <div
@@ -138,7 +138,7 @@
               <span class="nav-link-text ms-1">Rekam Medis</span>
               <i class="fa" :class="expandedMenus.medicalRecord ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
             </a>
-            <ul class="nav nav-treeview" v-show="expandedMenus.medicalRecord">
+            <ul class="nav nav-treeview" v-show="expandedMenus.medicalRecord || page.url === '/buat-rekam-medis' || page.url === '/kelola-rekam-medis'">
               <li class="nav-item">
                 <Link class="nav-link" :href="route('buat-rekam-medis')" :class="{ active: page.url === '/buat-rekam-medis' }">
                   <div

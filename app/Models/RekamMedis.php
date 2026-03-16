@@ -21,15 +21,23 @@ class RekamMedis extends Model
         'nama_dokter_hewan',
         'tanggal_waktu',
         'tujuan',
+        'anamnesis',
         'suhu',
         'berat_badan',
         'catatan',
+        'status',
+        'current_step',
+        'is_locked',
+        'finalized_at',
     ];
 
     protected $casts = [
         'tanggal_waktu' => 'datetime',
         'suhu' => 'integer',
         'berat_badan' => 'decimal:2',
+        'is_locked' => 'boolean',
+        'finalized_at' => 'datetime',
+        'current_step' => 'integer',
     ];
 
     /**

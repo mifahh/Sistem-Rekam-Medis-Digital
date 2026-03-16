@@ -19,6 +19,7 @@ export const dtLanguageID = {
  */
 export function getTableOptions(extraOptions = {}) {
   return {
+    stateSave: true,
     columnDefs: [{ targets: -1, orderable: false }],
     language: { ...dtLanguageID },
     ...extraOptions,

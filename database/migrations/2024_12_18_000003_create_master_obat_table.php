@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('master_obat', function (Blueprint $table) {
             $table->id();
             $table->string('nama_obat');
-            $table->string('satuan'); // Tablet, kaplet, Botol, ml, dll
             $table->decimal('harga_satuan', 10, 2)->unsigned()->default(0); // format rupiah
+            $table->string('satuan'); // Tablet, kaplet, Botol, ml, dll
+            $table->tinyInteger('stok')->unsigned()->default(0);
+            $table->date('tanggal_expired');
             $table->timestamps();
             $table->softDeletes();
         });

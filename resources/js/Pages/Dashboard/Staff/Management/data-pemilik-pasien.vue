@@ -12,7 +12,7 @@
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-3">
             <DataTableVue :data="owners" :columns="ownerColumns" :options="ownerOptions_table"
-              class="table table-striped align-items-center mb-0"></DataTableVue>
+              class="table table-hover align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
@@ -32,7 +32,7 @@
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-3">
             <DataTableVue :data="animals" :columns="animalColumns" :options="animalOptions_table"
-              class="table table-striped align-items-center mb-0"></DataTableVue>
+              class="table table-hover align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
@@ -119,8 +119,8 @@
             :disabled="isSubmittingAnimal">
         </div>
       </div>
-      <div v-if="animalForm.jenis_id === 'lainnya'" class="row">
-        <div class="col-md-6 mb-3">
+      <div v-if="animalForm.jenis_id === 'lainnya'">
+        <div class="mb-3 p-3 border rounded bg-light">
           <label class="form-label">Nama Jenis Hewan (Baru)</label>
           <input v-model="newSpeciesForm.nama_jenis" type="text" class="form-control"
             :class="{ 'is-invalid': animalErrors.nama_jenis_baru }" placeholder="Masukkan nama jenis hewan baru"
@@ -243,8 +243,8 @@ const ownerColumns = [
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-owner-btn"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-owner-btn"><i class="fa fa-trash"></i> Hapus</button>
+      <button class="btn btn-sm btn-info m-0 me-2 edit-owner-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-owner-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
     `
   }
 ]
@@ -263,8 +263,8 @@ const animalColumns = [
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-animal-btn"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-animal-btn"><i class="fa fa-trash"></i> Hapus</button>
+      <button class="btn btn-sm btn-info m-0 me-2 edit-animal-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-animal-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
     `
   }
 ]
@@ -303,19 +303,31 @@ function loadData() {
 
 function attachTableListeners() {
   // Owner table listeners
-  document.querySelectorAll('.edit-owner-btn').forEach((btn, idx) => {
-    btn.onclick = () => editOwner(owners.value[idx])
+  document.querySelectorAll('.edit-owner-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const owner = owners.value.find(o => o.id == btn.dataset.id)
+      if (owner) editOwner(owner)
+    }
   })
-  document.querySelectorAll('.delete-owner-btn').forEach((btn, idx) => {
-    btn.onclick = () => deleteOwner(owners.value[idx])
+  document.querySelectorAll('.delete-owner-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const owner = owners.value.find(o => o.id == btn.dataset.id)
+      if (owner) deleteOwner(owner)
+    }
   })
 
   // Animal table listeners
-  document.querySelectorAll('.edit-animal-btn').forEach((btn, idx) => {
-    btn.onclick = () => editAnimal(animals.value[idx])
+  document.querySelectorAll('.edit-animal-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const animal = animals.value.find(a => a.id == btn.dataset.id)
+      if (animal) editAnimal(animal)
+    }
   })
-  document.querySelectorAll('.delete-animal-btn').forEach((btn, idx) => {
-    btn.onclick = () => deleteAnimal(animals.value[idx])
+  document.querySelectorAll('.delete-animal-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const animal = animals.value.find(a => a.id == btn.dataset.id)
+      if (animal) deleteAnimal(animal)
+    }
   })
 }
 

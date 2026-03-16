@@ -18,12 +18,19 @@ class DrugsController extends Controller
                 'nama_obat' => 'required|string|max:255',
                 'satuan' => 'required|string|max:100',
                 'harga_satuan' => 'required|numeric|min:0',
+                'stok' => 'required|integer|min:0',
+                'tanggal_expired' => 'required|date',
             ], [
                 'nama_obat.required' => 'Nama obat wajib diisi',
                 'satuan.required' => 'Satuan wajib diisi',
                 'harga_satuan.required' => 'Harga wajib diisi',
                 'harga_satuan.numeric' => 'Harga harus berupa angka',
                 'harga_satuan.min' => 'Harga tidak boleh kurang dari 0',
+                'stok.required' => 'Stok wajib diisi',
+                'stok.integer' => 'Stok harus berupa bilangan bulat',
+                'stok.min' => 'Stok tidak boleh kurang dari 0',
+                'tanggal_expired.required' => 'Tanggal kadaluarsa wajib diisi',
+                'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
             $drug = MasterObat::create($validated);
@@ -71,12 +78,19 @@ class DrugsController extends Controller
                 'nama_obat' => 'required|string|max:255',
                 'satuan' => 'required|string|max:100',
                 'harga_satuan' => 'required|numeric|min:0',
+                'stok' => 'required|integer|min:0',
+                'tanggal_expired' => 'required|date',
             ], [
                 'nama_obat.required' => 'Nama obat wajib diisi',
                 'satuan.required' => 'Satuan wajib diisi',
                 'harga_satuan.required' => 'Harga wajib diisi',
                 'harga_satuan.numeric' => 'Harga harus berupa angka',
                 'harga_satuan.min' => 'Harga tidak boleh kurang dari 0',
+                'stok.required' => 'Stok wajib diisi',
+                'stok.integer' => 'Stok harus berupa bilangan bulat',
+                'stok.min' => 'Stok tidak boleh kurang dari 0',
+                'tanggal_expired.required' => 'Tanggal kadaluarsa wajib diisi',
+                'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
             $obat->update($validated);

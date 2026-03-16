@@ -18,14 +18,14 @@ return new class extends Migration
             $table->string('nama_hewan');
             $table->text('alamat');
             $table->string('nomor_telepon');
-            $table->unsignedBigInteger('rekam_medis_id');
+            $table->unsignedBigInteger('rekam_medis_id')->nullable();
             $table->decimal('jumlah_total', 10, 2)->unsigned()->default(0); // format rupiah
             $table->enum('status', ['Belum Bayar', 'Sudah Bayar'])->default('Belum Bayar');
-            $table->enum('metode_pembayaran', ['non-tunai', 'tunai'])->nullable();
-            $table->dateTime('tanggal_pembayaran')->nullable();
+            $table->enum('metode_pembayaran', ['Tunai', 'Transfer', 'EDC', 'QRIS']);
+            $table->dateTime('tanggal_pembayaran');
             $table->timestamps();
 
-            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
+            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->restrictOnDelete();
             $table->unique('rekam_medis_id');
             $table->index('status');
         });

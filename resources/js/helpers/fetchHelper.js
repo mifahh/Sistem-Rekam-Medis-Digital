@@ -3,31 +3,33 @@
  * Menggantikan pola fetch + headers yang berulang di setiap halaman.
  */
 
-function getCsrfToken() {
-  return document.querySelector('meta[name="csrf-token"]')?.content || ''
-}
+import axios from 'axios'
 
 /**
- * Melakukan API request dengan JSON body dan CSRF token.
+ * Melakukan API request menggunakan Axios (otomatis handle CSRF dari cookie).
  * @param {string} url - URL endpoint
  * @param {string} method - HTTP method (POST, PUT, PATCH, dll)
  * @param {object|null} body - Request body (opsional)
  * @returns {Promise<object>} Response JSON
  */
-export function apiRequest(url, method = 'POST', body = null) {
-  const options = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-TOKEN': getCsrfToken(),
-    },
+export async function apiRequest(url, method = 'POST', body = null) {
+  try {
+    const response = await axios({
+      url,
+      method,
+      data: body,
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    return response.data
+  } catch (error) {
+    if (error.response) {
+      // Jika server mengembalikan response error (misal 422)
+      return error.response.data
+    }
+    throw error
   }
-
-  if (body) {
-    options.body = JSON.stringify(body)
-  }
-
-  return fetch(url, options).then(res => res.json())
 }
 
 /**

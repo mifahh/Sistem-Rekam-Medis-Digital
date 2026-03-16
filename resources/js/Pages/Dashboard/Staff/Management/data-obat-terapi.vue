@@ -11,7 +11,7 @@
         </div>
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-3">
-            <DataTableVue :data="therapies" :columns="therapyColumns" :options="therapyOptions_table" class="table table-striped align-items-center mb-0"></DataTableVue>
+            <DataTableVue :data="therapies" :columns="therapyColumns" :options="therapyOptions_table" class="table table-hover align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
@@ -30,7 +30,7 @@
         </div>
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-3">
-            <DataTableVue :data="drugs" :columns="drugColumns" :options="drugOptions_table" class="table table-striped align-items-center mb-0"></DataTableVue>
+            <DataTableVue :data="drugs" :columns="drugColumns" :options="drugOptions_table" class="table table-hover align-items-center mb-0"></DataTableVue>
           </div>
         </div>
       </div>
@@ -125,18 +125,44 @@
           <small v-if="drugErrors.satuan" class="text-danger d-block mt-1">{{ drugErrors.satuan }}</small>
         </div>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Harga per Satuan</label>
-        <input
-          v-model.number="drugForm.harga_satuan"
-          type="number"
-          class="form-control"
-          :class="{ 'is-invalid': drugErrors.harga_satuan }"
-          placeholder="Contoh: 5000"
-          min="0"
-          :disabled="isSubmittingDrug"
-        >
-        <small v-if="drugErrors.harga_satuan" class="text-danger d-block mt-1">{{ drugErrors.harga_satuan }}</small>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Harga per Satuan</label>
+          <input
+            v-model.number="drugForm.harga_satuan"
+            type="number"
+            class="form-control"
+            :class="{ 'is-invalid': drugErrors.harga_satuan }"
+            placeholder="Contoh: 5000"
+            min="0"
+            :disabled="isSubmittingDrug"
+          >
+          <small v-if="drugErrors.harga_satuan" class="text-danger d-block mt-1">{{ drugErrors.harga_satuan }}</small>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Stok</label>
+          <input
+            v-model.number="drugForm.stok"
+            type="number"
+            class="form-control"
+            :class="{ 'is-invalid': drugErrors.stok }"
+            placeholder="Contoh: 100"
+            min="0"
+            :disabled="isSubmittingDrug"
+          >
+          <small v-if="drugErrors.stok" class="text-danger d-block mt-1">{{ drugErrors.stok }}</small>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Tanggal Expired</label>
+          <input
+            v-model="drugForm.tanggal_expired"
+            type="date"
+            class="form-control"
+            :class="{ 'is-invalid': drugErrors.tanggal_expired }"
+            :disabled="isSubmittingDrug"
+          >
+          <small v-if="drugErrors.tanggal_expired" class="text-danger d-block mt-1">{{ drugErrors.tanggal_expired }}</small>
+        </div>
       </div>
     </form>
   </Modal>
@@ -204,13 +230,17 @@ const drugForm = reactive({
   id: null,
   nama_obat: '',
   satuan: '',
-  harga_satuan: 0
+  harga_satuan: 0,
+  stok: 0,
+  tanggal_expired: ''
 })
 
 const drugErrors = reactive({
   nama_obat: '',
   satuan: '',
-  harga_satuan: ''
+  harga_satuan: '',
+  stok: '',
+  tanggal_expired: ''
 })
 
 // Table columns
@@ -227,8 +257,8 @@ const therapyColumns = [
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-therapy-btn"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-therapy-btn"><i class="fa fa-trash"></i> Hapus</button>
+      <button class="btn btn-sm btn-info m-0 me-2 edit-therapy-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-therapy-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
     `
   }
 ]
@@ -237,24 +267,56 @@ const therapyOptions_table = getTableOptions()
 
 const drugColumns = [
   { data: 'nama_obat', title: 'Nama Obat' },
-  { data: 'satuan', title: 'Satuan' },
   {
     data: 'harga_satuan',
     title: 'Harga',
     render: (data) => `Rp. ${new Intl.NumberFormat('id-ID').format(data)}`
+  },
+  { data: 'satuan', title: 'Satuan' },
+  { data: 'stok', title: 'Stok' },
+  { data: 'tanggal_expired', title: 'Tanggal Expired'},
+  {
+    data: null,
+    title: 'Status',
+    render: (data, type, row) => {
+      const today = new Date().toISOString().split('T')[0];
+      const outOfStock = row.stok <= 0;
+      const expired = row.tanggal_expired && row.tanggal_expired < today;
+      if (outOfStock || expired) {
+        let labels = [];
+        if (outOfStock) labels.push('Stok Habis');
+        if (expired) labels.push('Kadaluarsa');
+        return `<span class="badge bg-danger">${labels.join(', ')}</span>`;
+      }
+      return '<span class="badge bg-success">Tersedia</span>';
+    }
   },
   {
     data: null,
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-drug-btn"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-drug-btn"><i class="fa fa-trash"></i> Hapus</button>
+      <button class="btn btn-sm btn-info m-0 me-2 edit-drug-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
+      <button class="btn btn-sm btn-danger m-0 delete-drug-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
     `
   }
 ]
 
-const drugOptions_table = getTableOptions()
+const drugOptions_table = getTableOptions({
+  createdRow: (row, data, dataIndex) => {
+    const today = new Date().toISOString().split('T')[0];
+    const outOfStock = data.stok <= 0;
+    const expired = data.tanggal_expired && data.tanggal_expired < today;
+    if (outOfStock || expired) {
+      row.classList.add('table-secondary');
+      Array.from(row.children).forEach((td, index) => {
+        if (index < 5) {
+          td.style.opacity = '0.5';
+        }
+      });
+    }
+  }
+})
 
 // Lifecycle
 onMounted(() => {
@@ -288,19 +350,31 @@ function loadData() {
 
 function attachTableListeners() {
   // Therapy table listeners
-  document.querySelectorAll('.edit-therapy-btn').forEach((btn, idx) => {
-    btn.onclick = () => editTherapy(therapies.value[idx])
+  document.querySelectorAll('.edit-therapy-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const therapy = therapies.value.find(t => t.id == btn.dataset.id)
+      if (therapy) editTherapy(therapy)
+    }
   })
-  document.querySelectorAll('.delete-therapy-btn').forEach((btn, idx) => {
-    btn.onclick = () => deleteTherapy(therapies.value[idx])
+  document.querySelectorAll('.delete-therapy-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const therapy = therapies.value.find(t => t.id == btn.dataset.id)
+      if (therapy) deleteTherapy(therapy)
+    }
   })
 
   // Drug table listeners
-  document.querySelectorAll('.edit-drug-btn').forEach((btn, idx) => {
-    btn.onclick = () => editDrug(drugs.value[idx])
+  document.querySelectorAll('.edit-drug-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const drug = drugs.value.find(d => d.id == btn.dataset.id)
+      if (drug) editDrug(drug)
+    }
   })
-  document.querySelectorAll('.delete-drug-btn').forEach((btn, idx) => {
-    btn.onclick = () => deleteDrug(drugs.value[idx])
+  document.querySelectorAll('.delete-drug-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const drug = drugs.value.find(d => d.id == btn.dataset.id)
+      if (drug) deleteDrug(drug)
+    }
   })
 }
 
@@ -374,7 +448,7 @@ function deleteTherapy(therapy) {
 // Drug modal methods
 function openAddDrugModal() {
   drugMode.value = 'create'
-  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0 })
+  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0, stok: 0, tanggal_expired: '' })
   clearErrors(drugErrors)
   showDrugModal.value = true
 }
@@ -388,7 +462,7 @@ function editDrug(drug) {
 
 function closeDrugModal() {
   showDrugModal.value = false
-  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0 })
+  Object.assign(drugForm, { id: null, nama_obat: '', satuan: '', harga_satuan: 0, stok: 0, tanggal_expired: '' })
   clearErrors(drugErrors)
 }
 
@@ -407,7 +481,9 @@ function saveDrug() {
   const payload = {
     nama_obat: drugForm.nama_obat,
     satuan: drugForm.satuan,
-    harga_satuan: drugForm.harga_satuan
+    harga_satuan: drugForm.harga_satuan,
+    stok: drugForm.stok,
+    tanggal_expired: drugForm.tanggal_expired
   }
 
   apiRequest(endpoint, method, payload)
