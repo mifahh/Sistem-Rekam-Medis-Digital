@@ -128,13 +128,26 @@
             </div>
           </div>
 
-           <!-- Load More Button -->
-           <div class="text-center mt-4 mb-4" v-if="hasMorePages">
-            <button class="btn btn-outline-primary" @click="performSearch(currentPage + 1)" :disabled="isLoadingMore">
-              <span v-if="isLoadingMore" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              {{ isLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak' }}
-            </button>
-          </div>
+          <!-- Pagination Controls -->
+          <nav aria-label="Page navigation" v-if="lastPage > 1" class="mt-5 mb-4 justify-content-center d-flex">
+            <ul class="pagination pagination-primary">
+              <li class="page-item" :class="{ disabled: currentPage === 1 }">
+                <button class="page-link" @click="performSearch(currentPage - 1)" :disabled="currentPage === 1">
+                  <i class="fa fa-angle-left"></i>
+                </button>
+              </li>
+              
+              <li class="page-item" v-for="p in visiblePages" :key="p" :class="{ active: currentPage === p }">
+                <button class="page-link" @click="performSearch(p)">{{ p }}</button>
+              </li>
+              
+              <li class="page-item" :class="{ disabled: currentPage === lastPage }">
+                <button class="page-link" @click="performSearch(currentPage + 1)" :disabled="currentPage === lastPage">
+                  <i class="fa fa-angle-right"></i>
+                </button>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
     </div>
@@ -143,9 +156,10 @@
 
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ref, onMounted, inject, watch } from 'vue';
+import { ref, onMounted, inject, watch, computed } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import { formatDate } from '@/helpers/dateHelper';
+import { NavLink } from '@/Components/NavLink.vue';
 
 defineOptions({ layout: Layout })
 
@@ -159,10 +173,24 @@ const sortBy = ref('tanggal');
 const sort = ref('desc');
 const searchResults = ref([]);
 const isLoading = ref(false);
-const isLoadingMore = ref(false);
 const currentPage = ref(1);
-const hasMorePages = ref(false);
+const lastPage = ref(1);
 let searchTimeout = null;
+
+// Computed: Pages to show in pagination (max 5 buttons)
+const visiblePages = computed(() => {
+  const pages = [];
+  const startPage = Math.max(1, currentPage.value - 2);
+  const endPage = Math.min(lastPage.value, startPage + 4);
+  
+  // Adjust startPage if we are near the end
+  const adjustedStart = Math.max(1, endPage - 4);
+  
+  for (let i = adjustedStart; i <= endPage; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
 
 // Watchers: Call performSearch(1) on sorting/filter updates
 watch([filterStatus, sortBy, sort], () => {
@@ -189,24 +217,17 @@ function onSearchInput() {
 }
 
 function performSearch(page = 1) {
-  if (page === 1) {
-    isLoading.value = true;
-    searchResults.value = [];
-  } else {
-    isLoadingMore.value = true;
-  }
+  isLoading.value = true;
+  searchResults.value = [];
+  currentPage.value = page;
 
   fetch(route('rekam-medis.search') + `?q=${searchQuery.value}&status=${filterStatus.value}&sortBy=${sortBy.value}&sort=${sort.value}&page=${page}`)
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        if (page === 1) {
-          searchResults.value = data.data;
-        } else {
-          searchResults.value.push(...data.data);
-        }
+        searchResults.value = data.data;
         currentPage.value = data.pagination.current_page;
-        hasMorePages.value = data.pagination.has_more;
+        lastPage.value = data.pagination.last_page;
       } else {
         addNotification('danger', data.message);
       }
@@ -215,18 +236,12 @@ function performSearch(page = 1) {
       addNotification('danger', 'Gagal melakukan pencarian');
     })
     .finally(() => {
-      if (page === 1) {
-        isLoading.value = false;
-      } else {
-        isLoadingMore.value = false;
-      }
+      isLoading.value = false;
     });
 }
 
 function clearSearch() {
   searchQuery.value = '';
-  filterStatus.value = '';
-  sortBy.value = 'newest';
   searchResults.value = [];
 }
 
