@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('record_pemeriksaan_fisik', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('rekam_medis_id');
-            $table->unsignedBigInteger('pemeriksaan_fisik_id')->unique();
+            $table->unsignedBigInteger('pemeriksaan_fisik_id');
             $table->enum('hasil', ['Normal', 'Abnormal'])->nullable();
             $table->string('keterangan')->nullable();
             $table->timestamps();

@@ -19,7 +19,7 @@ class RekamMedis extends Model
         'pemilik_id',
         'hewan_id',
         'nama_dokter_hewan',
-        'tanggal_waktu',
+        'tanggal',
         'tujuan',
         'anamnesis',
         'suhu',
@@ -32,11 +32,11 @@ class RekamMedis extends Model
     ];
 
     protected $casts = [
-        'tanggal_waktu' => 'datetime',
+        'tanggal' => 'date',
         'suhu' => 'integer',
         'berat_badan' => 'decimal:2',
         'is_locked' => 'boolean',
-        'finalized_at' => 'datetime',
+        'finalized_at' => 'date',
         'current_step' => 'integer',
     ];
 

@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     //get data
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:25,1')->group(function () {
         Route::get('pemilik/getData', [AnimalOwnerController::class, 'getData'])->name('pemilik.getData');
         Route::get('hewan/getData', [AnimalController::class, 'getData'])->name('hewan.getData');
         Route::get('obat/getData', [DrugsController::class, 'getData'])->name('obat.getData');
@@ -49,7 +49,7 @@ Route::middleware('auth')->group(function () {
     //search
     Route::get('/search', [SearchController::class, 'index'])->name('search');
     // get data rekam medis by search
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:25,1')->group(function () {
         Route::get('/rekam-medis/search', [SearchController::class, 'search'])->name('rekam-medis.search');
     });
 });
@@ -67,7 +67,7 @@ Route::middleware(['auth', 'role:staff'])->group(function () {
     Route::get('daftar-pembayaran', [InvoiceController::class, 'index'])->name('daftar-pembayaran');
 
     // get data invoice
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:25,1')->group(function () {
 
     });
 
@@ -110,7 +110,7 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
     Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep');
 
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:25,1')->group(function () {
         // get data by id
         Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
         // get data by hewan

@@ -18,7 +18,7 @@
       </div>
       <div class="col-auto">
         <p class="mb-0 text-muted text-xs mt-2" v-if="$page.props.auth.user.updated_at">
-          <i class="fa fa-clock"></i> Terakhir diperbarui: {{ formatDate($page.props.auth.user.updated_at) }}
+          <i class="fa fa-clock"></i> Terakhir diperbarui: {{ formatDateTime($page.props.auth.user.updated_at) }}
         </p>
       </div>
     </div>
@@ -200,15 +200,11 @@ import Alert from '@/Components/Alert.vue'
 import Layout from '@/Layouts/Layout.vue'
 import { ref, reactive, onMounted, computed } from 'vue'
 import { usePage, useForm, router } from '@inertiajs/vue3'
+import { formatDateTime } from '@/helpers/dateHelper'
 
 defineOptions({ layout: Layout })
 
-// Format date utility
-function formatDate(date) {
-  if (!date) return ''
-  const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
-  return new Date(date).toLocaleDateString('id-ID', options)
-}
+
 
 // State
 const page = usePage()

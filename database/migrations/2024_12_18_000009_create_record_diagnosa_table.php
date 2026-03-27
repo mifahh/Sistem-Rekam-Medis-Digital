@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('record_diagnosa', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('rekam_medis_id');
-            $table->unsignedBigInteger('diagnosa_id')->unique();
+            $table->unsignedBigInteger('diagnosa_id');
             $table->string('keterangan')->nullable();
             $table->timestamps();
             $table->softDeletes();

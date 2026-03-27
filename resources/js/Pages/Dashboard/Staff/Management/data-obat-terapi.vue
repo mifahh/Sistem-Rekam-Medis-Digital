@@ -50,7 +50,7 @@
   >
     <form @submit.prevent="saveTherapy">
       <div class="mb-3">
-        <label class="form-label">Nama Tindakan</label>
+        <label class="form-label">Nama Tindakan <span class="text-danger">*</span></label>
         <input
           v-model="therapyForm.nama_tindakan"
           type="text"
@@ -72,7 +72,7 @@
         ></textarea>
       </div>
       <div class="mb-3">
-        <label class="form-label">Harga</label>
+        <label class="form-label">Harga <span class="text-danger">*</span></label>
         <input
           v-model.number="therapyForm.harga_dasar"
           type="number"
@@ -101,7 +101,7 @@
     <form @submit.prevent="saveDrug">
       <div class="row">
         <div class="col-md-6 mb-3">
-          <label class="form-label">Nama Obat</label>
+          <label class="form-label">Nama Obat <span class="text-danger">*</span></label>
           <input
             v-model="drugForm.nama_obat"
             type="text"
@@ -113,7 +113,7 @@
           <small v-if="drugErrors.nama_obat" class="text-danger d-block mt-1">{{ drugErrors.nama_obat }}</small>
         </div>
         <div class="col-md-6 mb-3">
-          <label class="form-label">Satuan</label>
+          <label class="form-label">Satuan <span class="text-danger">*</span></label>
           <input
             v-model="drugForm.satuan"
             type="text"
@@ -127,7 +127,7 @@
       </div>
       <div class="row">
         <div class="col-md-4 mb-3">
-          <label class="form-label">Harga per Satuan</label>
+          <label class="form-label">Harga per Satuan <span class="text-danger">*</span></label>
           <input
             v-model.number="drugForm.harga_satuan"
             type="number"
@@ -140,7 +140,7 @@
           <small v-if="drugErrors.harga_satuan" class="text-danger d-block mt-1">{{ drugErrors.harga_satuan }}</small>
         </div>
         <div class="col-md-4 mb-3">
-          <label class="form-label">Stok</label>
+          <label class="form-label">Stok <span class="text-danger">*</span></label>
           <input
             v-model.number="drugForm.stok"
             type="number"
@@ -153,7 +153,7 @@
           <small v-if="drugErrors.stok" class="text-danger d-block mt-1">{{ drugErrors.stok }}</small>
         </div>
         <div class="col-md-4 mb-3">
-          <label class="form-label">Tanggal Expired</label>
+          <label class="form-label">Tanggal Expired <span class="text-danger">*</span></label>
           <input
             v-model="drugForm.tanggal_expired"
             type="date"

@@ -25,9 +25,9 @@
 
           <!-- Filters (Optional) -->
           <div class="row mt-3">
-            <div class="col-md-6 mb-2">
+            <div class="col-md-5 mb-2">
               <label class="form-label text-xs">Status</label>
-              <select v-model="filterStatus" class="form-control form-control-sm">
+              <select v-model="filterStatus" class="form-control form-select">
                 <option value="">Semua Status</option>
                 <option value="draft">Draft</option>
                 <option value="final">Final</option>
@@ -35,11 +35,14 @@
             </div>
             <div class="col-md-6 mb-2">
               <label class="form-label text-xs">Urutkan</label>
-              <select v-model="sortBy" class="form-control form-control-sm">
-                <option value="newest">Terbaru Dulu</option>
-                <option value="oldest">Terlama Dulu</option>
-                <option value="name">Nama Pasien (A-Z)</option>
+              <select v-model="sortBy" class="form-control form-select">
+                <option value="tanggal" selected>Tanggal</option>
+                <option value="nama_hewan">Nama Pasien</option>
+                <option value="nama_pemilik">Nama Pemilik</option>
               </select>
+            </div>
+            <div class="col-md-1 mb-2 align-self-end">
+              <button class="btn btn-outline-secondary mb-0" @click="sort = sort == 'asc' ? 'desc' : 'asc'">{{ sort == 'asc' ? '▲' : '▼' }}</button>
             </div>
           </div>
         </div>
@@ -64,12 +67,12 @@
         <div class="card-header pb-0">
           <h6>
             Hasil Pencarian
-            <span v-if="searchQuery" class="badge bg-primary ms-2">{{ filteredResults.length }} hasil</span>
+            <span v-if="searchQuery" class="badge bg-primary ms-2">{{ searchResults.length }} hasil</span>
           </h6>
         </div>
         <div class="card-body pb-0">
           <!-- Empty State -->
-          <div v-if="searchQuery && filteredResults.length === 0" class="text-center py-5">
+          <div v-if="searchQuery && searchResults.length === 0" class="text-center py-5">
             <i class="fa fa-search text-secondary" style="font-size: 3rem;"></i>
             <p class="text-secondary mt-3">Tidak ada hasil pencarian untuk "<strong>{{ searchQuery }}</strong>"</p>
           </div>
@@ -81,8 +84,8 @@
           </div>
 
           <!-- Timeline Results -->
-          <div v-if="filteredResults.length > 0" class="timeline">
-            <div v-for="(result, index) in filteredResults" :key="index" class="timeline-item mb-4">
+          <div v-if="searchResults.length > 0" class="timeline">
+            <div v-for="(result, index) in searchResults" :key="index" class="timeline-item mb-4">
               <div class="timeline-marker bg-info">
                 <i class="fa fa-file-text"></i>
               </div>
@@ -114,7 +117,7 @@
                   <div class="d-flex justify-content-between align-items-center">
                     <small class="text-secondary">
                       <i class="fa fa-calendar me-1"></i>
-                      {{ formatDate(result.tanggal_waktu) }}
+                      {{ formatDate(result.tanggal) }}
                     </small>
                     <Link :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
                       <i class="fa fa-eye"></i> Detail
@@ -124,6 +127,14 @@
               </div>
             </div>
           </div>
+
+           <!-- Load More Button -->
+           <div class="text-center mt-4 mb-4" v-if="hasMorePages">
+            <button class="btn btn-outline-primary" @click="performSearch(currentPage + 1)" :disabled="isLoadingMore">
+              <span v-if="isLoadingMore" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              {{ isLoadingMore ? 'Memuat...' : 'Muat Lebih Banyak' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -132,8 +143,9 @@
 
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ref, onMounted, inject, computed } from 'vue';
+import { ref, onMounted, inject, watch } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
+import { formatDate } from '@/helpers/dateHelper';
 
 defineOptions({ layout: Layout })
 
@@ -143,35 +155,20 @@ const page = usePage();
 // State
 const searchQuery = ref('');
 const filterStatus = ref('');
-const sortBy = ref('newest');
-const searchResults = ref([]); // Raw data from backend
+const sortBy = ref('tanggal');
+const sort = ref('desc');
+const searchResults = ref([]);
 const isLoading = ref(false);
+const isLoadingMore = ref(false);
+const currentPage = ref(1);
+const hasMorePages = ref(false);
 let searchTimeout = null;
 
-// Computed: Apply frontend filters to the backend results
-const filteredResults = computed(() => {
-  let results = [...searchResults.value];
-
-  // Apply Status Filter
-  if (filterStatus.value) {
-    results = results.filter(item => item.status === filterStatus.value);
+// Watchers: Call performSearch(1) on sorting/filter updates
+watch([filterStatus, sortBy, sort], () => {
+  if (searchQuery.value.trim()) {
+    performSearch(1);
   }
-
-  // Apply Sorting
-  if (sortBy.value === 'newest') {
-    results.sort((a, b) => new Date(b.tanggal_waktu).getTime() - new Date(a.tanggal_waktu).getTime()); // The backend already sorted descending but just to be sure if they swap
-    results.sort((a, b) => new Date(b.tanggal_waktu) - new Date(a.tanggal_waktu));
-  } else if (sortBy.value === 'oldest') {
-    results.sort((a, b) => new Date(a.tanggal_waktu) - new Date(b.tanggal_waktu));
-  } else if (sortBy.value === 'name') {
-    results.sort((a, b) => {
-      const nameA = a.hewan?.nama_hewan || '';
-      const nameB = b.hewan?.nama_hewan || '';
-      return nameA.localeCompare(nameB);
-    });
-  }
-
-  return results;
 });
 
 // Methods
@@ -187,26 +184,42 @@ function onSearchInput() {
 
   // Debounce API call for 300ms
   searchTimeout = setTimeout(() => {
-    performSearch();
+    performSearch(1);
   }, 300);
 }
 
-function performSearch() {
-  isLoading.value = true;
+function performSearch(page = 1) {
+  if (page === 1) {
+    isLoading.value = true;
+    searchResults.value = [];
+  } else {
+    isLoadingMore.value = true;
+  }
 
-  fetch(route('rekam-medis.search') + `?q=${searchQuery.value}`)
+  fetch(route('rekam-medis.search') + `?q=${searchQuery.value}&status=${filterStatus.value}&sortBy=${sortBy.value}&sort=${sort.value}&page=${page}`)
     .then(res => res.json())
     .then(data => {
       if (data.success) {
-        searchResults.value = data.data;
+        if (page === 1) {
+          searchResults.value = data.data;
+        } else {
+          searchResults.value.push(...data.data);
+        }
+        currentPage.value = data.pagination.current_page;
+        hasMorePages.value = data.pagination.has_more;
+      } else {
+        addNotification('danger', data.message);
       }
     })
     .catch(err => {
-      console.error('Search error:', err);
-      // Optional: addNotification({ type: 'error', message: 'Gagal melakukan pencarian' });
+      addNotification('danger', 'Gagal melakukan pencarian');
     })
     .finally(() => {
-      isLoading.value = false;
+      if (page === 1) {
+        isLoading.value = false;
+      } else {
+        isLoadingMore.value = false;
+      }
     });
 }
 
@@ -217,18 +230,7 @@ function clearSearch() {
   searchResults.value = [];
 }
 
-function formatDate(dateString) {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(date);
-}
+
 
 function truncateText(text) {
   if (!text) return '';

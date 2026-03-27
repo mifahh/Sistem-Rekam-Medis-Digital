@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('pemilik_id');
             $table->unsignedBigInteger('hewan_id');
             $table->string('nama_dokter_hewan');
-            $table->dateTime('tanggal_waktu');
+            $table->date('tanggal');
             $table->text('tujuan')->nullable();
             $table->text('anamnesis');
             $table->unsignedTinyInteger('suhu');
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->enum('status', ['draft', 'final'])->default('draft');
             $table->unsignedTinyInteger('current_step')->default(1);
             $table->boolean('is_locked')->default(false);
-            $table->dateTime('finalized_at')->nullable();
+            $table->date('finalized_at')->nullable();
             $table->timestamps();
 
             $table->foreign('hewan_id')->references('id')->on('hewan')->restrictOnDelete();
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->index('nomor_ambulator');
             $table->index('pemilik_id');
             $table->index('hewan_id');
-            $table->index('tanggal_waktu');
+            $table->index('tanggal');
         });
     }
 

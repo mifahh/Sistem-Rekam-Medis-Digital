@@ -70,7 +70,7 @@
               <small class="text-secondary"><strong>Warna:</strong> {{ selectedPet.ciri_fisik }}</small>
             </div>
             <div class="col-md-6 mb-2">
-              <small class="text-secondary"><strong>Usia:</strong> {{ selectedPet.usia }}</small>
+              <small class="text-secondary"><strong>Usia:</strong>  {{ selectedPet.usia ? `${selectedPet.usia} tahun` : '' }}</small>
             </div>
           </div>
         </div>
@@ -93,10 +93,10 @@
               <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small>
             </div>
             <div class="col-md-4 mb-3">
-              <label class="form-label">Tanggal & Waktu <span class="text-danger">*</span></label>
-              <input v-model="formStep1.tanggal_waktu" type="datetime-local" class="form-control"
-                :class="{ 'is-invalid': errors.tanggal_waktu }">
-              <small v-if="errors.tanggal_waktu" class="text-danger">{{ errors.tanggal_waktu }}</small>
+              <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+              <input v-model="formStep1.tanggal" type="date" class="form-control"
+                :class="{ 'is-invalid': errors.tanggal }">
+              <small v-if="errors.tanggal" class="text-danger">{{ errors.tanggal }}</small>
             </div>
             <div class="col-md-4 mb-3">
               <label class="form-label">Tujuan</label>
@@ -109,13 +109,13 @@
             <div class="col-md-4 mb-3">
               <label class="form-label">Suhu Tubuh (°C) <span class="text-danger">*</span></label>
               <input v-model="formStep1.suhu" type="number" step="0.1" class="form-control"
-                placeholder="Contoh: 38">
+                placeholder="Contoh: 38" :class="{ 'is-invalid': errors.suhu }">
               <small v-if="errors.suhu" class="text-danger">{{ errors.suhu }}</small>
             </div>
             <div class="col-md-4 mb-3">
               <label class="form-label">Berat Badan (kg) <span class="text-danger">*</span></label>
               <input v-model="formStep1.berat_badan" type="number" step="0.1" class="form-control"
-                placeholder="Contoh: 5.5">
+                placeholder="Contoh: 5.5" :class="{ 'is-invalid': errors.berat_badan }">
               <small v-if="errors.berat_badan" class="text-danger">{{ errors.berat_badan }}</small>
             </div>
           </div>
@@ -153,8 +153,8 @@
           </div>
 
           <!-- Inline tambah baru -->
-          <InlineAdd 
-            v-if="selectedPemFis === 'lainnya'" 
+          <InlineAdd
+            v-if="selectedPemFis === 'lainnya'"
             title="Pemeriksaan Fisik Baru"
             :is-submitting="isSubmittingInline"
             :disable-save="!newPemFisName.trim()"
@@ -178,7 +178,7 @@
                 <div class="row">
                   <div class="col-md-4">
                     <label class="form-label text-sm">Hasil <span class="text-danger">*</span></label>
-                    <select v-model="item.hasil" class="form-control form-control-sm">
+                    <select v-model="item.hasil" class="form-control form-select">
                       <option value="Normal">Normal</option>
                       <option value="Abnormal">Abnormal</option>
                     </select>
@@ -221,8 +221,8 @@
           </div>
 
           <!-- Inline tambah baru -->
-          <InlineAdd 
-            v-if="selectedDiagnosa === 'lainnya'" 
+          <InlineAdd
+            v-if="selectedDiagnosa === 'lainnya'"
             title="Diagnosa Baru"
             :is-submitting="isSubmittingInline"
             :disable-save="!newDiagnosaName.trim()"
@@ -280,8 +280,8 @@
           </div>
 
           <!-- Inline tambah baru tindakan -->
-          <InlineAdd 
-            v-if="selectedTindakan === 'lainnya'" 
+          <InlineAdd
+            v-if="selectedTindakan === 'lainnya'"
             title="Tindakan Baru"
             :is-submitting="isSubmittingInline"
             :disable-save="!newTindakanNama.trim()"
@@ -309,8 +309,8 @@
                     <th>Tindakan</th>
                     <th>Harga</th>
                     <th style="width: 100px;">Jumlah</th>
-                    <th>Subtotal</th>
-                    <th></th>
+                    <th class="text-center">Subtotal</th>
+                    <th style="width: 100px;"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -321,12 +321,17 @@
                       <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
                         @input="item.subtotal = item.harga_saat_ini * item.jumlah">
                     </td>
-                    <td><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
                     <td>
                       <button class="btn btn-sm btn-outline-danger" @click="removeTindakan(index)">
                         <i class="fa fa-times"></i>
                       </button>
                     </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(formStep4.tindakan.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
+                    <td></td>
                   </tr>
                 </tbody>
               </table>
@@ -361,8 +366,8 @@
           </div>
 
           <!-- Inline tambah baru obat -->
-          <InlineAdd 
-            v-if="selectedObat === 'lainnya'" 
+          <InlineAdd
+            v-if="selectedObat === 'lainnya'"
             title="Obat Baru"
             :is-submitting="isSubmittingInline"
             :disable-save="!newObatNama.trim() || !newObatSatuan.trim()"
@@ -394,8 +399,8 @@
                     <th>Obat</th>
                     <th>Harga Satuan</th>
                     <th style="width: 100px;">Jumlah</th>
-                    <th>Subtotal</th>
-                    <th></th>
+                    <th class="text-center">Subtotal</th>
+                    <th style="width: 100px;"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -406,12 +411,17 @@
                       <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
                         @input="item.subtotal = item.harga_saat_ini * item.jumlah">
                     </td>
-                    <td><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
                     <td>
                       <button class="btn btn-sm btn-outline-danger" @click="removeObat(index)">
                         <i class="fa fa-times"></i>
                       </button>
                     </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(formStep5.resep.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
+                    <td></td>
                   </tr>
                 </tbody>
               </table>
@@ -466,13 +476,19 @@
       <!-- Navigation Buttons -->
       <div class="card" v-if="currentStep >= 1 && currentStep <= 5">
         <div class="card-body d-flex justify-content-between">
-          <button class="btn btn-secondary" @click="previousStep" :disabled="currentStep === 1 || isSubmitting">
-            <i class="fa fa-arrow-left me-1"></i>Sebelumnya
+          <button class="btn btn-secondary mb-0" @click="previousStep" :disabled="currentStep === 1 || isSubmitting || isAddingInline">
+            <span v-if="!isSubmitting">
+              <i class="fa fa-arrow-left me-1"></i>Sebelumnya
+            </span>
+            <span v-else>
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Menyimpan...
+            </span>
           </button>
-          <div class="text-center">
+          <div class="align-self-center">
             <small class="text-secondary">Langkah {{ currentStep }} dari 6</small>
           </div>
-          <button class="btn btn-primary" @click="submitCurrentStep" :disabled="isSubmitting || isAddingInline">
+          <button class="btn btn-primary mb-0" @click="nextStep" :disabled="isSubmitting || isAddingInline">
             <span v-if="!isSubmitting">
               Selanjutnya <i class="fa fa-arrow-right ms-1"></i>
             </span>
@@ -497,6 +513,7 @@ import InlineAdd from '@/Components/InlineAdd.vue';
 import PetSelection from '@/Components/PetSelection.vue';
 import { apiRequest } from '@/helpers/fetchHelper';
 import { clearErrors, assignErrors } from '@/helpers/formHelper';
+import { getLocalDate } from '@/helpers/dateHelper';
 
 defineOptions({ layout: Layout })
 
@@ -511,7 +528,7 @@ const isSubmitting = ref(false)
 const isSubmittingInline = ref(false)
 const showDraftModal = ref(false)
 const draftData = ref(null)
-
+const isSubmitError = ref(false)
 
 
 // Master data from server
@@ -527,7 +544,7 @@ const errors = reactive({})
 // ─── Form Data per Step ───
 const formStep1 = reactive({
   nama_dokter_hewan: page.props.auth.user.nama_lengkap,
-  tanggal_waktu: new Date().toISOString().slice(0, 16),
+  tanggal: getLocalDate(),
   tujuan: '',
   anamnesis: '',
   suhu: '',
@@ -563,9 +580,9 @@ const newObatNama = ref('')
 const newObatSatuan = ref('')
 const newObatHarga = ref(0)
 const isAddingInline = computed(() => {
-  return selectedPemFis.value === 'lainnya' || 
-         selectedDiagnosa.value === 'lainnya' || 
-         selectedTindakan.value === 'lainnya' || 
+  return selectedPemFis.value === 'lainnya' ||
+         selectedDiagnosa.value === 'lainnya' ||
+         selectedTindakan.value === 'lainnya' ||
          selectedObat.value === 'lainnya';
 })
 
@@ -578,6 +595,16 @@ const availablePemeriksaanFisik = computed(() => {
 const availableDiagnosa = computed(() => {
   const usedIds = formStep3.diagnosa.map(i => i.diagnosa_id)
   return masterDiagnosa.value.filter(d => !usedIds.includes(d.id))
+})
+
+const availableTindakan = computed(() => {
+  const usedIds = formStep4.tindakan.map(i => i.tindakan_id)
+  return masterTindakan.value.filter(t => !usedIds.includes(t.id))
+})
+
+const availableObat = computed(() => {
+  const usedIds = formStep5.resep.map(i => i.obat_id)
+  return masterObat.value.filter(o => !usedIds.includes(o.id))
 })
 
 const pemFisOptions = computed(() => {
@@ -593,13 +620,13 @@ const diagnosaOptions = computed(() => {
 })
 
 const tindakanOptions = computed(() => {
-  const opts = masterTindakan.value.map(t => ({ id: t.id, label: `${t.nama_tindakan} — Rp${formatCurrency(t.harga_dasar)}` }))
+  const opts = availableTindakan.value.map(t => ({ id: t.id, label: `${t.nama_tindakan} — Rp${formatCurrency(t.harga_dasar)}` }))
   opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
   return opts
 })
 
 const obatOptions = computed(() => {
-  const opts = masterObat.value.map(o => ({ id: o.id, label: `${o.nama_obat} (${o.satuan}) — Rp${formatCurrency(o.harga_satuan)}` }))
+  const opts = availableObat.value.map(o => ({ id: o.id, label: `${o.nama_obat} (${o.satuan}) — Rp${formatCurrency(o.harga_satuan)}` }))
   opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
   return opts
 })
@@ -687,7 +714,7 @@ function resumeDraft() {
 
   // Restore step 1
   formStep1.nama_dokter_hewan = draft.nama_dokter_hewan || ''
-  formStep1.tanggal_waktu = draft.tanggal_waktu ? new Date(draft.tanggal_waktu).toISOString().slice(0, 16) : ''
+  formStep1.tanggal = draft.tanggal ? getLocalDate() : ''
   formStep1.tujuan = draft.tujuan || ''
   formStep1.anamnesis = draft.anamnesis || ''
   formStep1.suhu = draft.suhu || ''
@@ -745,15 +772,24 @@ function selectPet(pet) {
 }
 
 // ─── Step Navigation ───
-function previousStep() {
+async function previousStep() {
+  await submitCurrentStep()
   if (currentStep.value > 1) {
     currentStep.value--
+  }
+}
+
+async function nextStep() {
+  await submitCurrentStep()
+  if (!isSubmitError.value && currentStep.value < 6) {
+    currentStep.value++
   }
 }
 
 function submitCurrentStep() {
   Object.keys(errors).forEach(key => delete errors[key])
   isSubmitting.value = true
+  isSubmitError.value = false
 
   const stepHandlers = {
     1: submitStep1,
@@ -765,7 +801,11 @@ function submitCurrentStep() {
 
   const handler = stepHandlers[currentStep.value]
   if (handler) {
-    handler().finally(() => { isSubmitting.value = false })
+    return handler().catch((error) => {
+      isSubmitError.value = true
+    }).finally(() => {
+      isSubmitting.value = false
+    })
   }
 }
 
@@ -774,7 +814,7 @@ function submitStep1() {
     rekam_medis_id: rekamMedisId.value,
     hewan_id: selectedPet.value.id,
     nama_dokter_hewan: formStep1.nama_dokter_hewan,
-    tanggal_waktu: formStep1.tanggal_waktu,
+    tanggal: formStep1.tanggal,
     tujuan: formStep1.tujuan,
     anamnesis: formStep1.anamnesis,
     suhu: formStep1.suhu || null,
@@ -786,11 +826,13 @@ function submitStep1() {
       if (data.success) {
         rekamMedisId.value = data.rekam_medis.id
         addNotification('success', data.message)
-        currentStep.value = 2
       } else if (data.errors) {
         Object.assign(errors, flattenErrors(data.errors))
+        addNotification('danger', 'Periksa kembali data yang disubmit')
+        isSubmitError.value = true
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
       }
     })
 }
@@ -806,12 +848,13 @@ function submitStep2() {
       if (data.success) {
         refreshMasterPemeriksaanFisik()
         addNotification('success', data.message)
-        currentStep.value = 3
       } else if (data.errors) {
         Object.assign(errors, flattenErrors(data.errors))
         addNotification('danger', 'Periksa kembali data pemeriksaan fisik')
+        isSubmitError.value = true
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
       }
     })
 }
@@ -827,12 +870,13 @@ function submitStep3() {
       if (data.success) {
         refreshMasterDiagnosa()
         addNotification('success', data.message)
-        currentStep.value = 4
       } else if (data.errors) {
         Object.assign(errors, flattenErrors(data.errors))
         addNotification('danger', 'Periksa kembali data diagnosa')
+        isSubmitError.value = true
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
       }
     })
 }
@@ -848,12 +892,13 @@ function submitStep4() {
       if (data.success) {
         refreshMasterTindakan()
         addNotification('success', data.message)
-        currentStep.value = 5
       } else if (data.errors) {
         Object.assign(errors, flattenErrors(data.errors))
         addNotification('danger', 'Periksa kembali data tindakan')
+        isSubmitError.value = true
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
       }
     })
 }
@@ -869,12 +914,13 @@ function submitStep5() {
       if (data.success) {
         refreshMasterObat()
         addNotification('success', data.message)
-        currentStep.value = 6
       } else if (data.errors) {
         Object.assign(errors, flattenErrors(data.errors))
         addNotification('danger', 'Periksa kembali data obat')
+        isSubmitError.value = true
       } else {
         addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
       }
     })
 }
@@ -900,7 +946,7 @@ function removePemeriksaanFisik(index) {
 
 function createNewPemeriksaanFisik() {
   if (!newPemFisName.value.trim() || isSubmittingInline.value) return
-  
+
   isSubmittingInline.value = true
   apiRequest(route('pemeriksaan-fisik.store'), 'POST', {
     nama_pemeriksaan_fisik: newPemFisName.value,
@@ -942,7 +988,7 @@ function removeDiagnosa(index) {
 
 function createNewDiagnosa() {
   if (!newDiagnosaName.value.trim() || isSubmittingInline.value) return
-  
+
   isSubmittingInline.value = true
   apiRequest(route('diagnosa.store'), 'POST', {
     nama_diagnosa: newDiagnosaName.value,
@@ -986,7 +1032,7 @@ function removeTindakan(index) {
 
 function createNewTindakan() {
   if (!newTindakanNama.value.trim() || isSubmittingInline.value) return
-  
+
   isSubmittingInline.value = true
   apiRequest(route('tindakan.store'), 'POST', {
     nama_tindakan: newTindakanNama.value,
@@ -1035,7 +1081,7 @@ function removeObat(index) {
 
 function createNewObat() {
   if (!newObatNama.value.trim() || !newObatSatuan.value.trim() || isSubmittingInline.value) return
-  
+
   isSubmittingInline.value = true
   apiRequest(route('obat.store'), 'POST', {
     nama_obat: newObatNama.value,
@@ -1112,7 +1158,7 @@ function resetAndStartNew() {
 
   Object.assign(formStep1, {
     nama_dokter_hewan: page.props.auth.user.nama_lengkap,
-    tanggal_waktu: new Date().toISOString().slice(0, 16),
+    tanggal: getLocalDate(),
     tujuan: '',
     suhu: '',
     berat_badan: '',

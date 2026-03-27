@@ -88,7 +88,7 @@ class MedicalRecordController extends Controller
                     'recordTindakan.tindakan',
                     'recordResep.obat',
                 ])
-                ->orderBy('tanggal_waktu', 'desc')
+                ->orderBy('tanggal', 'desc')
                 ->get();
 
             return response()->json([
@@ -183,7 +183,7 @@ class MedicalRecordController extends Controller
             'rekam_medis_id' => 'nullable|exists:rekam_medis,id',
             'hewan_id' => 'required|exists:hewan,id',
             'nama_dokter_hewan' => 'required|string|max:255',
-            'tanggal_waktu' => 'required|date',
+            'tanggal' => 'required|date',
             'tujuan' => 'nullable|string|max:255',
             'anamnesis' => 'required|string',
             'suhu' => 'required|numeric|min:0|max:100',
@@ -197,7 +197,7 @@ class MedicalRecordController extends Controller
             'pemilik_id' => $hewan->pemilik_id,
             'hewan_id' => $validated['hewan_id'],
             'nama_dokter_hewan' => $validated['nama_dokter_hewan'],
-            'tanggal_waktu' => $validated['tanggal_waktu'],
+            'tanggal' => $validated['tanggal'],
             'tujuan' => $validated['tujuan'] ?? null,
             'anamnesis' => $validated['anamnesis'],
             'suhu' => $validated['suhu'],

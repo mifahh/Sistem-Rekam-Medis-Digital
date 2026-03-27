@@ -22,7 +22,7 @@ return new class extends Migration
             $table->decimal('jumlah_total', 10, 2)->unsigned()->default(0); // format rupiah
             $table->enum('status', ['Belum Bayar', 'Sudah Bayar'])->default('Belum Bayar');
             $table->enum('metode_pembayaran', ['Tunai', 'Transfer', 'EDC', 'QRIS']);
-            $table->dateTime('tanggal_pembayaran');
+            $table->date('tanggal_pembayaran');
             $table->timestamps();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->restrictOnDelete();

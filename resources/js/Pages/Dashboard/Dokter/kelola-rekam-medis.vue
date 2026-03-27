@@ -14,7 +14,7 @@
         <div class="card-header pb-0 d-flex justify-content-between align-items-center">
           <div>
             <h6>Riwayat Rekam Medis: {{ selectedPet.nama_hewan }}</h6>
-            <p class="text-xs text-secondary">{{ selectedPet.jenis?.nama_jenis || 'Hewan' }} - {{ selectedPet.jenis_kelamin }} ({{ selectedPet.usia }})</p>
+            <p class="text-s text-secondary">{{ selectedPet.jenis?.nama_jenis || 'Hewan' }} - {{ selectedPet.jenis_kelamin }} {{ selectedPet.usia ? `(${selectedPet.usia} tahun)` : '' }}</p>
           </div>
           <button class="btn btn-sm btn-secondary" @click="selectedPet = null">
             <i class="fa fa-times"></i> Ganti Pasien
@@ -25,11 +25,11 @@
             <div class="col-md-4">
               <small class="text-secondary"><strong>Pemilik:</strong> {{ selectedPet.pemilik?.nama_lengkap }}</small>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <small class="text-secondary"><strong>Total Kunjungan:</strong> {{ medicalRecords.length }}</small>
             </div>
-            <div class="col-md-4">
-              <small class="text-secondary"><strong>Kunjungan Terakhir:</strong> {{ medicalRecords.length > 0 ? formatDate(medicalRecords[0].tanggal_waktu) : '-' }}</small>
+            <div class="col-md-5 text-end">
+              <small class="text-secondary"><strong>Kunjungan Terakhir:</strong> {{ medicalRecords.length > 0 ? formatDate(medicalRecords[0].tanggal) : '-' }}</small>
             </div>
           </div>
         </div>
@@ -53,7 +53,7 @@
             <div class="card-header pb-2">
               <div class="d-flex justify-content-between align-items-start">
                 <div>
-                  <h6 class="mb-1">{{ formatDate(record.tanggal_waktu) }}</h6>
+                  <h6 class="mb-1">{{ formatDate(record.tanggal) }}</h6>
                   <p class="text-xs text-secondary mb-1">
                     <strong>Dokter:</strong> {{ record.nama_dokter_hewan }}
                   </p>
@@ -90,6 +90,16 @@
                   <small class="text-secondary">
                     <strong>Nomor Ambulator:</strong> {{ record.nomor_ambulator || '-' }}
                   </small>
+                </div>
+              </div>
+
+              <!-- Pemeriksaan -->
+              <div v-if="record.record_pemeriksaan_fisik && record.record_pemeriksaan_fisik.length > 0" class="mt-2">
+                <small class="text-secondary"><strong>Pemeriksaan:</strong></small>
+                <div class="mt-1">
+                  <span v-for="(pemeriksaan, i) in record.record_pemeriksaan_fisik" :key="i" class="badge bg-info me-1 mb-1">
+                    {{ pemeriksaan.pemeriksaan_fisik?.nama_pemeriksaan_fisik || 'Pemeriksaan' }}
+                  </span>
                 </div>
               </div>
 
@@ -152,6 +162,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { ref, onMounted, inject } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import PetSelection from '@/Components/PetSelection.vue';
+import { formatDate } from '@/helpers/dateHelper';
 
 defineOptions({ layout: Layout })
 
@@ -211,17 +222,7 @@ function truncateText(text, length) {
   return text.length > length ? text.substring(0, length) + '...' : text
 }
 
-function formatDate(dateString) {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  return date.toLocaleDateString('id-ID', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+
 </script>
 
 <style scoped>

@@ -24,6 +24,9 @@ class SearchController extends Controller
     public function search(Request $request)
     {
         $query = $request->input('q');
+        $selected_status = $request->input('status');
+        $selected_sortBy = $request->input('sortBy');
+        $selected_sort = $request->input('sort');
 
         if (!$query) {
             return response()->json([
@@ -42,31 +45,49 @@ class SearchController extends Controller
                 'recordTindakan.tindakan',
                 'recordResep.obat',
             ])
+            ->leftJoin('hewan', 'rekam_medis.hewan_id', '=', 'hewan.id')
+            ->leftJoin('pemilik', 'rekam_medis.pemilik_id', '=', 'pemilik.id')
+            ->select('rekam_medis.*')
             ->where(function ($q) use ($query) {
                 // Search by nomor_ambulator directly on RekamMedis
-                $q->where('nomor_ambulator', 'LIKE', "%{$query}%")
-                  // Search by tanggal_waktu
-                  ->orWhere('tanggal_waktu', 'LIKE', "%{$query}%")
+                $q->where('rekam_medis.nomor_ambulator', 'LIKE', "%{$query}%")
+                  // Search by tanggal
+                  ->orWhere('rekam_medis.tanggal', 'LIKE', "%{$query}%")
                   // Search by nama_dokter_hewan
-                  ->orWhere('nama_dokter_hewan', 'LIKE', "%{$query}%")
+                  ->orWhere('rekam_medis.nama_dokter_hewan', 'LIKE', "%{$query}%")
                   // Search through relationships
-                  ->orWhereHas('hewan', function ($subQ) use ($query) {
-                      $subQ->where('nama_hewan', 'LIKE', "%{$query}%")
-                           ->orWhereHas('jenis', function ($subSubQ) use ($query) {
-                               $subSubQ->where('nama_jenis', 'LIKE', "%{$query}%");
-                           });
-                  })
-                  ->orWhereHas('pemilik', function ($subQ) use ($query) {
-                      $subQ->where('nama_lengkap', 'LIKE', "%{$query}%");
+                  ->orWhere('hewan.nama_hewan', 'LIKE', "%{$query}%")
+                  ->orWhere('pemilik.nama_lengkap', 'LIKE', "%{$query}%")
+                  ->orWhereHas('hewan.jenis', function ($subSubQ) use ($query) {
+                        $subSubQ->where('nama_jenis', 'LIKE', "%{$query}%");
                   });
             })
-            ->orderBy('tanggal_waktu', 'desc')
-            ->limit(50)
-            ->get();
+            ->when($selected_status, function ($q) use ($selected_status) {
+                return $q->where('rekam_medis.status', $selected_status);
+            });
+
+            // Handle sorting
+            $sortDirection = in_array(strtolower($selected_sort), ['asc', 'desc']) ? strtolower($selected_sort) : 'desc';
+            
+            if ($selected_sortBy === 'nama_hewan') {
+                $records->orderBy('hewan.nama_hewan', $sortDirection);
+            } elseif ($selected_sortBy === 'nama_pemilik') {
+                $records->orderBy('pemilik.nama_lengkap', $sortDirection);
+            } else {
+                $records->orderBy('rekam_medis.tanggal', $sortDirection)
+                        ->orderBy('rekam_medis.id', 'desc'); // fallback tie-breaker
+            }
+
+            $paginated = $records->paginate(10);
 
             return response()->json([
                 'success' => true,
-                'data' => $records
+                'data' => $paginated->items(),
+                'pagination' => [
+                    'current_page' => $paginated->currentPage(),
+                    'last_page' => $paginated->lastPage(),
+                    'has_more' => $paginated->hasMorePages(),
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

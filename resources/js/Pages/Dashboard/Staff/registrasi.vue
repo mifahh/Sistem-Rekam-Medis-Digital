@@ -160,7 +160,7 @@
 
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label for="ciri_fisik" class="form-label">Ciri Fisik / Warna</label>
+                <label for="ciri_fisik" class="form-label">Warna Bulu/Kulit (Ciri Fisik)</label>
                 <input
                   id="ciri_fisik"
                   v-model="petForm.ciri_fisik"

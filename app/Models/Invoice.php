@@ -27,7 +27,7 @@ class Invoice extends Model
     ];
 
     protected $casts = [
-        'tanggal_pembayaran' => 'datetime',
+        'tanggal_pembayaran' => 'date',
         'jumlah_total' => 'decimal:2',
     ];
 

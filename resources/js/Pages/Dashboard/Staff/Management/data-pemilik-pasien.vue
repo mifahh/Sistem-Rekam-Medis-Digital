@@ -46,20 +46,20 @@
     :primary-button-text="ownerMode === 'create' ? 'Simpan' : 'Perbarui'">
     <form @submit.prevent="saveOwner">
       <div class="mb-3">
-        <label class="form-label">Nama Pemilik</label>
+        <label class="form-label">Nama Pemilik <span class="text-danger">*</span></label>
         <input v-model="ownerForm.nama_lengkap" type="text" class="form-control"
           :class="{ 'is-invalid': ownerErrors.nama_lengkap }" placeholder="Masukkan nama pemilik"
           :disabled="isSubmittingOwner">
         <small v-if="ownerErrors.nama_lengkap" class="text-danger d-block mt-1">{{ ownerErrors.nama_lengkap }}</small>
       </div>
       <div class="mb-3">
-        <label class="form-label">Alamat</label>
+        <label class="form-label">Alamat <span class="text-danger">*</span></label>
         <textarea v-model="ownerForm.alamat" class="form-control" :class="{ 'is-invalid': ownerErrors.alamat }" rows="3"
           placeholder="Masukkan alamat" :disabled="isSubmittingOwner"></textarea>
         <small v-if="ownerErrors.alamat" class="text-danger d-block mt-1">{{ ownerErrors.alamat }}</small>
       </div>
       <div class="mb-3">
-        <label class="form-label">No. Telepon/WhatsApp</label>
+        <label class="form-label">No. Telepon/WhatsApp <span class="text-danger">*</span></label>
         <input v-model="ownerForm.nomor_telepon" type="text" class="form-control"
           :class="{ 'is-invalid': ownerErrors.nomor_telepon }" placeholder="Contoh: 08123456789"
           :disabled="isSubmittingOwner">
@@ -76,13 +76,12 @@
     <form @submit.prevent="saveAnimal">
       <div class="row">
         <div class="col-md-6 mb-3">
-          <label class="form-label">Nama Pemilik</label>
-          <SearchableSelect id="nama_pemilik" v-model="animalForm.pemilik_id" :options="ownerOptions" placeholder="Pilih pemilik"
+          <SearchableSelect id="nama_pemilik" label="Nama Pemilik" v-model="animalForm.pemilik_id" :options="ownerOptions" placeholder="Pilih pemilik"
             :disabled="isSubmittingAnimal" required/>
           <small v-if="animalErrors.pemilik_id" class="text-danger d-block mt-1">{{ animalErrors.pemilik_id }}</small>
         </div>
         <div class="col-md-6 mb-3">
-          <label class="form-label">Nama Hewan</label>
+          <label class="form-label">Nama Hewan <span class="text-danger">*</span></label>
           <input v-model="animalForm.nama_hewan" type="text" class="form-control"
             :class="{ 'is-invalid': animalErrors.nama_hewan }" placeholder="Masukkan nama hewan"
             :disabled="isSubmittingAnimal">
@@ -91,8 +90,7 @@
       </div>
       <div class="row">
         <div class="col-md-6 mb-3">
-          <label class="form-label">Jenis Hewan</label>
-          <SearchableSelect id="jenis_hewan" v-model="animalForm.jenis_id" :options="animalTypeOptions" placeholder="Pilih jenis hewan"
+          <SearchableSelect id="jenis_hewan" label="Jenis Hewan" v-model="animalForm.jenis_id" :options="animalTypeOptions" placeholder="Pilih jenis hewan"
             :disabled="isSubmittingAnimal" required/>
           <small v-if="animalErrors.jenis_id" class="text-danger d-block mt-1">{{ animalErrors.jenis_id }}</small>
         </div>
@@ -114,14 +112,14 @@
             :disabled="isSubmittingAnimal">
         </div>
         <div class="col-md-6 mb-3">
-          <label class="form-label">Usia</label>
+          <label class="form-label">Usia (Tahun)</label>
           <input v-model.number="animalForm.usia" type="number" class="form-control" placeholder="Contoh: 2"
             :disabled="isSubmittingAnimal">
         </div>
       </div>
       <div v-if="animalForm.jenis_id === 'lainnya'">
         <div class="mb-3 p-3 border rounded bg-light">
-          <label class="form-label">Nama Jenis Hewan (Baru)</label>
+          <label class="form-label">Nama Jenis Hewan (Baru) <span class="text-danger">*</span></label>
           <input v-model="newSpeciesForm.nama_jenis" type="text" class="form-control"
             :class="{ 'is-invalid': animalErrors.nama_jenis_baru }" placeholder="Masukkan nama jenis hewan baru"
             :disabled="isSubmittingAnimal">
@@ -257,7 +255,12 @@ const animalColumns = [
   { data: 'jenis.nama_jenis', title: 'Jenis Hewan' },
   { data: 'jenis_kelamin', title: 'Jenis Kelamin' },
   { data: 'ciri_fisik', title: 'Ciri Fisik' },
-  { data: 'usia', title: 'Usia' },
+  { data: 'usia',
+    title: 'Usia',
+    render: (data, type, row) => {
+      return data ? `${data} tahun` : ''
+    }
+  },
   {
     data: null,
     title: 'Tindakan',

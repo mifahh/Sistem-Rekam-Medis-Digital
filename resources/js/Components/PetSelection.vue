@@ -3,7 +3,7 @@
     <div class="card-header pb-0 border-bottom-0">
       <h6>Pilih Pasien (Hewan)</h6>
       <p class="text-sm text-secondary mb-3">Pilih hewan untuk melanjutkan</p>
-      
+
       <!-- Search & Filter Controls -->
       <div class="row mb-3">
         <div class="col-md-7 mb-2">
@@ -11,16 +11,16 @@
             <span class="input-group-text bg-white border-end-0">
               <i class="fa fa-search text-secondary"></i>
             </span>
-            <input 
-              v-model="searchQuery" 
-              type="text" 
-              class="form-control border-start-0 ps-0" 
+            <input
+              v-model="searchQuery"
+              type="text"
+              class="form-control border-start-0 ps-0"
               placeholder="Cari nama hewan atau pemilik..."
             >
           </div>
         </div>
         <div class="col-md-5 mb-2">
-          <select v-model="filterJenis" class="form-control">
+          <select v-model="filterJenis" class="form-control form-select">
             <option value="">Semua Jenis Hewan</option>
             <option v-for="jenis in jenisOptions" :key="jenis" :value="jenis">
               {{ jenis }}
@@ -48,7 +48,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Empty State -->
         <div v-if="filteredPets.length === 0" class="col-12 text-center text-secondary py-4">
           <i class="fa fa-search mb-2" style="font-size: 2rem;"></i>

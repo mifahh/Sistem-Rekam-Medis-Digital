@@ -14,7 +14,7 @@
         </div>
         <div class="col-md-4 text-end">
           <p class="mb-1" style="font-size: 12px;"><strong>No. Ambulator</strong> : {{ record.nomor_ambulator }}</p>
-          <p class="mb-1" style="font-size: 12px;"><strong>Tanggal</strong> : {{ formatDate(record.tanggal_waktu) }}</p>
+          <p class="mb-1" style="font-size: 12px;"><strong>Tanggal</strong> : {{ formatDate(record.tanggal) }}</p>
           <p class="mb-0" style="font-size: 12px;"><strong>No. Pasien</strong> : -</p>
         </div>
       </div>
@@ -106,7 +106,7 @@ export default {
       record: {
         id: 1,
         nomor_ambulator: '001871',
-        tanggal_waktu: new Date('2024-12-20'),
+        tanggal: new Date('2024-12-20'),
         nama_hewan: 'Kungil',
         jenis_hewan: 'Kelinci',
         jenis_kelamin: '♀',
