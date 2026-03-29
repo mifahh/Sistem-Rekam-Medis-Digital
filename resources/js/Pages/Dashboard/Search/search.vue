@@ -136,11 +136,11 @@
                   <i class="fa fa-angle-left"></i>
                 </button>
               </li>
-              
+
               <li class="page-item" v-for="p in visiblePages" :key="p" :class="{ active: currentPage === p }">
                 <button class="page-link" @click="performSearch(p)">{{ p }}</button>
               </li>
-              
+
               <li class="page-item" :class="{ disabled: currentPage === lastPage }">
                 <button class="page-link" @click="performSearch(currentPage + 1)" :disabled="currentPage === lastPage">
                   <i class="fa fa-angle-right"></i>
@@ -155,11 +155,11 @@
 </template>
 
 <script setup>
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage, useRemember } from '@inertiajs/vue3';
 import { ref, onMounted, inject, watch, computed } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import { formatDate } from '@/helpers/dateHelper';
-import { NavLink } from '@/Components/NavLink.vue';
+import { truncateText } from '@/helpers/stringHelper';
 
 defineOptions({ layout: Layout })
 
@@ -167,14 +167,14 @@ const addNotification = inject('addNotification');
 const page = usePage();
 
 // State
-const searchQuery = ref('');
-const filterStatus = ref('');
-const sortBy = ref('tanggal');
-const sort = ref('desc');
-const searchResults = ref([]);
+const searchQuery = useRemember('', 'search-SearchQuery');
+const filterStatus = useRemember('', 'search-FilterStatus');
+const sortBy = useRemember('tanggal', 'search-SortBy');
+const sort = useRemember('desc', 'search-Sort');
+const searchResults = useRemember([], 'search-SearchResults');
 const isLoading = ref(false);
-const currentPage = ref(1);
-const lastPage = ref(1);
+const currentPage = useRemember(1, 'search-CurrentPage');
+const lastPage = useRemember(1, 'search-LastPage');
 let searchTimeout = null;
 
 // Computed: Pages to show in pagination (max 5 buttons)
@@ -182,10 +182,10 @@ const visiblePages = computed(() => {
   const pages = [];
   const startPage = Math.max(1, currentPage.value - 2);
   const endPage = Math.min(lastPage.value, startPage + 4);
-  
+
   // Adjust startPage if we are near the end
   const adjustedStart = Math.max(1, endPage - 4);
-  
+
   for (let i = adjustedStart; i <= endPage; i++) {
     pages.push(i);
   }
@@ -245,16 +245,9 @@ function clearSearch() {
   searchResults.value = [];
 }
 
-
-
-function truncateText(text) {
-  if (!text) return '';
-  return text.length > 100 ? text.substring(0, 100) + '...' : text;
-}
-
 // Lifecycle
 onMounted(() => {
-  document.title = 'Global Search - Intelligent System';
+  document.title = 'Global Search - K-One Animal Care';
 });
 </script>
 

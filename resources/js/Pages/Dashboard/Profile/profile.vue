@@ -204,7 +204,10 @@ import { formatDateTime } from '@/helpers/dateHelper'
 
 defineOptions({ layout: Layout })
 
-
+// ─── Lifecycle ───
+onMounted(() => {
+  document.title = 'Profile - K-One Animal Care'
+})
 
 // State
 const page = usePage()

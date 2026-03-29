@@ -276,7 +276,7 @@ const animalOptions_table = getTableOptions()
 
 // Lifecycle
 onMounted(() => {
-  document.title = 'Data Pemilik dan Pasien - Intelligent system'
+  document.title = 'Data Pemilik dan Pasien - K-One Animal Care'
   loadData()
 })
 

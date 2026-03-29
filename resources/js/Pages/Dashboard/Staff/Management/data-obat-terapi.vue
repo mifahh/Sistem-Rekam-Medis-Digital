@@ -320,7 +320,7 @@ const drugOptions_table = getTableOptions({
 
 // Lifecycle
 onMounted(() => {
-  document.title = 'Manajemen Obat dan Terapi - Intelligent system'
+  document.title = 'Manajemen Obat dan Terapi - K-One Animal Care'
   loadData()
 })
 

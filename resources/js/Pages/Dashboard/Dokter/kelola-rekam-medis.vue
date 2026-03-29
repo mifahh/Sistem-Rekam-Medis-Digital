@@ -13,8 +13,8 @@
       <div class="card mb-4">
         <div class="card-header pb-0 d-flex justify-content-between align-items-center">
           <div>
-            <h6>Riwayat Rekam Medis: {{ selectedPet.nama_hewan }}</h6>
-            <p class="text-s text-secondary">{{ selectedPet.jenis?.nama_jenis || 'Hewan' }} - {{ selectedPet.jenis_kelamin }} {{ selectedPet.usia ? `(${selectedPet.usia} tahun)` : '' }}</p>
+            <h6>Riwayat Rekam Medis: {{ selectedPet?.nama_hewan }}</h6>
+            <p class="text-s text-secondary">{{ selectedPet?.jenis?.nama_jenis || 'Hewan' }} - {{ selectedPet?.jenis_kelamin }} {{ selectedPet?.usia ? `(${selectedPet?.usia} tahun)` : '' }}</p>
           </div>
           <button class="btn btn-sm btn-secondary" @click="selectedPet = null">
             <i class="fa fa-times"></i> Ganti Pasien
@@ -23,13 +23,13 @@
         <div class="card-body">
           <div class="row">
             <div class="col-md-4">
-              <small class="text-secondary"><strong>Pemilik:</strong> {{ selectedPet.pemilik?.nama_lengkap }}</small>
+              <small class="text-secondary"><strong>Pemilik:</strong> {{ selectedPet?.pemilik?.nama_lengkap }}</small>
             </div>
             <div class="col-md-3">
-              <small class="text-secondary"><strong>Total Kunjungan:</strong> {{ medicalRecords.length }}</small>
+              <small class="text-secondary"><strong>Total Kunjungan:</strong> {{ medicalRecords?.length || 0 }}</small>
             </div>
             <div class="col-md-5 text-end">
-              <small class="text-secondary"><strong>Kunjungan Terakhir:</strong> {{ medicalRecords.length > 0 ? formatDate(medicalRecords[0].tanggal) : '-' }}</small>
+              <small class="text-secondary"><strong>Kunjungan Terakhir:</strong> {{ medicalRecords && medicalRecords.length > 0 ? formatDate(medicalRecords[0].tanggal) : '-' }}</small>
             </div>
           </div>
         </div>
@@ -44,7 +44,7 @@
       </div>
 
       <!-- Timeline of Medical Records -->
-      <div v-else-if="medicalRecords.length > 0" class="timeline">
+      <div v-else-if="medicalRecords && medicalRecords.length > 0" class="timeline">
         <div v-for="(record, index) in medicalRecords" :key="index" class="timeline-item mb-4">
           <div class="timeline-marker">
             <i class="fa fa-file-text"></i>
@@ -163,6 +163,7 @@ import { ref, onMounted, inject } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import PetSelection from '@/Components/PetSelection.vue';
 import { formatDate } from '@/helpers/dateHelper';
+import { truncateText } from '@/helpers/stringHelper';
 
 defineOptions({ layout: Layout })
 
@@ -177,8 +178,10 @@ const isLoadingRecords = ref(false)
 
 // Lifecycle
 onMounted(() => {
-  document.title = 'Kelola Rekam Medis - Intelligent System'
-  loadPets()
+  document.title = 'Kelola Rekam Medis - K-One Animal Care'
+  if (!pets.value || pets.value.length === 0) {
+    loadPets()
+  }
 })
 
 // Methods
@@ -186,7 +189,7 @@ function loadPets() {
   fetch(route('hewan.getData'))
     .then(res => res.json())
     .then(data => { pets.value = data })
-    .catch(err => console.error('Error loading animals:', err))
+    .catch(err => addNotification('danger', err.message))
 }
 
 function selectPet(pet) {
@@ -203,7 +206,7 @@ function loadRecords(hewanId) {
         medicalRecords.value = data.data
       }
     })
-    .catch(err => console.error('Error loading records:', err))
+    .catch(err => addNotification('danger', err.message))
     .finally(() => { isLoadingRecords.value = false })
 }
 
@@ -214,14 +217,8 @@ function getStatusBadge(status) {
 }
 
 function viewRecordDetails(record) {
-  router.push(route('rekam-medis.show', record.id))
+  router.get(route('rekam-medis.show', record.id))
 }
-
-function truncateText(text, length) {
-  if (!text) return '';
-  return text.length > length ? text.substring(0, length) + '...' : text
-}
-
 
 </script>
 

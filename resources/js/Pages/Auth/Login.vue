@@ -95,7 +95,7 @@
 
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import Alert from '@/Components/Alert.vue';
 
 const isLoading = ref(false);
@@ -128,6 +128,10 @@ const handleLogin = () => {
     },
   });
 };
+
+onMounted(() => {
+  document.title = 'Login - K-One Animal Care'
+})
 </script>
 
 <style scoped>

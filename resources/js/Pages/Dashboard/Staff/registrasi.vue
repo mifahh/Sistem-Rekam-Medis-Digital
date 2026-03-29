@@ -321,6 +321,7 @@ const successData = reactive({
 
 // Lifecycle
 onMounted(() => {
+  document.title = 'Registrasi - K-One Animal Care'
   loadData()
 })
 

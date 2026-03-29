@@ -178,7 +178,7 @@
 
     <div class="sidenavbar-footer mx-3">
       <div class="card card-plain shadow-none" id="sidenavbarCard">
-        <img src="assets/images/about/K-One Animal Care Logo.png" class="rounded-circle w-50 h-auto mx-auto mb-3" alt="logo">
+        <img src="/assets/images/about/K-One Animal Care Logo.png" class="rounded-circle w-50 h-auto mx-auto mb-3" alt="logo">
         <!-- <div class="card-body text-center p-3 w-100 pt-0">
           <div class="docs-info">
             <h6 class="mb-0">K-One Animal Care</h6>

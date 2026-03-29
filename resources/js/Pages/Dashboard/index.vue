@@ -243,6 +243,12 @@
 <script setup>
 import Layout from '@/Layouts/Layout.vue'
 defineOptions({ layout: Layout })
+import { ref, computed, onMounted } from 'vue';
+
+// ─── Lifecycle ───
+onMounted(() => {
+	document.title = 'Dashboard - K-One Animal Care'
+})
 </script>
 
 <style scoped>

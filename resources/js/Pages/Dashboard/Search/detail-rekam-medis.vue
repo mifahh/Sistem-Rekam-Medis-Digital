@@ -1,408 +1,624 @@
 <template>
-  <body class="g-sidenav-show bg-gray-100">
-    <div class="min-height-300 w-100" style="background: linear-gradient(to bottom, #667eea 0%, #764ba2 100%); position: absolute;"></div>
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <ArrowNav :routeFunction="goBack" color="white" size="fa-2x" direction="left" />
+        <h3 class="text-white">Detail Rekam Medis Pasien</h3>
+      </div>
+    </div>
+  </div>
 
-    <main class="main-content position-relative border-radius-lg" style="margin-left: 0; margin-right: 0;">
-      <div class="container-fluid py-4">
-        <!-- Header dengan tombol kembali -->
-        <div class="row mb-4">
-          <div class="col-12">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <button class="btn btn-sm btn-outline-dark" @click="goBack">
-                <i class="fa fa-arrow-left me-2"></i>Kembali
-              </button>
-              <h3 class="mb-0">Detail Rekam Medis Pasien</h3>
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+
+      <!-- Patient Info -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4">
+          <h5 class="mb-0">Informasi Pasien</h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-sm text-secondary mb-1">Nama Pasien</p>
+              <h6 class="mb-3">{{ record.hewan?.nama_hewan || '-' }}</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-sm text-secondary mb-1">Spesies / Jenis</p>
+              <h6 class="mb-3">{{ record.hewan?.jenis?.nama_jenis || '-' }}</h6>
             </div>
           </div>
-        </div>
-
-        <!-- Main Content Card -->
-        <div class="row">
-          <div class="col-lg-10 mx-auto">
-            <!-- Patient Info -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Informasi Pasien</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Nama Pasien</p>
-                    <h6 class="mb-3">{{ medicalRecord.petName }}</h6>
-                  </div>
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Spesies</p>
-                    <h6 class="mb-3">{{ medicalRecord.species }}</h6>
-                  </div>
-                </div>
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Pemilik</p>
-                    <h6 class="mb-3">{{ medicalRecord.ownerName }}</h6>
-                  </div>
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Tanggal Pemeriksaan</p>
-                    <h6 class="mb-3">{{ formatDate(medicalRecord.date) }}</h6>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Dokter Hewan</p>
-                    <h6>{{ medicalRecord.veterinarian }}</h6>
-                  </div>
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Tujuan Pemeriksaan</p>
-                    <h6>{{ medicalRecord.purpose }}</h6>
-                  </div>
-                </div>
-              </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-sm text-secondary mb-1">Pemilik</p>
+              <h6 class="mb-3">{{ record.pemilik?.nama_lengkap || '-' }}</h6>
             </div>
-
-            <!-- Anamnesa (History) -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Anamnesa (Riwayat Penyakit)</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="alert alert-light border" role="alert">
-                  <p class="mb-0 text-dark">{{ medicalRecord.anamnesa }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Status Praesens (Physical Examination) -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Status Praesens (Pemeriksaan Fisik)</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <div class="examination-item">
-                      <p class="text-sm text-secondary mb-1">Suhu Tubuh</p>
-                      <div class="d-flex align-items-center gap-2">
-                        <h6 class="mb-0">{{ medicalRecord.temperature }}°C</h6>
-                        <span v-if="medicalRecord.temperature >= 38.5 && medicalRecord.temperature <= 39.5" class="badge bg-warning">Normal</span>
-                        <span v-else-if="medicalRecord.temperature > 39.5" class="badge bg-danger">Tinggi</span>
-                        <span v-else class="badge bg-success">Baik</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="examination-item">
-                      <p class="text-sm text-secondary mb-1">Berat Badan</p>
-                      <h6 class="mb-0">{{ medicalRecord.weight }} kg</h6>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <div class="examination-item">
-                      <p class="text-sm text-secondary mb-1">Status Kesehatan</p>
-                      <span :class="getStatusBadgeClass(medicalRecord.healthStatus)">{{ medicalRecord.healthStatus }}</span>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="examination-item">
-                      <p class="text-sm text-secondary mb-1">Kondisi Tubuh</p>
-                      <h6 class="mb-0">{{ medicalRecord.bodyCondition }}</h6>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Praesens Details -->
-                <div class="mt-4 pt-4 border-top">
-                  <p class="text-sm text-secondary mb-3">Detail Pemeriksaan Fisik</p>
-                  <div class="list-group list-group-flush">
-                    <div v-for="(item, index) in medicalRecord.praesens" :key="index" class="list-group-item px-0 py-3 border-bottom">
-                      <div class="row align-items-center">
-                        <div class="col-md-4">
-                          <p class="text-sm mb-0 font-weight-bold">{{ item.system }}</p>
-                        </div>
-                        <div class="col-md-8">
-                          <p class="text-sm mb-0">{{ item.findings }}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Diagnosis -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Diagnosis</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="d-flex flex-wrap gap-2">
-                  <span v-for="(diagnosis, index) in medicalRecord.diagnoses" :key="index" class="badge bg-info">
-                    {{ diagnosis }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Therapy -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Tindakan/Terapi</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="table-responsive">
-                  <table class="table table-sm table-borderless">
-                    <thead>
-                      <tr class="border-bottom">
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Terapi</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Keterangan</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(therapy, index) in medicalRecord.therapies" :key="index" class="border-bottom">
-                        <td class="text-sm">{{ therapy.name }}</td>
-                        <td class="text-sm">{{ therapy.description }}</td>
-                        <td class="text-sm">Rp {{ formatCurrency(therapy.price) }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Medicines -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Resep Obat</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="table-responsive">
-                  <table class="table table-sm table-borderless">
-                    <thead>
-                      <tr class="border-bottom">
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Nama Obat</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Dosis</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Aturan Pakai</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(medicine, index) in medicalRecord.medicines" :key="index" class="border-bottom">
-                        <td class="text-sm">{{ medicine.name }}</td>
-                        <td class="text-sm">{{ medicine.dosage }}</td>
-                        <td class="text-sm">{{ medicine.instructions }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Conclusion -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Kesimpulan & Catatan</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="alert alert-light border" role="alert">
-                  <p class="mb-0 text-dark">{{ medicalRecord.conclusion }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Invoice & Follow-up -->
-            <div class="card mb-4 shadow-sm">
-              <div class="card-header pb-3 pt-4 px-4">
-                <h5 class="mb-0">Informasi Tambahan</h5>
-              </div>
-              <div class="card-body px-4 pb-4">
-                <div class="row mb-3">
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Nomor Invoice</p>
-                    <h6 class="mb-3">{{ medicalRecord.invoiceNumber }}</h6>
-                  </div>
-                  <div class="col-md-6">
-                    <p class="text-sm text-secondary mb-1">Tanggal Follow-up</p>
-                    <h6 class="mb-3">{{ formatDate(medicalRecord.followUpDate) }}</h6>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="row mb-5">
-              <div class="col-lg-10 mx-auto">
-                <div class="d-flex justify-content-center gap-3">
-                  <button class="btn btn-primary" @click="editRecord">
-                    <i class="fa fa-edit me-2"></i>Edit Rekam Medis
-                  </button>
-                  <button class="btn btn-info" @click="printRecord">
-                    <i class="fa fa-print me-2"></i>Cetak Rekam Medis
-                  </button>
-                  <button class="btn btn-danger" @click="deleteRecord">
-                    <i class="fa fa-trash me-2"></i>Hapus Rekam Medis
-                  </button>
-                </div>
-              </div>
+            <div class="col-md-6">
+              <p class="text-sm text-secondary mb-1">Nomor Telepon Pemilik</p>
+              <h6 class="mb-3">{{ record.pemilik?.nomor_telepon || '-' }}</h6>
             </div>
           </div>
         </div>
       </div>
-    </main>
-  </body>
+
+      <!-- Step 1: Pemeriksaan Umum -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Pemeriksaan Umum</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep1" @click="startEdit(1)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(1)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(1)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep1">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Dokter Hewan</p>
+                <h6 class="mb-3">{{ record.nama_dokter_hewan }}</h6>
+              </div>
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Tanggal Pemeriksaan</p>
+                <h6 class="mb-3">{{ formatDate(record.tanggal) || '-' }}</h6>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Tujuan</p>
+                <h6 class="mb-3">{{ record.tujuan || '-' }}</h6>
+              </div>
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Suhu Tubuh / Berat Badan</p>
+                <h6 class="mb-3">{{ record.suhu }}°C / {{ record.berat_badan }} kg</h6>
+              </div>
+            </div>
+            <div>
+                <p class="text-sm text-secondary mb-1">Anamnesis</p>
+                <div class="alert alert-light border mb-0" role="alert">
+                    <p class="mb-0 text-dark" style="white-space: pre-wrap;">{{ record.anamnesis }}</p>
+                </div>
+            </div>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+             <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Dokter Hewan <span class="text-danger">*</span></label>
+                  <input v-model="formStep1.nama_dokter_hewan" type="text" class="form-control"
+                    placeholder="Nama dokter hewan" :class="{ 'is-invalid': errors.nama_dokter_hewan }">
+                  <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                  <input v-model="formStep1.tanggal" type="date" class="form-control"
+                    :class="{ 'is-invalid': errors.tanggal }">
+                  <small v-if="errors.tanggal" class="text-danger">{{ errors.tanggal }}</small>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Tujuan</label>
+                  <input v-model="formStep1.tujuan" type="text" class="form-control"
+                    placeholder="Tujuan pemeriksaan" :class="{ 'is-invalid': errors.tujuan }">
+                  <small v-if="errors.tujuan" class="text-danger">{{ errors.tujuan }}</small>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Suhu Tubuh (°C) <span class="text-danger">*</span></label>
+                  <input v-model="formStep1.suhu" type="number" step="0.1" class="form-control"
+                    placeholder="Contoh: 38" :class="{ 'is-invalid': errors.suhu }">
+                  <small v-if="errors.suhu" class="text-danger">{{ errors.suhu }}</small>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Berat Badan (kg) <span class="text-danger">*</span></label>
+                  <input v-model="formStep1.berat_badan" type="number" step="0.1" class="form-control"
+                    placeholder="Contoh: 5.5" :class="{ 'is-invalid': errors.berat_badan }">
+                  <small v-if="errors.berat_badan" class="text-danger">{{ errors.berat_badan }}</small>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Anamnesis <span class="text-danger">*</span></label>
+                  <textarea v-model="formStep1.anamnesis" class="form-control" rows="3"
+                    placeholder="Masukkan hasil wawancara / anamnesis" :class="{ 'is-invalid': errors.anamnesis }"></textarea>
+                  <small v-if="errors.anamnesis" class="text-danger">{{ errors.anamnesis }}</small>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Pemeriksaan Fisik -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Pemeriksaan Fisik</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep2" @click="startEdit(2)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(2)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(2)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep2">
+            <div v-if="record.record_pemeriksaan_fisik?.length" class="list-group list-group-flush">
+              <div v-for="(item, index) in record.record_pemeriksaan_fisik" :key="index" class="list-group-item px-0 py-3 border-bottom">
+                <div class="row align-items-center">
+                  <div class="col-md-4">
+                    <p class="text-sm mb-0 font-weight-bold">{{ item.pemeriksaan_fisik?.nama_pemeriksaan_fisik || 'Unknown' }}</p>
+                    <span :class="getStatusBadgeClass(item.hasil)">{{ item.hasil }}</span>
+                  </div>
+                  <div class="col-md-8">
+                    <p class="text-sm mb-0">{{ item.keterangan || '-' }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p v-else class="text-secondary text-center mb-0">Belum ada pemeriksaan fisik</p>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+            <PemeriksaanFisik
+              v-model="formStep2.pemeriksaan_fisik"
+              :masterData="masterPemeriksaanFisik"
+              :errors="errors"
+              @refreshMaster="refreshMasterPemeriksaanFisik"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Diagnosa -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Diagnosa</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep3" @click="startEdit(3)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(3)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(3)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep3">
+            <div class="d-flex flex-wrap gap-2" v-if="record.record_diagnosa?.length">
+              <span v-for="(diag, index) in record.record_diagnosa" :key="index" class="badge bg-info p-2" :title="diag.keterangan">
+                {{ diag.diagnosa?.nama_diagnosa || 'Unknown' }}
+              </span>
+            </div>
+            <p v-else class="text-secondary text-center mb-0">Belum ada diagnosa</p>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+            <Diagnosa
+              v-model="formStep3.diagnosa"
+              :masterData="masterDiagnosa"
+              :errors="errors"
+              @refreshMaster="refreshMasterDiagnosa"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Terapi / Tindakan -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Tindakan / Terapi</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep4" @click="startEdit(4)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(4)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(4)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep4">
+             <div class="table-responsive" v-if="record.record_tindakan?.length">
+              <table class="table table-sm table-borderless">
+                <thead>
+                  <tr class="border-bottom">
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Tindakan</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in record.record_tindakan" :key="index" class="border-bottom">
+                    <td class="text-sm font-weight-bold">{{ item.tindakan?.nama_tindakan || 'Unknown' }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.harga_saat_ini) }}</td>
+                    <td class="text-sm">{{ item.jumlah }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.subtotal) }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td><strong>Rp{{ formatCurrency(record.record_tindakan.reduce((acc, item) => parseFloat(acc) + parseFloat(item.subtotal), 0)) }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-else class="text-secondary text-center mb-0">Belum ada tindakan</p>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+            <Tindakan
+              v-model="formStep4.tindakan"
+              :masterData="masterTindakan"
+              :errors="errors"
+              @refreshMaster="refreshMasterTindakan"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Obat / Resep -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Obat / Resep</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep5" @click="startEdit(5)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(5)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(5)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep5">
+            <div class="table-responsive" v-if="record.record_resep?.length">
+              <table class="table table-sm table-borderless">
+                <thead>
+                  <tr class="border-bottom">
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Nama Obat</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in record.record_resep" :key="index" class="border-bottom">
+                    <td class="text-sm font-weight-bold">{{ item.obat?.nama_obat || 'Unknown' }} <small>({{item.obat?.satuan}})</small></td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.harga_saat_ini) }}</td>
+                    <td class="text-sm">{{ item.jumlah }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.subtotal) }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td><strong>Rp{{ formatCurrency(record.record_resep.reduce((acc, item) => parseFloat(acc) + parseFloat(item.subtotal), 0)) }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+             <p v-else class="text-secondary text-center mb-0">Belum ada obat diresepkan</p>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+            <Resep
+              v-model="formStep5.resep"
+              :masterData="masterObat"
+              :errors="errors"
+              @refreshMaster="refreshMasterObat"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Finalisasi -->
+      <div class="card mb-4 shadow-sm" v-if="!record.is_locked">
+        <div class="card-header pb-3 pt-4 px-4 bg-light">
+          <h5 class="mb-0 text-dark">Finalisasi Rekam Medis</h5>
+        </div>
+        <div class="card-body px-4 pb-4 bg-light">
+          <label class="form-label">Catatan / Kesimpulan Tambahan <span class="text-danger">*</span></label>
+          <textarea v-model="formFinalize.catatan" class="form-control mb-2" rows="4"
+                    placeholder="Masukkan catatan akhir untuk pasien"
+                    :class="{'is-invalid': errors.catatan}"></textarea>
+          <div class="invalid-feedback d-block mb-3" v-if="errors.catatan">{{ errors.catatan }}</div>
+
+          <button class="btn btn-primary w-100 mb-0" @click="showFinalizeModal = true" :disabled="isSubmitting || isAnyEditing">
+            <i class="fa fa-lock me-2"></i> Finalisasi & Buat Tagihan
+          </button>
+          <small class="text-muted mt-2 d-block text-center" v-if="isAnyEditing">
+             Selesaikan proses edit di atas sebelum melakukan finalisasi.
+          </small>
+        </div>
+      </div>
+
+      <!-- Result Finalisasi (Selesai) -->
+      <div class="card mb-4 shadow-sm" v-if="record.is_locked">
+        <div class="card-body px-4 py-5 text-center">
+            <i class="fa fa-check-circle text-success mb-3" style="font-size: 5rem;"></i>
+            <h4 class="mb-3">Rekam Medis Selesai</h4>
+            <div class="alert alert-info text-start d-inline-block mx-auto" style="min-width: 300px;">
+              <p class="mb-2"><strong>Catatan Khusus:</strong></p>
+              <p class="mb-3" style="white-space: pre-wrap;">{{ record.catatan || '-' }}</p>
+              <hr>
+              <p class="mb-0" v-if="record.invoice">Nomor Tagihan: <strong>{{ record.invoice.invoice_number }}</strong></p>
+            </div>
+
+            <div class="mt-4">
+              <button class="btn btn-info" @click="printRecord">
+                <i class="fa fa-print me-2"></i> Cetak Rekam Medis
+              </button>
+            </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Finalisasi -->
+  <Modal
+      :show="showFinalizeModal"
+      title="Finalisasi Rekam Medis"
+      mode="update"
+      primaryButtonText="Ya, Finalisasi"
+      cancelButtonText="Batal"
+      @confirm="submitFinalize"
+      @close="showFinalizeModal = false"
+  >
+      <div class="text-center mb-3">
+          <i class="fa fa-lock text-warning" style="font-size: 3rem;"></i>
+      </div>
+      <p class="text-center">
+          Apakah Anda yakin ingin memfinalisasi rekam medis ini?<br><br>
+          <strong>Rekam medis yang sudah difinalisasi tidak dapat diubah lagi dan tagihan akan otomatis terbuat.</strong>
+      </p>
+  </Modal>
 </template>
 
-<script>
-export default {
-  name: 'DetailRekamMedis',
-  data() {
-    return {
-      medicalRecord: {
-        id: 1,
-        petName: 'Fluffy',
-        species: 'Kucing',
-        ownerName: 'Budi Santoso',
-        date: new Date('2024-12-20'),
-        veterinarian: 'Dr. Rina Wijaya',
-        purpose: 'Pemeriksaan Rutin',
-        anamnesa: 'Pemilik melaporkan bahwa kucing sering kehilangan nafsu makan selama 2 hari terakhir. Kucing masih aktif bermain namun sedikit lebih pendiam dari biasanya. Tidak ada riwayat trauma atau kejadian khusus. Vaksinasi terakhir dilakukan 6 bulan yang lalu.',
-        temperature: 38.8,
-        weight: 4.5,
-        healthStatus: 'Baik',
-        bodyCondition: 'Ideal',
-        praesens: [
-          {
-            system: 'Mata',
-            findings: 'Jernih, tidak ada sekret, refleks cahaya normal'
-          },
-          {
-            system: 'Hidung & Mulut',
-            findings: 'Hidung basah, mulut bersih, gigi putih'
-          },
-          {
-            system: 'Telinga',
-            findings: 'Tidak ada sekret, tidak merah, tidak berbau'
-          },
-          {
-            system: 'Jantung & Paru',
-            findings: 'Detak jantung regular, paru-paru jernih'
-          },
-          {
-            system: 'Perut',
-            findings: 'Lembut, tidak ada pembengkakan, pemeriksaan palpasi normal'
-          }
-        ],
-        diagnoses: ['Gastroenteritis ringan', 'Stomatitis'],
-        therapies: [
-          {
-            name: 'Injeksi Antibiotik',
-            description: 'Amoxicillin 250mg',
-            price: 75000
-          },
-          {
-            name: 'Infus Cairan',
-            description: 'NaCl 0.9% 500ml',
-            price: 100000
-          }
-        ],
-        medicines: [
-          {
-            name: 'Amoxicillin',
-            dosage: '250 mg',
-            instructions: '2x sehari, sebelum makan'
-          },
-          {
-            name: 'Omeprazole',
-            dosage: '10 mg',
-            instructions: '1x sehari sebelum tidur'
-          },
-          {
-            name: 'Probiotik',
-            dosage: '1 sachet',
-            instructions: '1x sehari dicampur dengan makanan'
-          }
-        ],
-        conclusion: 'Diagnosis awal: Gastroenteritis ringan dengan stomatitis. Pasien diberikan terapi antibiotik dan supportive care. Disarankan untuk memberikan makanan lunak selama 3-5 hari ke depan. Owner diminta untuk memberikan minum yang cukup. Follow-up diminta dalam 3 hari untuk evaluasi respons terhadap terapi.',
-        invoiceNumber: 'INV-2024-00123',
-        followUpDate: new Date('2024-12-23')
-      }
-    };
-  },
+<script setup>
+import Layout from '@/Layouts/Layout.vue';
+import { ref, reactive, computed, onMounted, inject } from 'vue';
+import { router, Link } from '@inertiajs/vue3';
+import Modal from '@/Components/Modal.vue';
+import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
+import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
+import Tindakan from '@/Components/Rekam Medis/Tindakan.vue';
+import Resep from '@/Components/Rekam Medis/Resep.vue';
+import { clearErrors, assignErrors, flattenErrors } from '@/helpers/formHelper';
+import { apiRequest } from '@/helpers/fetchHelper';
+import { formatDate } from '@/helpers/dateHelper';
+import { formatCurrency } from '@/helpers/stringHelper';
+import ArrowNav from '@/Components/ArrowNav.vue';
 
-  methods: {
-    formatDate(date) {
-      return new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(new Date(date));
-    },
+defineOptions({ layout: Layout })
 
-    formatCurrency(amount) {
-      return new Intl.NumberFormat('id-ID').format(amount);
-    },
-
-    getStatusBadgeClass(status) {
-      const classes = 'badge ';
-      if (status === 'Baik') return classes + 'bg-success';
-      if (status === 'Perlu Perhatian') return classes + 'bg-warning';
-      if (status === 'Kritis') return classes + 'bg-danger';
-      return classes + 'bg-secondary';
-    },
-
-    editRecord() {
-      // Navigate to edit page or open modal
-      console.log('Edit rekam medis:', this.medicalRecord.id);
-      this.$router.push(`/edit-rekam-medis/${this.medicalRecord.id}`);
-    },
-
-    printRecord() {
-      // Print functionality - navigate to print preview
-      console.log('Membuka preview cetak rekam medis:', this.medicalRecord.id);
-      this.$router.push(`/print-rekam-medis/${this.medicalRecord.id}`);
-    },
-
-    deleteRecord() {
-      if (confirm('Apakah Anda yakin ingin menghapus rekam medis ini?')) {
-        console.log('Menghapus rekam medis:', this.medicalRecord.id);
-        // Delete logic here
-        this.$router.push('/kelola-rekam-medis');
-      }
-    },
-
-    goBack() {
-      this.$router.go(-1);
-    }
+const props = defineProps({
+  record: {
+    type: Object,
+    required: true
   }
-};
+})
+
+const addNotification = inject('addNotification');
+
+// Modals
+const showFinalizeModal = ref(false)
+
+// Edit States
+const editingStep1 = ref(false)
+const editingStep2 = ref(false)
+const editingStep3 = ref(false)
+const editingStep4 = ref(false)
+const editingStep5 = ref(false)
+
+const isSubmitting = ref(false)
+const errors = reactive({})
+
+const isAnyEditing = computed(() => {
+   return editingStep1.value || editingStep2.value || editingStep3.value || editingStep4.value || editingStep5.value;
+})
+
+// Form Data Step
+const formStep1 = reactive({ nama_dokter_hewan: '', tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '' })
+const formStep2 = reactive({ pemeriksaan_fisik: [] })
+const formStep3 = reactive({ diagnosa: [] })
+const formStep4 = reactive({ tindakan: [] })
+const formStep5 = reactive({ resep: [] })
+const formFinalize = reactive({ catatan: props.record.catatan || '' })
+
+// Master data
+const masterPemeriksaanFisik = ref([])
+const masterDiagnosa = ref([])
+const masterTindakan = ref([])
+const masterObat = ref([])
+
+onMounted(() => {
+  document.title = 'Detail Rekam Medis - K-One Animal Care'
+  if (!props.record.is_locked) {
+    loadMasterData()
+  }
+})
+
+// Helper fetch fresh data
+function refreshData() {
+  router.reload({ only: ['record'], preserveScroll: true })
+}
+
+// FORMATTERS
+function getStatusBadgeClass(status) {
+  if (status === 'Normal') return 'badge bg-success ms-2';
+  if (status === 'Abnormal') return 'badge bg-danger ms-2';
+  return 'badge bg-secondary ms-2';
+}
+
+function printRecord() {
+   window.print();
+}
+
+// PREFILL DATA
+function startEdit(step) {
+  clearErrors(errors);
+  $(`editingStep${step}`).value = true;
+  // Fallbacks depending on the step
+  switch(step) {
+      case 1:
+        formStep1.nama_dokter_hewan = props.record.nama_dokter_hewan || '';
+        formStep1.tanggal = props.record.tanggal ? props.record.tanggal.substring(0,10) : '';
+        formStep1.tujuan = props.record.tujuan || '';
+        formStep1.anamnesis = props.record.anamnesis || '';
+        formStep1.suhu = props.record.suhu || '';
+        formStep1.berat_badan = props.record.berat_badan || '';
+        editingStep1.value = true;
+        break;
+      case 2:
+        formStep2.pemeriksaan_fisik = (props.record.record_pemeriksaan_fisik || []).map(r => ({
+           pemeriksaan_fisik_id: r.pemeriksaan_fisik_id,
+           hasil: r.hasil || 'Normal',
+           keterangan: r.keterangan || ''
+        }));
+        editingStep2.value = true;
+        break;
+      case 3:
+        formStep3.diagnosa = (props.record.record_diagnosa || []).map(r => ({
+           diagnosa_id: r.diagnosa_id,
+           keterangan: r.keterangan || ''
+        }));
+        editingStep3.value = true;
+        break;
+      case 4:
+        formStep4.tindakan = (props.record.record_tindakan || []).map(r => ({
+           tindakan_id: r.tindakan_id,
+           harga_saat_ini: parseFloat(r.harga_saat_ini),
+           jumlah: r.jumlah,
+           subtotal: parseFloat(r.subtotal)
+        }));
+        editingStep4.value = true;
+        break;
+      case 5:
+        formStep5.resep = (props.record.record_resep || []).map(r => ({
+           obat_id: r.obat_id,
+           jumlah: r.jumlah,
+           harga_saat_ini: parseFloat(r.harga_saat_ini),
+           subtotal: parseFloat(r.subtotal)
+        }));
+        editingStep5.value = true;
+        break;
+  }
+}
+
+function cancelEdit(step) {
+   switch(step) {
+      case 1: editingStep1.value = false; break;
+      case 2: editingStep2.value = false; break;
+      case 3: editingStep3.value = false; break;
+      case 4: editingStep4.value = false; break;
+      case 5: editingStep5.value = false; break;
+   }
+}
+
+// SAVE ACTIONS
+function saveStep(step) {
+    isSubmitting.value = true;
+    clearErrors(errors);
+
+    let payload = { rekam_medis_id: props.record.id };
+    if (step === 1) payload = { ...payload, ...formStep1, hewan_id: props.record.hewan_id };
+    if (step === 2) payload.pemeriksaan_fisik = formStep2.pemeriksaan_fisik;
+    if (step === 3) payload.diagnosa = formStep3.diagnosa;
+    if (step === 4) payload.tindakan = formStep4.tindakan;
+    if (step === 5) payload.resep = formStep5.resep;
+
+    apiRequest(route('rekam-medis.storeStep', step), 'POST', payload)
+        .then(data => {
+            if (data.success) {
+                addNotification('success', data.message);
+                cancelEdit(step);
+                refreshData();
+            } else if (data.errors) {
+                Object.assign(errors, flattenErrors(data.errors));
+                addNotification('danger', 'Periksa kembali data yang disubmit');
+            } else {
+                addNotification('danger', data.message || 'Gagal menyimpan');
+            }
+        })
+        .catch(err => {
+            addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
+        })
+        .finally(() => {
+            isSubmitting.value = false;
+        });
+}
+
+// FINALISASI
+function submitFinalize() {
+    isSubmitting.value = true;
+    clearErrors(errors);
+
+    apiRequest(route('rekam-medis.finalize', props.record.id), 'POST', {
+       catatan: formFinalize.catatan
+    }).then(data => {
+       isSubmitting.value = false;
+       showFinalizeModal.value = false;
+       if (data.success) {
+           addNotification('success', data.message);
+           refreshData();
+       } else if (data.errors) {
+           Object.assign(errors, flattenErrors(data.errors));
+           addNotification('danger', 'Periksa kembali catatan finalisasi');
+       } else {
+           addNotification('danger', data.message || 'Gagal finalisasi rekam medis.');
+       }
+    }).catch(err => {
+       isSubmitting.value = false;
+       showFinalizeModal.value = false;
+       addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
+    });
+}
+
+
+// --- Master Data Setup ---
+function loadMasterData() {
+  fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+  fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
+  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
+}
+
+function refreshMasterPemeriksaanFisik() {
+  fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+}
+function refreshMasterDiagnosa() {
+  fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
+}
+function refreshMasterTindakan() {
+  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+}
+function refreshMasterObat() {
+  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
+}
+
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    router.visit(route('kelola-rekam-medis'));
+  }
+}
+
 </script>
 
 <style scoped>
-.examination-item {
-  padding: 1rem;
-  background-color: #f8f9fa;
-  border-radius: 0.5rem;
+.badge {
+  font-weight: 500;
 }
-
+.list-group-item {
+  border-width: 0 0 1px 0 !important;
+}
 @media print {
-  .btn,
-  .d-flex.gap-3,
-  .d-flex.align-items-center.gap-3 {
-    display: none !important;
-  }
-
-  body {
-    background: white !important;
-  }
-
-  .main-content {
-    margin-left: 0 !important;
-  }
-
-  .card {
-    box-shadow: none !important;
-    border: 1px solid #dee2e6;
-  }
+  body { background: white !important; }
+  .btn, .d-flex.gap-3, header, .navbar, .sidebar { display: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+  main { margin-left: 0 !important; padding: 0 !important; }
 }
 </style>

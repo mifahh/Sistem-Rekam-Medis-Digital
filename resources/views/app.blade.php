@@ -8,10 +8,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title inertia>{{ $page['props']['title'] ?? 'K-One Animal Care' }}</title>
+    {{-- <title inertia>{{ $page['props']['title'] ?? 'K-One Animal Care' }}</title> --}}
 
 
-    <link rel="stylesheet" type="text/css" href="authenticated/css/bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('authenticated/css/bootstrap.css') }}" />
 
     <!-- fonts style -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -23,23 +23,27 @@
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
     <!-- Nucleo Icons -->
-    <link href="argon/assets/css/nucleo-icons.css" rel="stylesheet" />
-    <link href="argon/assets/css/nucleo-svg.css" rel="stylesheet" />
+    <link href="{{ asset('argon/assets/css/nucleo-icons.css') }}" rel="stylesheet" />
+    <link href="{{ asset('argon/assets/css/nucleo-svg.css') }}" rel="stylesheet" />
     <!-- Font Awesome Icons -->
-    {{-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    {{--
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- CSS Files -->
-    <link id="pagestyle" href="argon/assets/css/argon-dashboard.css?v=2.0.4" rel="stylesheet" />
+    <link id="pagestyle" href="{{ asset('argon/assets/css/argon-dashboard.css?v=2.0.4') }}" rel="stylesheet" />
     <script defer data-site="YOUR_DOMAIN_HERE" src="https://api.nepcha.com/js/nepcha-analytics.js"></script>
 
-    {{-- <link id="pagestyle" href="argon/assets/css/soft-ui-dashboard.css?v=1.0.7" rel="stylesheet" /> --}}
+    {{--
+    <link id="pagestyle" href="argon/assets/css/soft-ui-dashboard.css?v=1.0.7" rel="stylesheet" /> --}}
 
-    <link href="authenticated/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="{{ asset('authenticated/css/font-awesome.min.css') }}" rel="stylesheet" />
 
     <!-- Custom styles for this template -->
-    <link href="authenticated/css/style.css" rel="stylesheet" />
+    <link href="{{ asset('authenticated/css/style.css') }}" rel="stylesheet" />
     <!-- responsive style -->
-    <link href="authenticated/css/responsive.css" rel="stylesheet" />
+    <link href="{{ asset('authenticated/css/responsive.css') }}" rel="stylesheet" />
     <link rel="shortcut icon" href="{{ asset('favicon.png') }}">
 
     <style>
@@ -60,26 +64,27 @@
     @inertia
 </body>
 
-<script type="text/javascript" src="authenticated/js/jquery-3.4.1.min.js"></script>
+<script type="text/javascript" src="{{ asset('authenticated/js/jquery-3.4.1.min.js') }}"></script>
 <!-- popper js -->
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
     integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous">
-</script>
+    </script>
 <!-- bootstrap js -->
-<script type="text/javascript" src="authenticated/js/bootstrap.js"></script>
+<script type="text/javascript" src="{{ asset('authenticated/js/bootstrap.js') }}"></script>
 <!-- owl slider -->
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js">
 </script>
 <!-- custom js -->
-{{-- <script type="text/javascript" src="authenticated/js/custom.js"></script> --}}
+{{--
+<script type="text/javascript" src="authenticated/js/custom.js"></script> --}}
 <!-- Add this script tag to the end of your <body> tag -->
 
 
-<script src="argon/assets/js/core/popper.min.js"></script>
-<script src="argon/assets/js/core/bootstrap.min.js"></script>
-<script src="argon/assets/js/plugins/perfect-scrollbar.min.js"></script>
-<script src="argon/assets/js/plugins/smooth-scrollbar.min.js"></script>
-<script src="argon/assets/js/plugins/chartjs.min.js"></script>
+<script src="{{ asset('argon/assets/js/core/popper.min.js') }}"></script>
+<script src="{{ asset('argon/assets/js/core/bootstrap.min.js') }}"></script>
+<script src="{{ asset('argon/assets/js/plugins/perfect-scrollbar.min.js') }}"></script>
+<script src="{{ asset('argon/assets/js/plugins/smooth-scrollbar.min.js') }}"></script>
+<script src="{{ asset('argon/assets/js/plugins/chartjs.min.js') }}"></script>
 <script>
     var win = navigator.platform.indexOf('Win') > -1;
     if (win && document.querySelector('#sidenavbar-scrollbar')) {
@@ -90,8 +95,11 @@
     }
 </script>
 <!-- Github buttons -->
-<script async defer src="https://buttons.github.io/buttons.js"></script>
+{{--
+<script async defer src="https://buttons.github.io/buttons.js"></script> --}}
 <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
-<script src="argon/assets/js/argon-dashboard.min.js?v=2.0.4"></script>
-{{-- <script src="argon/assets/js/soft-ui-dashboard.min.js?v=1.0.7"></script> --}}
+<script src="{{ asset('argon/assets/js/argon-dashboard.min.js?v=2.0.4') }}"></script>
+{{--
+<script src="argon/assets/js/soft-ui-dashboard.min.js?v=1.0.7"></script> --}}
+
 </html>

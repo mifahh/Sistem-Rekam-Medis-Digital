@@ -25,3 +25,16 @@ export function assignErrors(errorsObj, responseErrors) {
     }
   })
 }
+
+/**
+ * Flatten error object
+ * @param {object} errs - Error object
+ * @returns {object} Flatten error new object
+ */
+export function flattenErrors(errs) {
+  const flat = {}
+  Object.keys(errs).forEach(key => {
+    flat[key] = Array.isArray(errs[key]) ? errs[key][0] : errs[key]
+  })
+  return flat
+}

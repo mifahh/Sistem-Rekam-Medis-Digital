@@ -13,6 +13,8 @@ use App\Models\MasterDiagnosa;
 use App\Models\MasterTindakan;
 use App\Models\MasterObat;
 use App\Models\Hewan;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -230,15 +232,23 @@ class MedicalRecordController extends Controller
      */
     private function handleStep2(Request $request)
     {
+        //karena object array maka pesan error tidak bisa menggunakan :attribute
+        $message = [
+            'required' => 'wajib ada',
+            'exists' => ':attribute tidak ditemukan',
+            'string' => 'harus berupa string',
+            'max' => 'maksimal :max karakter',
+            'array' => ':attribute harus berupa array',
+            'in' => 'harus berupa Normal atau Abnormal',
+        ];
+
         $validated = $request->validate([
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'pemeriksaan_fisik' => 'nullable|array',
             'pemeriksaan_fisik.*.pemeriksaan_fisik_id' => 'required|exists:master_pemeriksaan_fisik,id',
             'pemeriksaan_fisik.*.hasil' => 'required|in:Normal,Abnormal',
-            'pemeriksaan_fisik.*.keterangan' => 'nullable|string|max:500',
-        ], [
-            'rekam_medis_id.required' => 'ID rekam medis wajib ada',
-        ]);
+            'pemeriksaan_fisik.*.keterangan' => 'nullable|string|max:255',
+        ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
             ->where('is_locked', false)
@@ -271,12 +281,20 @@ class MedicalRecordController extends Controller
      */
     private function handleStep3(Request $request)
     {
+        $message = [
+            'required' => ':attribute wajib ada',
+            'exists' => ':attribute tidak ditemukan',
+            'string' => 'harus berupa string',
+            'max' => 'maksimal :max karakter',
+            'array' => ':attribute harus berupa array',
+        ];
+
         $validated = $request->validate([
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'diagnosa' => 'nullable|array',
             'diagnosa.*.diagnosa_id' => 'required|exists:master_diagnosa,id',
-            'diagnosa.*.keterangan' => 'nullable|string|max:500',
-        ]);
+            'diagnosa.*.keterangan' => 'nullable|string|max:255',
+        ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
             ->where('is_locked', false)
@@ -308,6 +326,15 @@ class MedicalRecordController extends Controller
      */
     private function handleStep4(Request $request)
     {
+        $message = [
+            'required' => 'wajib ada',
+            'exists' => ':attribute tidak ditemukan',
+            'array' => ':attribute harus berupa array',
+            'numeric' => 'harus berupa angka',
+            'integer' => 'harus berupa bilangan bulat',
+            'min' => 'minimal :min',
+        ];
+
         $validated = $request->validate([
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'tindakan' => 'nullable|array',
@@ -315,7 +342,7 @@ class MedicalRecordController extends Controller
             'tindakan.*.harga_saat_ini' => 'required|numeric|min:0',
             'tindakan.*.jumlah' => 'required|integer|min:1',
             'tindakan.*.subtotal' => 'required|numeric|min:0',
-        ]);
+        ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
             ->where('is_locked', false)
@@ -349,6 +376,15 @@ class MedicalRecordController extends Controller
      */
     private function handleStep5(Request $request)
     {
+        $message = [
+            'required' => 'wajib ada',
+            'exists' => ':attribute tidak ditemukan',
+            'array' => ':attribute harus berupa array',
+            'numeric' => 'harus berupa angka',
+            'integer' => 'harus berupa bilangan bulat',
+            'min' => 'minimal :min',
+        ];
+
         $validated = $request->validate([
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'resep' => 'nullable|array',
@@ -356,7 +392,7 @@ class MedicalRecordController extends Controller
             'resep.*.jumlah' => 'required|integer|min:1',
             'resep.*.harga_saat_ini' => 'required|numeric|min:0',
             'resep.*.subtotal' => 'required|numeric|min:0',
-        ]);
+        ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
             ->where('is_locked', false)
@@ -410,4 +446,124 @@ class MedicalRecordController extends Controller
         return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
     }
 
+    /**
+     * Display a specific medical record with all its details.
+     */
+    public function show($id): Response
+    {
+        $rekamMedis = RekamMedis::with([
+            'hewan.pemilik',
+            'hewan.jenis',
+            'pemilik',
+            'recordPemeriksaanFisik.pemeriksaanFisik',
+            'recordDiagnosa.diagnosa',
+            'recordTindakan.tindakan',
+            'recordResep.obat',
+            'invoice'
+        ])->findOrFail($id);
+
+        return Inertia::render('Dashboard/Search/detail-rekam-medis', [
+            'record' => $rekamMedis,
+        ]);
+    }
+
+    /**
+     * Finalize the medical record and generate an invoice.
+     */
+    public function finalize(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'catatan' => 'required|string',
+        ]);
+
+        try {
+            return DB::transaction(function () use ($validated, $id) {
+                $rekamMedis = RekamMedis::with([
+                    'hewan.pemilik',
+                    'recordTindakan.tindakan',
+                    'recordResep.obat'
+                ])->where('is_locked', false)->findOrFail($id);
+
+                $rekamMedis->update([
+                    'catatan' => $validated['catatan'],
+                    'status' => 'final',
+                    'is_locked' => true,
+                    'finalized_at' => now(),
+                ]);
+
+                // Calculate total from tindakan and resep
+                $totalTindakan = $rekamMedis->recordTindakan->sum('subtotal');
+                $totalResep = $rekamMedis->recordResep->sum('subtotal');
+                $jumlahTotal = $totalTindakan + $totalResep;
+
+                // Create Tagihan / Invoice
+                $invoice = Invoice::create([
+                    'invoice_number' => $this->generateInvoiceNumber(),
+                    'nama_penerima' => $rekamMedis->pemilik->nama_lengkap ?? 'Unknown',
+                    'nama_hewan' => $rekamMedis->hewan->nama_hewan ?? 'Unknown',
+                    'alamat' => $rekamMedis->pemilik->alamat ?? '-',
+                    'nomor_telepon' => $rekamMedis->pemilik->nomor_telepon ?? '-',
+                    'rekam_medis_id' => $rekamMedis->id,
+                    'jumlah_total' => $jumlahTotal,
+                    'status' => 'Belum Bayar',
+                    'tanggal_pembayaran' => now(),
+                    'metode_pembayaran' => null,
+                ]);
+
+                // Create Invoice Items from Tindakan
+                foreach ($rekamMedis->recordTindakan as $tindakan) {
+                    InvoiceItem::create([
+                        'invoice_id' => $invoice->id,
+                        'item_name' => $tindakan->tindakan->nama_tindakan,
+                        'price_at_that_time' => $tindakan->harga_saat_ini,
+                        'qty' => $tindakan->jumlah,
+                        'subtotal' => $tindakan->subtotal,
+                    ]);
+                }
+
+                // Create Invoice Items from Obat/Resep
+                foreach ($rekamMedis->recordResep as $resep) {
+                    InvoiceItem::create([
+                        'invoice_id' => $invoice->id,
+                        'item_name' => $resep->obat->nama_obat . ' (' . $resep->obat->satuan . ')',
+                        'price_at_that_time' => $resep->harga_saat_ini,
+                        'qty' => $resep->jumlah,
+                        'subtotal' => $resep->subtotal,
+                    ]);
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Rekam medis berhasil difinalisasi dan tagihan telah dibuat.',
+                ]);
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memfinalisasi rekam medis: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Generate a unique invoice number.
+     * format : YYYYMMDD + urutan 3 digit
+     */
+    private function generateInvoiceNumber(): int
+    {
+        $today = date('Ymd');
+
+        $lastInvoice = Invoice::where('invoice_number', 'like', $today . '%')
+            ->orderBy('invoice_number', 'desc')
+            ->first();
+
+        if ($lastInvoice) {
+            $lastNumber = (int) substr($lastInvoice->invoice_number, -3);
+            $nextNumber = $lastNumber + 1;
+        } else {
+            $nextNumber = 1;
+        }
+
+        return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
+    }
 }

@@ -228,7 +228,7 @@ const tableOptions = getTableOptions()
 
 // Lifecycle
 onMounted(() => {
-  document.title = 'Kelola Akun - Intelligent System'
+  document.title = 'Kelola Akun - K-One Animal Care'
   loadData()
 })
 

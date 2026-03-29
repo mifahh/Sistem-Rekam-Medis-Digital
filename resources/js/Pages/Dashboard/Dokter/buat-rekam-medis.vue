@@ -139,63 +139,12 @@
           </h6>
         </div>
         <div class="card-body">
-          <!-- Add existing pemeriksaan fisik -->
-          <div class="mb-3">
-            <SearchableSelect
-              id="select-pemfis"
-              v-model="selectedPemFis"
-              :options="pemFisOptions"
-              label="Tambah Pemeriksaan"
-              placeholder="Cari pemeriksaan fisik..."
-              @update:modelValue="onPemFisSelected"
-              :disabled="selectedPemFis === 'lainnya'"
-            />
-          </div>
-
-          <!-- Inline tambah baru -->
-          <InlineAdd
-            v-if="selectedPemFis === 'lainnya'"
-            title="Pemeriksaan Fisik Baru"
-            :is-submitting="isSubmittingInline"
-            :disable-save="!newPemFisName.trim()"
-            @cancel="selectedPemFis = ''; newPemFisName = ''"
-            @save="createNewPemeriksaanFisik"
-          >
-            <label class="form-label">Nama Pemeriksaan Fisik Baru <span class="text-danger">*</span></label>
-            <input v-model="newPemFisName" type="text" class="form-control" placeholder="Contoh: Urine" :disabled="isSubmittingInline">
-          </InlineAdd>
-
-          <!-- List pemeriksaan fisik yang sudah ditambahkan -->
-          <div v-if="formStep2.pemeriksaan_fisik.length > 0" class="mt-3">
-            <div v-for="(item, index) in formStep2.pemeriksaan_fisik" :key="index" class="card mb-2">
-              <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <strong>{{ getPemFisName(item.pemeriksaan_fisik_id) }}</strong>
-                  <button class="btn btn-sm btn-outline-danger" @click="removePemeriksaanFisik(index)">
-                    <i class="fa fa-times"></i>
-                  </button>
-                </div>
-                <div class="row">
-                  <div class="col-md-4">
-                    <label class="form-label text-sm">Hasil <span class="text-danger">*</span></label>
-                    <select v-model="item.hasil" class="form-control form-select">
-                      <option value="Normal">Normal</option>
-                      <option value="Abnormal">Abnormal</option>
-                    </select>
-                  </div>
-                  <div class="col-md-8">
-                    <label class="form-label text-sm">Keterangan</label>
-                    <textarea v-model="item.keterangan" class="form-control form-control-sm" rows="2"
-                      placeholder="Keterangan tambahan"></textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div v-else class="text-center text-secondary py-3">
-            <i class="fa fa-stethoscope mb-2" style="font-size: 2rem;"></i>
-            <p class="mb-0">Belum ada pemeriksaan fisik ditambahkan</p>
-          </div>
+          <PemeriksaanFisik
+            v-model="formStep2.pemeriksaan_fisik"
+            :masterData="masterPemeriksaanFisik"
+            :errors="errors"
+            @refreshMaster="refreshMasterPemeriksaanFisik"
+          />
         </div>
       </div>
 
@@ -208,53 +157,12 @@
           </h6>
         </div>
         <div class="card-body">
-          <div class="mb-3">
-            <SearchableSelect
-              id="select-diagnosa"
-              v-model="selectedDiagnosa"
-              :options="diagnosaOptions"
-              label="Tambah Diagnosa"
-              placeholder="Cari diagnosa..."
-              @update:modelValue="onDiagnosaSelected"
-              :disabled="selectedDiagnosa === 'lainnya'"
-            />
-          </div>
-
-          <!-- Inline tambah baru -->
-          <InlineAdd
-            v-if="selectedDiagnosa === 'lainnya'"
-            title="Diagnosa Baru"
-            :is-submitting="isSubmittingInline"
-            :disable-save="!newDiagnosaName.trim()"
-            @cancel="selectedDiagnosa = ''; newDiagnosaName = ''"
-            @save="createNewDiagnosa"
-          >
-            <label class="form-label">Nama Diagnosa Baru <span class="text-danger">*</span></label>
-            <input v-model="newDiagnosaName" type="text" class="form-control" placeholder="Contoh: Dermatitis" :disabled="isSubmittingInline">
-          </InlineAdd>
-
-          <!-- List diagnosa -->
-          <div v-if="formStep3.diagnosa.length > 0" class="mt-3">
-            <div v-for="(item, index) in formStep3.diagnosa" :key="index" class="card mb-2">
-              <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <strong>{{ getDiagnosaName(item.diagnosa_id) }}</strong>
-                  <button class="btn btn-sm btn-outline-danger" @click="removeDiagnosa(index)">
-                    <i class="fa fa-times"></i>
-                  </button>
-                </div>
-                <div>
-                  <label class="form-label text-sm">Keterangan</label>
-                  <textarea v-model="item.keterangan" class="form-control form-control-sm" rows="2"
-                    placeholder="Keterangan diagnosa"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div v-else class="text-center text-secondary py-3">
-            <i class="fa fa-notes-medical mb-2" style="font-size: 2rem;"></i>
-            <p class="mb-0">Belum ada diagnosa ditambahkan</p>
-          </div>
+          <Diagnosa
+            v-model="formStep3.diagnosa"
+            :masterData="masterDiagnosa"
+            :errors="errors"
+            @refreshMaster="refreshMasterDiagnosa"
+          />
         </div>
       </div>
 
@@ -267,80 +175,12 @@
           </h6>
         </div>
         <div class="card-body">
-          <div class="mb-3">
-            <SearchableSelect
-              id="select-tindakan"
-              v-model="selectedTindakan"
-              :options="tindakanOptions"
-              label="Tambah Tindakan"
-              placeholder="Cari tindakan..."
-              @update:modelValue="onTindakanSelected"
-              :disabled="selectedTindakan === 'lainnya'"
-            />
-          </div>
-
-          <!-- Inline tambah baru tindakan -->
-          <InlineAdd
-            v-if="selectedTindakan === 'lainnya'"
-            title="Tindakan Baru"
-            :is-submitting="isSubmittingInline"
-            :disable-save="!newTindakanNama.trim()"
-            @cancel="selectedTindakan = ''; newTindakanNama = ''; newTindakanHarga = 0"
-            @save="createNewTindakan"
-          >
-            <div class="row">
-              <div class="col-md-6 mb-2">
-                <label class="form-label">Nama Tindakan Baru <span class="text-danger">*</span></label>
-                <input v-model="newTindakanNama" type="text" class="form-control" placeholder="Contoh: Operasi Minor" :disabled="isSubmittingInline">
-              </div>
-              <div class="col-md-6 mb-2">
-                <label class="form-label">Harga Dasar (Rp)</label>
-                <input v-model.number="newTindakanHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
-              </div>
-            </div>
-          </InlineAdd>
-
-          <!-- List tindakan -->
-          <div v-if="formStep4.tindakan.length > 0" class="mt-3">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle">
-                <thead>
-                  <tr>
-                    <th>Tindakan</th>
-                    <th>Harga</th>
-                    <th style="width: 100px;">Jumlah</th>
-                    <th class="text-center">Subtotal</th>
-                    <th style="width: 100px;"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(item, index) in formStep4.tindakan" :key="index">
-                    <td>{{ getTindakanName(item.tindakan_id) }}</td>
-                    <td>Rp{{ formatCurrency(item.harga_saat_ini) }}</td>
-                    <td>
-                      <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
-                        @input="item.subtotal = item.harga_saat_ini * item.jumlah">
-                    </td>
-                    <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
-                    <td>
-                      <button class="btn btn-sm btn-outline-danger" @click="removeTindakan(index)">
-                        <i class="fa fa-times"></i>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td class="text-center"><strong>Rp{{ formatCurrency(formStep4.tindakan.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div v-else class="text-center text-secondary py-3">
-            <i class="fa fa-syringe mb-2" style="font-size: 2rem;"></i>
-            <p class="mb-0">Belum ada tindakan ditambahkan</p>
-          </div>
+          <Tindakan
+            v-model="formStep4.tindakan"
+            :masterData="masterTindakan"
+            :errors="errors"
+            @refreshMaster="refreshMasterTindakan"
+          />
         </div>
       </div>
 
@@ -353,84 +193,12 @@
           </h6>
         </div>
         <div class="card-body">
-          <div class="mb-3">
-            <SearchableSelect
-              id="select-obat"
-              v-model="selectedObat"
-              :options="obatOptions"
-              label="Tambah Obat"
-              placeholder="Cari obat..."
-              @update:modelValue="onObatSelected"
-              :disabled="selectedObat === 'lainnya'"
-            />
-          </div>
-
-          <!-- Inline tambah baru obat -->
-          <InlineAdd
-            v-if="selectedObat === 'lainnya'"
-            title="Obat Baru"
-            :is-submitting="isSubmittingInline"
-            :disable-save="!newObatNama.trim() || !newObatSatuan.trim()"
-            @cancel="selectedObat = ''; newObatNama = ''; newObatSatuan = ''; newObatHarga = 0"
-            @save="createNewObat"
-          >
-            <div class="row">
-              <div class="col-md-4 mb-2">
-                <label class="form-label">Nama Obat Baru <span class="text-danger">*</span></label>
-                <input v-model="newObatNama" type="text" class="form-control" placeholder="Contoh: Amoxicillin" :disabled="isSubmittingInline">
-              </div>
-              <div class="col-md-4 mb-2">
-                <label class="form-label">Satuan <span class="text-danger">*</span></label>
-                <input v-model="newObatSatuan" type="text" class="form-control" placeholder="Tablet, ml, dll" :disabled="isSubmittingInline">
-              </div>
-              <div class="col-md-4 mb-2">
-                <label class="form-label">Harga Satuan (Rp)</label>
-                <input v-model.number="newObatHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
-              </div>
-            </div>
-          </InlineAdd>
-
-          <!-- List obat -->
-          <div v-if="formStep5.resep.length > 0" class="mt-3">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle">
-                <thead>
-                  <tr>
-                    <th>Obat</th>
-                    <th>Harga Satuan</th>
-                    <th style="width: 100px;">Jumlah</th>
-                    <th class="text-center">Subtotal</th>
-                    <th style="width: 100px;"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(item, index) in formStep5.resep" :key="index">
-                    <td>{{ getObatName(item.obat_id) }}</td>
-                    <td>Rp{{ formatCurrency(item.harga_saat_ini) }}</td>
-                    <td>
-                      <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
-                        @input="item.subtotal = item.harga_saat_ini * item.jumlah">
-                    </td>
-                    <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
-                    <td>
-                      <button class="btn btn-sm btn-outline-danger" @click="removeObat(index)">
-                        <i class="fa fa-times"></i>
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td class="text-center"><strong>Rp{{ formatCurrency(formStep5.resep.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div v-else class="text-center text-secondary py-3">
-            <i class="fa fa-pills mb-2" style="font-size: 2rem;"></i>
-            <p class="mb-0">Belum ada obat ditambahkan</p>
-          </div>
+          <Resep
+            v-model="formStep5.resep"
+            :masterData="masterObat"
+            :errors="errors"
+            @refreshMaster="refreshMasterObat"
+          />
         </div>
       </div>
 
@@ -476,7 +244,7 @@
       <!-- Navigation Buttons -->
       <div class="card" v-if="currentStep >= 1 && currentStep <= 5">
         <div class="card-body d-flex justify-content-between">
-          <button class="btn btn-secondary mb-0" @click="previousStep" :disabled="currentStep === 1 || isSubmitting || isAddingInline">
+          <button class="btn btn-secondary mb-0" @click="previousStep" :disabled="currentStep === 1 || isSubmitting">
             <span v-if="!isSubmitting">
               <i class="fa fa-arrow-left me-1"></i>Sebelumnya
             </span>
@@ -488,7 +256,7 @@
           <div class="align-self-center">
             <small class="text-secondary">Langkah {{ currentStep }} dari 6</small>
           </div>
-          <button class="btn btn-primary mb-0" @click="nextStep" :disabled="isSubmitting || isAddingInline">
+          <button class="btn btn-primary mb-0" @click="nextStep" :disabled="isSubmitting">
             <span v-if="!isSubmitting">
               Selanjutnya <i class="fa fa-arrow-right ms-1"></i>
             </span>
@@ -508,11 +276,13 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { ref, reactive, onMounted, inject, computed } from 'vue';
 import Layout from '@/Layouts/Layout.vue';
 import Modal from '@/Components/Modal.vue';
-import SearchableSelect from '@/Components/SearchableSelect.vue';
-import InlineAdd from '@/Components/InlineAdd.vue';
 import PetSelection from '@/Components/PetSelection.vue';
+import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
+import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
+import Tindakan from '@/Components/Rekam Medis/Tindakan.vue';
+import Resep from '@/Components/Rekam Medis/Resep.vue';
 import { apiRequest } from '@/helpers/fetchHelper';
-import { clearErrors, assignErrors } from '@/helpers/formHelper';
+import { clearErrors, assignErrors, flattenErrors } from '@/helpers/formHelper';
 import { getLocalDate } from '@/helpers/dateHelper';
 
 defineOptions({ layout: Layout })
@@ -525,7 +295,7 @@ const currentStep = ref(0) // 0 = pet selection
 const rekamMedisId = ref(null)
 const selectedPet = ref(null)
 const isSubmitting = ref(false)
-const isSubmittingInline = ref(false)
+
 const showDraftModal = ref(false)
 const draftData = ref(null)
 const isSubmitError = ref(false)
@@ -567,98 +337,11 @@ const formStep5 = reactive({
   resep: [], // [{ obat_id, jumlah, harga_saat_ini, subtotal }]
 })
 
-// ─── Inline "Tambah Baru" State ───
-const selectedPemFis = ref('')
-const newPemFisName = ref('')
-const selectedDiagnosa = ref('')
-const newDiagnosaName = ref('')
-const selectedTindakan = ref('')
-const newTindakanNama = ref('')
-const newTindakanHarga = ref(0)
-const selectedObat = ref('')
-const newObatNama = ref('')
-const newObatSatuan = ref('')
-const newObatHarga = ref(0)
-const isAddingInline = computed(() => {
-  return selectedPemFis.value === 'lainnya' ||
-         selectedDiagnosa.value === 'lainnya' ||
-         selectedTindakan.value === 'lainnya' ||
-         selectedObat.value === 'lainnya';
-})
 
-// ─── Computed: SearchableSelect options (exclude already added, + Tambah Baru) ───
-const availablePemeriksaanFisik = computed(() => {
-  const usedIds = formStep2.pemeriksaan_fisik.map(i => i.pemeriksaan_fisik_id)
-  return masterPemeriksaanFisik.value.filter(pf => !usedIds.includes(pf.id))
-})
-
-const availableDiagnosa = computed(() => {
-  const usedIds = formStep3.diagnosa.map(i => i.diagnosa_id)
-  return masterDiagnosa.value.filter(d => !usedIds.includes(d.id))
-})
-
-const availableTindakan = computed(() => {
-  const usedIds = formStep4.tindakan.map(i => i.tindakan_id)
-  return masterTindakan.value.filter(t => !usedIds.includes(t.id))
-})
-
-const availableObat = computed(() => {
-  const usedIds = formStep5.resep.map(i => i.obat_id)
-  return masterObat.value.filter(o => !usedIds.includes(o.id))
-})
-
-const pemFisOptions = computed(() => {
-  const opts = availablePemeriksaanFisik.value.map(pf => ({ id: pf.id, label: pf.nama_pemeriksaan_fisik }))
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
-  return opts
-})
-
-const diagnosaOptions = computed(() => {
-  const opts = availableDiagnosa.value.map(d => ({ id: d.id, label: d.nama_diagnosa }))
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
-  return opts
-})
-
-const tindakanOptions = computed(() => {
-  const opts = availableTindakan.value.map(t => ({ id: t.id, label: `${t.nama_tindakan} — Rp${formatCurrency(t.harga_dasar)}` }))
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
-  return opts
-})
-
-const obatOptions = computed(() => {
-  const opts = availableObat.value.map(o => ({ id: o.id, label: `${o.nama_obat} (${o.satuan}) — Rp${formatCurrency(o.harga_satuan)}` }))
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' })
-  return opts
-})
-
-// ─── onSelected handlers: auto-add item or show inline form ───
-function onPemFisSelected(val) {
-  if (val && val !== 'lainnya') {
-    addPemeriksaanFisik()
-  }
-}
-
-function onDiagnosaSelected(val) {
-  if (val && val !== 'lainnya') {
-    addDiagnosa()
-  }
-}
-
-function onTindakanSelected(val) {
-  if (val && val !== 'lainnya') {
-    addTindakan()
-  }
-}
-
-function onObatSelected(val) {
-  if (val && val !== 'lainnya') {
-    addObat()
-  }
-}
 
 // ─── Lifecycle ───
 onMounted(() => {
-  document.title = 'Buat Rekam Medis - Intelligent System'
+  document.title = 'Buat Rekam Medis - K-One Animal Care'
   loadPets()
   loadMasterData()
   checkDraft()
@@ -948,9 +631,7 @@ function createNewPemeriksaanFisik() {
   if (!newPemFisName.value.trim() || isSubmittingInline.value) return
 
   isSubmittingInline.value = true
-  apiRequest(route('pemeriksaan-fisik.store'), 'POST', {
-    nama_pemeriksaan_fisik: newPemFisName.value,
-  }).then(data => {
+  createNewPemeriksaanFisikApi(newPemFisName.value).then(data => {
     isSubmittingInline.value = false
     if (data.success) {
       refreshMasterPemeriksaanFisik()
@@ -990,9 +671,7 @@ function createNewDiagnosa() {
   if (!newDiagnosaName.value.trim() || isSubmittingInline.value) return
 
   isSubmittingInline.value = true
-  apiRequest(route('diagnosa.store'), 'POST', {
-    nama_diagnosa: newDiagnosaName.value,
-  }).then(data => {
+  createNewDiagnosaApi(newDiagnosaName.value).then(data => {
     isSubmittingInline.value = false
     if (data.success) {
       refreshMasterDiagnosa()
@@ -1034,10 +713,7 @@ function createNewTindakan() {
   if (!newTindakanNama.value.trim() || isSubmittingInline.value) return
 
   isSubmittingInline.value = true
-  apiRequest(route('tindakan.store'), 'POST', {
-    nama_tindakan: newTindakanNama.value,
-    harga_dasar: newTindakanHarga.value || 0,
-  }).then(data => {
+  createNewTindakanApi(newTindakanNama.value, newTindakanHarga.value).then(data => {
     isSubmittingInline.value = false
     if (data.success) {
       refreshMasterTindakan()
@@ -1083,13 +759,7 @@ function createNewObat() {
   if (!newObatNama.value.trim() || !newObatSatuan.value.trim() || isSubmittingInline.value) return
 
   isSubmittingInline.value = true
-  apiRequest(route('obat.store'), 'POST', {
-    nama_obat: newObatNama.value,
-    satuan: newObatSatuan.value,
-    harga_satuan: newObatHarga.value || 0,
-    stok: 0,
-    tanggal_expired: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
-  }).then(data => {
+  createNewObatApi(newObatNama.value, newObatSatuan.value, newObatHarga.value).then(data => {
     isSubmittingInline.value = false
     if (data.success) {
       refreshMasterObat()
@@ -1137,18 +807,6 @@ function getTindakanName(id) {
 function getObatName(id) {
   const item = masterObat.value.find(o => o.id === id)
   return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown'
-}
-
-function formatCurrency(value) {
-  return new Intl.NumberFormat('id-ID').format(value)
-}
-
-function flattenErrors(errs) {
-  const flat = {}
-  Object.keys(errs).forEach(key => {
-    flat[key] = Array.isArray(errs[key]) ? errs[key][0] : errs[key]
-  })
-  return flat
 }
 
 function resetAndStartNew() {

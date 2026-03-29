@@ -20,7 +20,7 @@ use Inertia\Inertia;
 
 Route::get('/', function () { return redirect('/login'); });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
     //dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::put('/dashboard/switch-role/{role}', [DashboardController::class, 'switchRole'])->name('dashboard.switchRole');
@@ -45,6 +45,12 @@ Route::middleware('auth')->group(function () {
             return \App\Models\MasterDiagnosa::all();
         })->name('diagnosa.getData');
     });
+
+    // Routes accessible by both staff and dokter (Master Data Inline Addition)
+    Route::post('obat/store', [DrugsController::class, 'store'])->name('obat.store');
+    Route::post('tindakan/store', [TreatmentController::class, 'store'])->name('tindakan.store');
+    Route::post('diagnosa/store', [DiagnosaController::class, 'store'])->name('diagnosa.store');
+    Route::post('pemeriksaan-fisik/store', [PemeriksaanFisikController::class, 'store'])->name('pemeriksaan-fisik.store');
 
     //search
     Route::get('/search', [SearchController::class, 'index'])->name('search');
@@ -90,14 +96,6 @@ Route::middleware(['auth', 'role:staff'])->group(function () {
     Route::delete('tindakan/{tindakan}', [TreatmentController::class, 'destroy'])->name('tindakan.delete');
 });
 
-// Routes accessible by both staff and dokter (Master Data Inline Addition)
-Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
-    Route::post('obat/store', [DrugsController::class, 'store'])->name('obat.store');
-    Route::post('tindakan/store', [TreatmentController::class, 'store'])->name('tindakan.store');
-    Route::post('diagnosa/store', [DiagnosaController::class, 'store'])->name('diagnosa.store');
-    Route::post('pemeriksaan-fisik/store', [PemeriksaanFisikController::class, 'store'])->name('pemeriksaan-fisik.store');
-});
-
 Route::middleware(['auth', 'role:dokter'])->group(function () {
     // Dokter-specific routes
     Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
@@ -111,11 +109,13 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
     Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep');
 
     Route::middleware('throttle:25,1')->group(function () {
-        // get data by id
+        // get detail rekam medis by id
         Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
-        // get data by hewan
+        // get rekam medis by hewan(histori)
         Route::get('rekam-medis/hewan/{id}', [MedicalRecordController::class, 'getRecordsByHewan'])->name('rekam-medis.hewan');
     });
+
+    Route::post('rekam-medis/{id}/finalize', [MedicalRecordController::class, 'finalize'])->name('rekam-medis.finalize');
 });
 
 Route::middleware(['auth', 'role:super_admin'])->group(function () {

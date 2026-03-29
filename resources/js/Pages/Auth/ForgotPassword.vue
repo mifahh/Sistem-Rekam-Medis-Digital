@@ -82,7 +82,7 @@
 
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import Alert from '@/Components/Alert.vue';
 
@@ -117,6 +117,11 @@ const handleSubmit = () => {
     },
   });
 };
+
+// ─── Lifecycle ───
+onMounted(() => {
+  document.title = 'Forgot Password - K-One Animal Care'
+})
 </script>
 
 <style scoped>
