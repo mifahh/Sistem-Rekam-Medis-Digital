@@ -109,12 +109,14 @@
         <div class="col-md-6 mb-3">
           <label class="form-label">Warna Bulu/Kulit (Ciri Fisik)</label>
           <input v-model="animalForm.ciri_fisik" type="text" class="form-control" placeholder="Masukkan ciri fisik"
-            :disabled="isSubmittingAnimal">
+            :disabled="isSubmittingAnimal" required>
+          <small v-if="animalErrors.ciri_fisik" class="text-danger d-block mt-1">{{ animalErrors.ciri_fisik }}</small>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Usia (Tahun)</label>
           <input v-model.number="animalForm.usia" type="number" class="form-control" placeholder="Contoh: 2"
-            :disabled="isSubmittingAnimal">
+            :disabled="isSubmittingAnimal" required>
+          <small v-if="animalErrors.usia" class="text-danger d-block mt-1">{{ animalErrors.usia }}</small>
         </div>
       </div>
       <div v-if="animalForm.jenis_id === 'lainnya'">

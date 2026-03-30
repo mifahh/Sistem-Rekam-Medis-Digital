@@ -85,48 +85,10 @@
           </h6>
         </div>
         <div class="card-body">
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Dokter Hewan <span class="text-danger">*</span></label>
-              <input v-model="formStep1.nama_dokter_hewan" type="text" class="form-control"
-                placeholder="Nama dokter hewan" :class="{ 'is-invalid': errors.nama_dokter_hewan }">
-              <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Tanggal <span class="text-danger">*</span></label>
-              <input v-model="formStep1.tanggal" type="date" class="form-control"
-                :class="{ 'is-invalid': errors.tanggal }">
-              <small v-if="errors.tanggal" class="text-danger">{{ errors.tanggal }}</small>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Tujuan</label>
-              <input v-model="formStep1.tujuan" type="text" class="form-control"
-                placeholder="Tujuan pemeriksaan" :class="{ 'is-invalid': errors.tujuan }">
-              <small v-if="errors.tujuan" class="text-danger">{{ errors.tujuan }}</small>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Suhu Tubuh (°C) <span class="text-danger">*</span></label>
-              <input v-model="formStep1.suhu" type="number" step="0.1" class="form-control"
-                placeholder="Contoh: 38" :class="{ 'is-invalid': errors.suhu }">
-              <small v-if="errors.suhu" class="text-danger">{{ errors.suhu }}</small>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">Berat Badan (kg) <span class="text-danger">*</span></label>
-              <input v-model="formStep1.berat_badan" type="number" step="0.1" class="form-control"
-                placeholder="Contoh: 5.5" :class="{ 'is-invalid': errors.berat_badan }">
-              <small v-if="errors.berat_badan" class="text-danger">{{ errors.berat_badan }}</small>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-12 mb-3">
-              <label class="form-label">Anamnesis <span class="text-danger">*</span></label>
-              <textarea v-model="formStep1.anamnesis" class="form-control" rows="3"
-                placeholder="Masukkan hasil wawancara / anamnesis" :class="{ 'is-invalid': errors.anamnesis }"></textarea>
-              <small v-if="errors.anamnesis" class="text-danger">{{ errors.anamnesis }}</small>
-            </div>
-          </div>
+          <PemeriksaanUmum
+            v-model="formStep1"
+            :errors="errors"
+          />
         </div>
       </div>
 
@@ -253,7 +215,7 @@
               Menyimpan...
             </span>
           </button>
-          <div class="align-self-center">
+          <div class="current-step align-self-center">
             <small class="text-secondary">Langkah {{ currentStep }} dari 6</small>
           </div>
           <button class="btn btn-primary mb-0" @click="nextStep" :disabled="isSubmitting">
@@ -284,6 +246,7 @@ import Resep from '@/Components/Rekam Medis/Resep.vue';
 import { apiRequest } from '@/helpers/fetchHelper';
 import { clearErrors, assignErrors, flattenErrors } from '@/helpers/formHelper';
 import { getLocalDate } from '@/helpers/dateHelper';
+import PemeriksaanUmum from '@/Components/Rekam Medis/PemeriksaanUmum.vue';
 
 defineOptions({ layout: Layout })
 
@@ -319,6 +282,8 @@ const formStep1 = reactive({
   anamnesis: '',
   suhu: '',
   berat_badan: '',
+  usia: selectedPet.value?.usia || null,
+  ciri_fisik: selectedPet.value?.ciri_fisik || ''
 })
 
 const formStep2 = reactive({
@@ -904,5 +869,29 @@ function resetAndStartNew() {
 
 .gap-2 {
   gap: 10px;
+}
+
+@media screen and (max-width: 768px) {
+  .step-indicator {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .step-number {
+    margin-bottom: 0;
+    margin-right: 4px;
+  }
+
+  .step-label {
+    display: none;
+  }
+
+  .step-connector {
+    margin: 0 4px 0 4px;
+  }
+
+  .current-step {
+    display: none;
+  }
 }
 </style>

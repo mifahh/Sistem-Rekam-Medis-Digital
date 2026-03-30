@@ -75,6 +75,16 @@
                 <h6 class="mb-3">{{ record.suhu }}°C / {{ record.berat_badan }} kg</h6>
               </div>
             </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Warna Bulu/Kulit (Ciri Fisik)</p>
+                <h6 class="mb-3">{{ record.ciri_fisik || '-'}}</h6>
+              </div>
+              <div class="col-md-6">
+                <p class="text-sm text-secondary mb-1">Usia (Tahun)</p>
+                <h6 class="mb-3">{{ record.usia || '-' }}</h6>
+              </div>
+            </div>
             <div>
                 <p class="text-sm text-secondary mb-1">Anamnesis</p>
                 <div class="alert alert-light border mb-0" role="alert">
@@ -84,48 +94,10 @@
           </div>
           <!-- Edit -->
           <div v-else>
-             <div class="row">
-                <div class="col-md-4 mb-3">
-                  <label class="form-label">Dokter Hewan <span class="text-danger">*</span></label>
-                  <input v-model="formStep1.nama_dokter_hewan" type="text" class="form-control"
-                    placeholder="Nama dokter hewan" :class="{ 'is-invalid': errors.nama_dokter_hewan }">
-                  <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small>
-                </div>
-                <div class="col-md-4 mb-3">
-                  <label class="form-label">Tanggal <span class="text-danger">*</span></label>
-                  <input v-model="formStep1.tanggal" type="date" class="form-control"
-                    :class="{ 'is-invalid': errors.tanggal }">
-                  <small v-if="errors.tanggal" class="text-danger">{{ errors.tanggal }}</small>
-                </div>
-                <div class="col-md-4 mb-3">
-                  <label class="form-label">Tujuan</label>
-                  <input v-model="formStep1.tujuan" type="text" class="form-control"
-                    placeholder="Tujuan pemeriksaan" :class="{ 'is-invalid': errors.tujuan }">
-                  <small v-if="errors.tujuan" class="text-danger">{{ errors.tujuan }}</small>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-4 mb-3">
-                  <label class="form-label">Suhu Tubuh (°C) <span class="text-danger">*</span></label>
-                  <input v-model="formStep1.suhu" type="number" step="0.1" class="form-control"
-                    placeholder="Contoh: 38" :class="{ 'is-invalid': errors.suhu }">
-                  <small v-if="errors.suhu" class="text-danger">{{ errors.suhu }}</small>
-                </div>
-                <div class="col-md-4 mb-3">
-                  <label class="form-label">Berat Badan (kg) <span class="text-danger">*</span></label>
-                  <input v-model="formStep1.berat_badan" type="number" step="0.1" class="form-control"
-                    placeholder="Contoh: 5.5" :class="{ 'is-invalid': errors.berat_badan }">
-                  <small v-if="errors.berat_badan" class="text-danger">{{ errors.berat_badan }}</small>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-12 mb-3">
-                  <label class="form-label">Anamnesis <span class="text-danger">*</span></label>
-                  <textarea v-model="formStep1.anamnesis" class="form-control" rows="3"
-                    placeholder="Masukkan hasil wawancara / anamnesis" :class="{ 'is-invalid': errors.anamnesis }"></textarea>
-                  <small v-if="errors.anamnesis" class="text-danger">{{ errors.anamnesis }}</small>
-                </div>
-              </div>
+            <PemeriksaanUmum
+              v-model="formStep1"
+              :errors="errors"
+            />
           </div>
         </div>
       </div>
@@ -390,6 +362,7 @@ import { apiRequest } from '@/helpers/fetchHelper';
 import { formatDate } from '@/helpers/dateHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 import ArrowNav from '@/Components/ArrowNav.vue';
+import PemeriksaanUmum from '@/Components/Rekam Medis/PemeriksaanUmum.vue';
 
 defineOptions({ layout: Layout })
 
@@ -420,7 +393,7 @@ const isAnyEditing = computed(() => {
 })
 
 // Form Data Step
-const formStep1 = reactive({ nama_dokter_hewan: '', tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '' })
+const formStep1 = reactive({ nama_dokter_hewan: '', tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '', usia: props.record.usia?.value || null, ciri_fisik: props.record.ciri_fisik?.value || '' })
 const formStep2 = reactive({ pemeriksaan_fisik: [] })
 const formStep3 = reactive({ diagnosa: [] })
 const formStep4 = reactive({ tindakan: [] })
@@ -469,6 +442,8 @@ function startEdit(step) {
         formStep1.anamnesis = props.record.anamnesis || '';
         formStep1.suhu = props.record.suhu || '';
         formStep1.berat_badan = props.record.berat_badan || '';
+        formStep1.ciri_fisik = props.record.ciri_fisik || '';
+        formStep1.usia = props.record.usia || '';
         editingStep1.value = true;
         break;
       case 2:

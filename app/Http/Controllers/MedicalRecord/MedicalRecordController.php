@@ -184,6 +184,8 @@ class MedicalRecordController extends Controller
         $validated = $request->validate([
             'rekam_medis_id' => 'nullable|exists:rekam_medis,id',
             'hewan_id' => 'required|exists:hewan,id',
+            'usia' => 'nullable|numeric|min:0',
+            'ciri_fisik' => 'nullable|string|max:255',
             'nama_dokter_hewan' => 'required|string|max:255',
             'tanggal' => 'required|date',
             'tujuan' => 'nullable|string|max:255',
@@ -198,6 +200,8 @@ class MedicalRecordController extends Controller
         $data = [
             'pemilik_id' => $hewan->pemilik_id,
             'hewan_id' => $validated['hewan_id'],
+            'usia' => $validated['usia'] ?? $hewan->usia ?? null,
+            'ciri_fisik' => $validated['ciri_fisik'] ?? $hewan->ciri_fisik ?? null,
             'nama_dokter_hewan' => $validated['nama_dokter_hewan'],
             'tanggal' => $validated['tanggal'],
             'tujuan' => $validated['tujuan'] ?? null,
@@ -209,6 +213,13 @@ class MedicalRecordController extends Controller
         ];
 
         if ($validated['rekam_medis_id']) {
+            // auto update data hewan terdaftar
+            if($validated['usia'] != $hewan->usia || $validated['ciri_fisik'] != $hewan->ciri_fisik){
+                $hewan->update([
+                    'usia' => $validated['usia'],
+                    'ciri_fisik' => $validated['ciri_fisik'],
+                ]);
+            }
             $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
                 ->where('is_locked', false)
                 ->firstOrFail();

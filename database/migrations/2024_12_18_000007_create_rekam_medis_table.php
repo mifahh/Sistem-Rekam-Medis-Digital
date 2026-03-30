@@ -16,6 +16,8 @@ return new class extends Migration
             $table->unsignedBigInteger('nomor_ambulator')->unique();
             $table->unsignedBigInteger('pemilik_id');
             $table->unsignedBigInteger('hewan_id');
+            $table->unsignedTinyInteger('usia')->nullable();
+            $table->string('ciri_fisik')->nullable();
             $table->string('nama_dokter_hewan');
             $table->date('tanggal');
             $table->text('tujuan')->nullable();
