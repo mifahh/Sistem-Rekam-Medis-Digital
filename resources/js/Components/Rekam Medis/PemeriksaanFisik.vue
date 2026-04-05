@@ -16,11 +16,21 @@
     title="Pemeriksaan Fisik Baru"
     :is-submitting="isSubmittingInline"
     :disable-save="!newPemFisName.trim()"
-    @cancel="selectedPemFis = ''; newPemFisName = ''"
+    @cancel="selectedPemFis = ''; newPemFisName = ''; newPemFisDeskripsi = ''"
     @save="createNew"
   >
-    <label class="form-label">Nama Pemeriksaan Fisik Baru <span class="text-danger">*</span></label>
-    <input v-model="newPemFisName" type="text" class="form-control" placeholder="Contoh: Urine" :disabled="isSubmittingInline">
+  <div class="row">
+    <div class="col-md-6">
+      <label class="form-label">Nama Pemeriksaan Fisik Baru <span class="text-danger">*</span></label>
+      <input v-model="newPemFisName" type="text" class="form-control" placeholder="Contoh: Urine" :class="{ 'is-invalid': errors.nama_pemeriksaan_fisik }" :disabled="isSubmittingInline">
+      <small v-if="errors.nama_pemeriksaan_fisik" class="text-danger d-block mt-1">{{ errors.nama_pemeriksaan_fisik }}</small>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Deskripsi</label>
+      <textarea v-model="newPemFisDeskripsi" class="form-control" rows="2" placeholder="Deskripsi pemeriksaan fisik(Opsional)" :class="{ 'is-invalid': errors.deskripsi }" :disabled="isSubmittingInline"></textarea>
+      <small v-if="errors.deskripsi" class="text-danger d-block mt-1">{{ errors.deskripsi }}</small>
+    </div>
+  </div>
   </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
@@ -74,6 +84,7 @@ const addNotification = inject('addNotification');
 
 const selectedPemFis = ref('');
 const newPemFisName = ref('');
+const newPemFisDeskripsi = ref('');
 const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
@@ -109,7 +120,7 @@ function removeItem(index) {
 function createNew() {
   if (!newPemFisName.value.trim() || isSubmittingInline.value) return;
   isSubmittingInline.value = true;
-  createNewPemeriksaanFisikApi(newPemFisName.value).then(data => {
+  createNewPemeriksaanFisikApi(newPemFisName.value, newPemFisDeskripsi.value).then(data => {
     isSubmittingInline.value = false;
     if (data.success) {
       emit('refreshMaster');
@@ -119,6 +130,7 @@ function createNew() {
         emit('update:modelValue', list);
       }
       newPemFisName.value = '';
+      newPemFisDeskripsi.value = '';
       selectedPemFis.value = '';
     } else {
       addNotification('danger', data.message || 'Gagal menambahkan');

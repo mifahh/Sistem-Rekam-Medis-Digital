@@ -13,11 +13,11 @@
       <div class="card mb-4">
         <div class="card-header pb-0 d-flex justify-content-between align-items-center">
           <div>
-            <h6>Riwayat Rekam Medis: {{ selectedPet?.nama_hewan }}</h6>
+            <h3>{{ selectedPet?.nama_hewan }}</h3>
             <p class="text-s text-secondary">{{ selectedPet?.jenis?.nama_jenis || 'Hewan' }} - {{ selectedPet?.jenis_kelamin }} {{ selectedPet?.usia ? `(${selectedPet?.usia} tahun)` : '' }}</p>
           </div>
           <button class="btn btn-sm btn-secondary" @click="selectedPet = null">
-            <i class="fa fa-times"></i> Ganti Pasien
+            <i class="fa fa-times"></i> <span class="d-none d-md-inline">Ganti Pasien</span>
           </button>
         </div>
         <div class="card-body">
@@ -28,7 +28,7 @@
             <div class="col-md-3">
               <small class="text-secondary"><strong>Total Kunjungan:</strong> {{ medicalRecords?.length || 0 }}</small>
             </div>
-            <div class="col-md-5 text-end">
+            <div class="col-md-5 kunjungan-terakhir">
               <small class="text-secondary"><strong>Kunjungan Terakhir:</strong> {{ medicalRecords && medicalRecords.length > 0 ? formatDate(medicalRecords[0].tanggal) : '-' }}</small>
             </div>
           </div>
@@ -62,7 +62,7 @@
                   </p>
                 </div>
                 <button class="btn btn-sm btn-info" @click="viewRecordDetails(record)">
-                  <i class="fa fa-eye"></i> Lihat Detail
+                  <i class="fa fa-eye"></i> <span class="d-none d-md-inline">Lihat Detail</span>
                 </button>
               </div>
             </div>
@@ -270,5 +270,15 @@ function viewRecordDetails(record) {
 .badge {
   font-size: 0.75rem;
   padding: 0.35rem 0.65rem;
+}
+
+.kunjungan-terakhir {
+  text-align: right;
+}
+
+@media screen and (max-width: 768px) {
+  .kunjungan-terakhir {
+    text-align: left;
+  }
 }
 </style>

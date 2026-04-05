@@ -67,7 +67,7 @@
           v-model="therapyForm.deskripsi"
           class="form-control"
           rows="3"
-          placeholder="Masukkan deskripsi tindakan"
+          placeholder="Masukkan deskripsi tindakan(Opsional)"
           :disabled="isSubmittingTherapy"
         ></textarea>
       </div>

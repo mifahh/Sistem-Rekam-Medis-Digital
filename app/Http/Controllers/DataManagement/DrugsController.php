@@ -33,6 +33,8 @@ class DrugsController extends Controller
                 'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
+            $validated['nama_obat'] = ucwords(strtolower(trim($validated['nama_obat'])));
+            $validated['satuan'] = ucwords(strtolower(trim($validated['satuan'])));
             $drug = MasterObat::create($validated);
 
             return response()->json([
@@ -93,6 +95,8 @@ class DrugsController extends Controller
                 'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
+            $validated['nama_obat'] = ucwords(strtolower(trim($validated['nama_obat'])));
+            $validated['satuan'] = ucwords(strtolower(trim($validated['satuan'])));
             $obat->update($validated);
 
             return response()->json([

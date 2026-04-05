@@ -16,23 +16,74 @@
     title="Obat Baru"
     :is-submitting="isSubmittingInline"
     :disable-save="!newObatNama.trim() || !newObatSatuan.trim()"
-    @cancel="selectedObat = ''; newObatNama = ''; newObatSatuan = ''; newObatHarga = 0"
+    @cancel="selectedObat = ''; newObatNama = ''; newObatSatuan = ''; newObatHarga = 0; newObatStok = 0; newObatTanggalExpired = ''"
     @save="createNew"
   >
     <div class="row">
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Nama Obat Baru <span class="text-danger">*</span></label>
-        <input v-model="newObatNama" type="text" class="form-control" placeholder="Contoh: Amoxicillin" :disabled="isSubmittingInline">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Nama Obat Baru <span class="text-danger">*</span></label>
+          <input
+            v-model="newObatNama"
+            type="text"
+            class="form-control"
+            :class="{ 'is-invalid': errors.nama_obat }"
+            placeholder="Contoh: Amoxicillin"
+            :disabled="isSubmittingInline"
+          >
+          <small v-if="errors.nama_obat" class="text-danger d-block mt-1">{{ errors.nama_obat }}</small>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Satuan <span class="text-danger">*</span></label>
+          <input
+            v-model="newObatSatuan"
+            type="text"
+            class="form-control"
+            :class="{ 'is-invalid': errors.satuan }"
+            placeholder="Contoh: Tablet, Botol, Tube"
+            :disabled="isSubmittingInline"
+          >
+          <small v-if="errors.satuan" class="text-danger d-block mt-1">{{ errors.satuan }}</small>
+        </div>
       </div>
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Satuan <span class="text-danger">*</span></label>
-        <input v-model="newObatSatuan" type="text" class="form-control" placeholder="Tablet, ml, dll" :disabled="isSubmittingInline">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Harga per Satuan (Rp) <span class="text-danger">*</span></label>
+          <input
+            v-model.number="newObatHarga"
+            type="number"
+            class="form-control"
+            :class="{ 'is-invalid': errors.harga_satuan }"
+            placeholder="Contoh: 5000"
+            min="0"
+            :disabled="isSubmittingInline"
+          >
+          <small v-if="errors.harga_satuan" class="text-danger d-block mt-1">{{ errors.harga_satuan }}</small>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Stok <span class="text-danger">*</span></label>
+          <input
+            v-model.number="newObatStok"
+            type="number"
+            class="form-control"
+            :class="{ 'is-invalid': errors.stok }"
+            placeholder="Contoh: 100"
+            min="0"
+            :disabled="isSubmittingInline"
+          >
+          <small v-if="errors.stok" class="text-danger d-block mt-1">{{ errors.stok }}</small>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Tanggal Expired <span class="text-danger">*</span></label>
+          <input
+            v-model="newObatTanggalExpired"
+            type="date"
+            class="form-control"
+            :class="{ 'is-invalid': errors.tanggal_expired }"
+            :disabled="isSubmittingInline"
+          >
+          <small v-if="errors.tanggal_expired" class="text-danger d-block mt-1">{{ errors.tanggal_expired }}</small>
+        </div>
       </div>
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Harga Satuan (Rp)</label>
-        <input v-model.number="newObatHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
-      </div>
-    </div>
   </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
@@ -55,6 +106,7 @@
               <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
                 :class="{ 'is-invalid': errors['resep.' + index + '.jumlah'] }"
                 @input="item.subtotal = item.harga_saat_ini * item.jumlah">
+              <small v-if="errors['resep.' + index + '.jumlah']" class="text-danger d-block mt-1">{{ errors['resep.' + index + '.jumlah'] }}</small>
             </td>
             <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
             <td>
@@ -98,6 +150,8 @@ const selectedObat = ref('');
 const newObatNama = ref('');
 const newObatSatuan = ref('');
 const newObatHarga = ref(0);
+const newObatStok = ref(0);
+const newObatTanggalExpired = ref('');
 const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
@@ -136,7 +190,7 @@ function removeItem(index) {
 function createNew() {
   if (!newObatNama.value.trim() || !newObatSatuan.value.trim() || isSubmittingInline.value) return;
   isSubmittingInline.value = true;
-  createNewObatApi(newObatNama.value, newObatSatuan.value, newObatHarga.value).then(data => {
+  createNewObatApi(newObatNama.value, newObatSatuan.value, newObatHarga.value, newObatStok.value, newObatTanggalExpired.value).then(data => {
     isSubmittingInline.value = false;
     if (data.success) {
       emit('refreshMaster');
@@ -149,6 +203,8 @@ function createNew() {
       newObatNama.value = '';
       newObatSatuan.value = '';
       newObatHarga.value = 0;
+      newObatStok.value = 0;
+      newObatTanggalExpired.value = '';
       selectedObat.value = '';
     } else {
       addNotification('danger', data.message || 'Gagal menambahkan');

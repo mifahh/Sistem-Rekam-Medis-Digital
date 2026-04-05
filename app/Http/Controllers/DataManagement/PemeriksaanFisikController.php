@@ -14,15 +14,25 @@ class PemeriksaanFisikController extends Controller
     public function store(Request $request)
     {
         try {
+            $messages = [
+                'required' => 'Kolom :attribute wajib diisi',
+                'string' => 'Kolom :attribute harus berupa string',
+                'max' => 'Kolom :attribute maksimal :max karakter',
+            ];
             $validated = $request->validate([
                 'nama_pemeriksaan_fisik' => 'required|string|max:255',
-            ], [
-                'nama_pemeriksaan_fisik.required' => 'Nama pemeriksaan fisik wajib diisi',
-            ]);
+                'deskripsi' => 'nullable|string|max:255',
+            ], $messages);
 
             $name = ucwords(strtolower(trim($validated['nama_pemeriksaan_fisik'])));
             $existing = MasterPemeriksaanFisik::where('nama_pemeriksaan_fisik', $name)->first();
-            
+
+            $pemeriksaanFisik = MasterPemeriksaanFisik::updateOrCreate([
+                'nama_pemeriksaan_fisik' => $name,
+            ], [
+                'deskripsi' => $validated['deskripsi'],
+            ]);
+
             if ($existing) {
                 return response()->json([
                     'success' => true,
@@ -30,10 +40,6 @@ class PemeriksaanFisikController extends Controller
                     'pemeriksaan_fisik' => $existing,
                 ], 200);
             }
-
-            $pemeriksaanFisik = MasterPemeriksaanFisik::create([
-                'nama_pemeriksaan_fisik' => $name,
-            ]);
 
             return response()->json([
                 'success' => true,

@@ -19,7 +19,8 @@
               placeholder="Ketik untuk mencari rekam medis..."
               @input="onSearchInput">
             <button class="btn btn-outline-secondary mb-0" type="button" @click="clearSearch">
-              <i class="fa fa-times"></i> Clear
+              <i class="fa fa-times"></i>
+              <span class="d-none d-md-inline">Clear</span>
             </button>
           </div>
 
@@ -120,7 +121,8 @@
                       {{ formatDate(result.tanggal) }}
                     </small>
                     <Link :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
-                      <i class="fa fa-eye"></i> Detail
+                      <i class="fa fa-eye"></i>
+                      <span class="d-none d-md-inline m-1">Detail</span>
                     </Link>
                   </div>
                 </div>
@@ -274,7 +276,6 @@ onMounted(() => {
   flex-shrink: 0;
   color: white;
   font-size: 1.2rem;
-  margin-right: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 

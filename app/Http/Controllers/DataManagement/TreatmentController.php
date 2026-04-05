@@ -25,6 +25,7 @@ class TreatmentController extends Controller
                 'harga_dasar.min' => 'Harga tidak boleh kurang dari 0',
             ]);
 
+            $validated['nama_tindakan'] = ucwords(strtolower(trim($validated['nama_tindakan'])));
             $treatment = MasterTindakan::create($validated);
 
             return response()->json([
@@ -77,6 +78,7 @@ class TreatmentController extends Controller
                 'harga_dasar.min' => 'Harga tidak boleh kurang dari 0',
             ]);
 
+            $validated['nama_tindakan'] = ucwords(strtolower(trim($validated['nama_tindakan'])));
             $tindakan->update($validated);
 
             return response()->json([

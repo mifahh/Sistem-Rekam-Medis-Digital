@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nama_obat');
             $table->decimal('harga_satuan', 10, 2)->unsigned()->default(0); // format rupiah
             $table->string('satuan'); // Tablet, kaplet, Botol, ml, dll
-            $table->tinyInteger('stok')->unsigned()->default(0);
+            $table->tinyInteger('stok')->default(0); // tetap bisa deteksi minus
             $table->date('tanggal_expired');
             $table->timestamps();
             $table->softDeletes();

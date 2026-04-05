@@ -42,33 +42,14 @@ class AnimalController extends Controller
 
             // Jika jenis adalah "lainnya", buat jenis baru terlebih dahulu
             if ($jenis_id === 'lainnya') {
-                if (!$validated['nama_jenis_baru']) {
-                    return response()->json([
-                        'success' => false,
-                        'errors' => [
-                            'nama_jenis_baru' => ['Nama jenis hewan baru wajib diisi untuk pilihan "Lainnya"']
-                        ]
-                    ], 422);
-                }
-
-                $speciesName = ucwords(strtolower($validated['nama_jenis_baru']));
-                $existingSpecies = MasterJenisHewan::where('nama_jenis', $speciesName)->first();
-
-                if ($existingSpecies) {
-                    $jenis_id = $existingSpecies->id;
-                } else {
-                    $newSpecies = MasterJenisHewan::create([
-                        'nama_jenis' => $speciesName
-                    ]);
-                    $jenis_id = $newSpecies->id;
-                }
+                $jenis_id = $this->handleNewSpecies($validated);
             }
 
             // Buat data hewan
             $hewan = Hewan::create([
                 'pemilik_id' => $validated['pemilik_id'],
                 'jenis_id' => $jenis_id,
-                'nama_hewan' => $validated['nama_hewan'],
+                'nama_hewan' => ucwords(strtolower(trim($validated['nama_hewan']))),
                 'jenis_kelamin' => $validated['jenis_kelamin'],
                 'usia' => $validated['usia'],
                 'ciri_fisik' => $validated['ciri_fisik'],
@@ -138,33 +119,14 @@ class AnimalController extends Controller
 
             // Jika jenis adalah "lainnya", buat jenis baru terlebih dahulu
             if ($jenis_id === 'lainnya') {
-                if (!$validated['nama_jenis_baru']) {
-                    return response()->json([
-                        'success' => false,
-                        'errors' => [
-                            'nama_jenis_baru' => ['Nama jenis hewan baru wajib diisi untuk pilihan "Lainnya"']
-                        ]
-                    ], 422);
-                }
-
-                $speciesName = ucwords(strtolower($validated['nama_jenis_baru']));
-                $existingSpecies = MasterJenisHewan::where('nama_jenis', $speciesName)->first();
-
-                if ($existingSpecies) {
-                    $jenis_id = $existingSpecies->id;
-                } else {
-                    $newSpecies = MasterJenisHewan::create([
-                        'nama_jenis' => $speciesName
-                    ]);
-                    $jenis_id = $newSpecies->id;
-                }
+                $jenis_id = $this->handleNewSpecies($validated);
             }
 
             // Update data hewan
             $hewan->update([
                 'pemilik_id' => $validated['pemilik_id'],
                 'jenis_id' => $jenis_id,
-                'nama_hewan' => $validated['nama_hewan'],
+                'nama_hewan' => ucwords(strtolower(trim($validated['nama_hewan']))),
                 'jenis_kelamin' => $validated['jenis_kelamin'],
                 'usia' => $validated['usia'],
                 'ciri_fisik' => $validated['ciri_fisik'],
@@ -207,6 +169,28 @@ class AnimalController extends Controller
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    private function handleNewSpecies($validated)
+    {
+        if (!$validated['nama_jenis_baru']) {
+            return response()->json([
+                'success' => false,
+                'errors' => [
+                    'nama_jenis_baru' => ['Nama jenis hewan baru wajib diisi untuk pilihan "Lainnya"']
+                ]
+            ], 422);
+        }
+        $speciesName = ucwords(strtolower($validated['nama_jenis_baru']));
+        $existingSpecies = MasterJenisHewan::where('nama_jenis', $speciesName)->first();
+        if ($existingSpecies) {
+            return $existingSpecies->id;
+        } else {
+            $newSpecies = MasterJenisHewan::create([
+                'nama_jenis' => $speciesName
+            ]);
+            return $newSpecies->id;
         }
     }
 }

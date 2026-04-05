@@ -43,7 +43,7 @@
       <!-- Step 1: Pemeriksaan Umum -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Pemeriksaan Umum</h5>
+          <h5 class="mb-0 mr-1">Pemeriksaan Umum</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep1" @click="startEdit(1)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -105,7 +105,7 @@
       <!-- Step 2: Pemeriksaan Fisik -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Pemeriksaan Fisik</h5>
+          <h5 class="mb-0 mr-1">Pemeriksaan Fisik</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep2" @click="startEdit(2)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -118,16 +118,17 @@
           <!-- View -->
           <div v-if="!editingStep2">
             <div v-if="record.record_pemeriksaan_fisik?.length" class="list-group list-group-flush">
-              <div v-for="(item, index) in record.record_pemeriksaan_fisik" :key="index" class="list-group-item px-0 py-3 border-bottom">
+              <div v-for="(item, index) in record.record_pemeriksaan_fisik" :key="index" class="list-group-item px-0 pb-3 border-bottom">
                 <div class="row align-items-center">
-                  <div class="col-md-4">
+                  <div class="col-md-2 pemeriksaan-fisik">
                     <p class="text-sm mb-0 font-weight-bold">{{ item.pemeriksaan_fisik?.nama_pemeriksaan_fisik || 'Unknown' }}</p>
                     <span :class="getStatusBadgeClass(item.hasil)">{{ item.hasil }}</span>
                   </div>
-                  <div class="col-md-8">
+                  <div class="col-md-10">
                     <p class="text-sm mb-0">{{ item.keterangan || '-' }}</p>
                   </div>
                 </div>
+                <hr class="horizontal dark m-0">
               </div>
             </div>
             <p v-else class="text-secondary text-center mb-0">Belum ada pemeriksaan fisik</p>
@@ -147,7 +148,7 @@
       <!-- Step 3: Diagnosa -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Diagnosa</h5>
+          <h5 class="mb-0 mr-1">Diagnosa</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep3" @click="startEdit(3)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -181,7 +182,7 @@
       <!-- Step 4: Terapi / Tindakan -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Tindakan / Terapi</h5>
+          <h5 class="mb-0 mr-1">Tindakan / Terapi</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep4" @click="startEdit(4)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -234,7 +235,7 @@
       <!-- Step 5: Obat / Resep -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Obat / Resep</h5>
+          <h5 class="mb-0 mr-1">Obat / Resep</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep5" @click="startEdit(5)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -420,9 +421,9 @@ function refreshData() {
 
 // FORMATTERS
 function getStatusBadgeClass(status) {
-  if (status === 'Normal') return 'badge bg-success ms-2';
-  if (status === 'Abnormal') return 'badge bg-danger ms-2';
-  return 'badge bg-secondary ms-2';
+  if (status === 'Normal') return 'badge bg-success';
+  if (status === 'Abnormal') return 'badge bg-danger';
+  return 'badge bg-secondary';
 }
 
 function printRecord() {
@@ -590,6 +591,17 @@ function goBack() {
 .list-group-item {
   border-width: 0 0 1px 0 !important;
 }
+
+@media screen and (max-width: 768px) {
+  .pemeriksaan-fisik{
+    display: flex;
+  }
+
+  .pemeriksaan-fisik .badge{
+    margin-left: 1rem;
+  }
+}
+
 @media print {
   body { background: white !important; }
   .btn, .d-flex.gap-3, header, .navbar, .sidebar { display: none !important; }

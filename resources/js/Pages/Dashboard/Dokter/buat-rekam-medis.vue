@@ -54,8 +54,8 @@
             <h6>Informasi Pasien</h6>
             <p class="lead text-secondary fw-bold mb-0">{{ selectedPet.nama_hewan }} ({{ selectedPet.jenis.nama_jenis }})</p>
           </div>
-          <button class="btn btn-sm btn-secondary" @click="resetAndStartNew">
-            <i class="fa fa-times"></i> Ubah Pasien
+          <button class="btn btn-sm btn-secondary mb-0" @click="resetAndStartNew">
+            <i class="fa fa-times"></i> <span class="d-none d-md-inline">Ubah Pasien</span>
           </button>
         </div>
         <div class="card-body">
@@ -208,11 +208,11 @@
         <div class="card-body d-flex justify-content-between">
           <button class="btn btn-secondary mb-0" @click="previousStep" :disabled="currentStep === 1 || isSubmitting">
             <span v-if="!isSubmitting">
-              <i class="fa fa-arrow-left me-1"></i>Sebelumnya
+              <i class="fa fa-arrow-left"></i><span class="d-none d-md-inline ms-1">Sebelumnya</span>
             </span>
             <span v-else>
-              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              Menyimpan...
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span class="d-none d-md-inline ms-2">Menyimpan...</span>
             </span>
           </button>
           <div class="current-step align-self-center">
@@ -220,11 +220,11 @@
           </div>
           <button class="btn btn-primary mb-0" @click="nextStep" :disabled="isSubmitting">
             <span v-if="!isSubmitting">
-              Selanjutnya <i class="fa fa-arrow-right ms-1"></i>
+              <span class="d-none d-md-inline me-1">Selanjutnya</span> <i class="fa fa-arrow-right"></i>
             </span>
             <span v-else>
-              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              Menyimpan...
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span class="d-none d-md-inline me-2">Menyimpan...</span>
             </span>
           </button>
         </div>
@@ -573,205 +573,10 @@ function submitStep5() {
     })
 }
 
-// ─── Add/Remove Items ───
-
-// Step 2: Pemeriksaan Fisik
-function addPemeriksaanFisik() {
-  if (!selectedPemFis.value || selectedPemFis.value === 'lainnya') return
-  const id = Number(selectedPemFis.value)
-  if (formStep2.pemeriksaan_fisik.some(i => i.pemeriksaan_fisik_id === id)) return
-  formStep2.pemeriksaan_fisik.push({
-    pemeriksaan_fisik_id: id,
-    hasil: 'Normal',
-    keterangan: '',
-  })
-  selectedPemFis.value = ''
-}
-
-function removePemeriksaanFisik(index) {
-  formStep2.pemeriksaan_fisik.splice(index, 1)
-}
-
-function createNewPemeriksaanFisik() {
-  if (!newPemFisName.value.trim() || isSubmittingInline.value) return
-
-  isSubmittingInline.value = true
-  createNewPemeriksaanFisikApi(newPemFisName.value).then(data => {
-    isSubmittingInline.value = false
-    if (data.success) {
-      refreshMasterPemeriksaanFisik()
-      if (data.pemeriksaan_fisik) {
-        formStep2.pemeriksaan_fisik.push({
-          pemeriksaan_fisik_id: data.pemeriksaan_fisik.id,
-          hasil: 'Normal',
-          keterangan: '',
-        })
-      }
-      addNotification('success', 'Pemeriksaan fisik baru berhasil ditambahkan')
-      newPemFisName.value = ''
-      selectedPemFis.value = ''
-    } else {
-      addNotification('danger', data.message || 'Gagal menambahkan')
-    }
-  }).catch(() => { isSubmittingInline.value = false })
-}
-
-// Step 3: Diagnosa
-function addDiagnosa() {
-  if (!selectedDiagnosa.value || selectedDiagnosa.value === 'lainnya') return
-  const id = Number(selectedDiagnosa.value)
-  if (formStep3.diagnosa.some(i => i.diagnosa_id === id)) return
-  formStep3.diagnosa.push({
-    diagnosa_id: id,
-    keterangan: '',
-  })
-  selectedDiagnosa.value = ''
-}
-
-function removeDiagnosa(index) {
-  formStep3.diagnosa.splice(index, 1)
-}
-
-function createNewDiagnosa() {
-  if (!newDiagnosaName.value.trim() || isSubmittingInline.value) return
-
-  isSubmittingInline.value = true
-  createNewDiagnosaApi(newDiagnosaName.value).then(data => {
-    isSubmittingInline.value = false
-    if (data.success) {
-      refreshMasterDiagnosa()
-      if (data.diagnosa) {
-        formStep3.diagnosa.push({
-          diagnosa_id: data.diagnosa.id,
-          keterangan: '',
-        })
-      }
-      addNotification('success', 'Diagnosa baru berhasil ditambahkan')
-      newDiagnosaName.value = ''
-      selectedDiagnosa.value = ''
-    } else {
-      addNotification('danger', data.message || 'Gagal menambahkan')
-    }
-  }).catch(() => { isSubmittingInline.value = false })
-}
-
-// Step 4: Tindakan
-function addTindakan() {
-  if (!selectedTindakan.value || selectedTindakan.value === 'lainnya') return
-  const id = Number(selectedTindakan.value)
-  const master = masterTindakan.value.find(t => t.id === id)
-  if (!master) return
-  formStep4.tindakan.push({
-    tindakan_id: id,
-    harga_saat_ini: parseFloat(master.harga_dasar),
-    jumlah: 1,
-    subtotal: parseFloat(master.harga_dasar),
-  })
-  selectedTindakan.value = ''
-}
-
-function removeTindakan(index) {
-  formStep4.tindakan.splice(index, 1)
-}
-
-function createNewTindakan() {
-  if (!newTindakanNama.value.trim() || isSubmittingInline.value) return
-
-  isSubmittingInline.value = true
-  createNewTindakanApi(newTindakanNama.value, newTindakanHarga.value).then(data => {
-    isSubmittingInline.value = false
-    if (data.success) {
-      refreshMasterTindakan()
-      if (data.treatment || data.tindakan) {
-        const item = data.treatment || data.tindakan
-        formStep4.tindakan.push({
-          tindakan_id: item.id,
-          harga_saat_ini: parseFloat(item.harga_dasar),
-          jumlah: 1,
-          subtotal: parseFloat(item.harga_dasar),
-        })
-      }
-      addNotification('success', 'Tindakan baru berhasil ditambahkan')
-      newTindakanNama.value = ''
-      newTindakanHarga.value = 0
-      selectedTindakan.value = ''
-    } else {
-      addNotification('danger', data.message || 'Gagal menambahkan')
-    }
-  }).catch(() => { isSubmittingInline.value = false })
-}
-
-// Step 5: Obat
-function addObat() {
-  if (!selectedObat.value || selectedObat.value === 'lainnya') return
-  const id = Number(selectedObat.value)
-  const master = masterObat.value.find(o => o.id === id)
-  if (!master) return
-  formStep5.resep.push({
-    obat_id: id,
-    jumlah: 1,
-    harga_saat_ini: parseFloat(master.harga_satuan),
-    subtotal: parseFloat(master.harga_satuan),
-  })
-  selectedObat.value = ''
-}
-
-function removeObat(index) {
-  formStep5.resep.splice(index, 1)
-}
-
-function createNewObat() {
-  if (!newObatNama.value.trim() || !newObatSatuan.value.trim() || isSubmittingInline.value) return
-
-  isSubmittingInline.value = true
-  createNewObatApi(newObatNama.value, newObatSatuan.value, newObatHarga.value).then(data => {
-    isSubmittingInline.value = false
-    if (data.success) {
-      refreshMasterObat()
-      if (data.drug || data.obat) {
-        const item = data.drug || data.obat
-        formStep5.resep.push({
-          obat_id: item.id,
-          jumlah: 1,
-          harga_saat_ini: parseFloat(item.harga_satuan),
-          subtotal: parseFloat(item.harga_satuan),
-        })
-      }
-      addNotification('success', 'Obat baru berhasil ditambahkan')
-      newObatNama.value = ''
-      newObatSatuan.value = ''
-      newObatHarga.value = 0
-      selectedObat.value = ''
-    } else {
-      addNotification('danger', data.message || 'Gagal menambahkan')
-    }
-  }).catch(() => { isSubmittingInline.value = false })
-}
-
 // ─── Helpers ───
 function getStepLabel(step) {
   const labels = ['', 'Pemeriksaan Umum', 'Pemeriksaan Fisik', 'Diagnosa', 'Terapi', 'Obat', 'Selesai']
   return labels[step] || ''
-}
-
-function getPemFisName(id) {
-  const item = masterPemeriksaanFisik.value.find(pf => pf.id === id)
-  return item ? item.nama_pemeriksaan_fisik : 'Unknown'
-}
-
-function getDiagnosaName(id) {
-  const item = masterDiagnosa.value.find(d => d.id === id)
-  return item ? item.nama_diagnosa : 'Unknown'
-}
-
-function getTindakanName(id) {
-  const item = masterTindakan.value.find(t => t.id === id)
-  return item ? item.nama_tindakan : 'Unknown'
-}
-
-function getObatName(id) {
-  const item = masterObat.value.find(o => o.id === id)
-  return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown'
 }
 
 function resetAndStartNew() {
@@ -888,10 +693,6 @@ function resetAndStartNew() {
 
   .step-connector {
     margin: 0 4px 0 4px;
-  }
-
-  .current-step {
-    display: none;
   }
 }
 </style>

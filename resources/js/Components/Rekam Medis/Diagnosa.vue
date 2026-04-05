@@ -16,11 +16,21 @@
     title="Diagnosa Baru"
     :is-submitting="isSubmittingInline"
     :disable-save="!newDiagnosaName.trim()"
-    @cancel="selectedDiagnosa = ''; newDiagnosaName = ''"
+    @cancel="selectedDiagnosa = ''; newDiagnosaName = ''; newDiagnosaDeskripsi = ''"
     @save="createNew"
   >
-    <label class="form-label">Nama Diagnosa Baru <span class="text-danger">*</span></label>
-    <input v-model="newDiagnosaName" type="text" class="form-control" placeholder="Contoh: Dermatitis" :disabled="isSubmittingInline">
+    <div class="row">
+      <div class="col-md-6">
+        <label class="form-label">Nama Diagnosa Baru <span class="text-danger">*</span></label>
+        <input v-model="newDiagnosaName" type="text" class="form-control" placeholder="Contoh: Dermatitis" :class="{ 'is-invalid': errors.nama_diagnosa }" :disabled="isSubmittingInline">
+        <small v-if="errors.nama_diagnosa" class="text-danger d-block mt-1">{{ errors.nama_diagnosa }}</small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Deskripsi</label>
+        <textarea v-model="newDiagnosaDeskripsi" class="form-control" rows="2" placeholder="Deskripsi diagnosa(Opsional)" :class="{ 'is-invalid': errors.deskripsi }" :disabled="isSubmittingInline"></textarea>
+        <small v-if="errors.deskripsi" class="text-danger d-block mt-1">{{ errors.deskripsi }}</small>
+      </div>
+    </div>
   </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
@@ -64,6 +74,7 @@ const addNotification = inject('addNotification');
 
 const selectedDiagnosa = ref('');
 const newDiagnosaName = ref('');
+const newDiagnosaDeskripsi = ref('');
 const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
@@ -99,7 +110,7 @@ function removeItem(index) {
 function createNew() {
   if (!newDiagnosaName.value.trim() || isSubmittingInline.value) return;
   isSubmittingInline.value = true;
-  createNewDiagnosaApi(newDiagnosaName.value).then(data => {
+  createNewDiagnosaApi(newDiagnosaName.value, newDiagnosaDeskripsi.value).then(data => {
     isSubmittingInline.value = false;
     if (data.success) {
       emit('refreshMaster');
@@ -109,6 +120,7 @@ function createNew() {
         emit('update:modelValue', list);
       }
       newDiagnosaName.value = '';
+      newDiagnosaDeskripsi.value = '';
       selectedDiagnosa.value = '';
     } else {
       addNotification('danger', data.message || 'Gagal menambahkan');

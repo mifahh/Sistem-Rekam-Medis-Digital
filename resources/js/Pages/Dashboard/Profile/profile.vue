@@ -147,7 +147,7 @@
                     {{ emailErrors.email }}
                   </div>
                   <label for="current_password" class="form-label">Password</label>
-                  <input id="current_password" v-model="emailForm.current_password" type="password" class="form-control" :class="{ 'is-invalid': emailErrors.current_password }" placeholder="Masukkan password">
+                  <input id="current_password" v-model="emailForm.current_password" type="password" class="form-control" :class="{ 'is-invalid': emailErrors.current_password }" placeholder="Masukkan password" autocomplete="current-password">
                   <div v-if="emailErrors.current_password" class="invalid-feedback d-block">
                     {{ emailErrors.current_password }}
                   </div>

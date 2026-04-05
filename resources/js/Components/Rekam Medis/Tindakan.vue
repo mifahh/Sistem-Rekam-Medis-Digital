@@ -16,17 +16,22 @@
     title="Tindakan Baru"
     :is-submitting="isSubmittingInline"
     :disable-save="!newTindakanNama.trim()"
-    @cancel="selectedTindakan = ''; newTindakanNama = ''; newTindakanHarga = 0"
+    @cancel="selectedTindakan = ''; newTindakanNama = ''; newTindakanHarga = 0; newTindakanDeskripsi = ''"
     @save="createNew"
   >
     <div class="row">
-      <div class="col-md-6 mb-2">
+      <div class="col-md-4 mb-2">
         <label class="form-label">Nama Tindakan Baru <span class="text-danger">*</span></label>
         <input v-model="newTindakanNama" type="text" class="form-control" placeholder="Contoh: Operasi Minor" :disabled="isSubmittingInline">
       </div>
-      <div class="col-md-6 mb-2">
+      <div class="col-md-4 mb-2">
         <label class="form-label">Harga Dasar (Rp)</label>
         <input v-model.number="newTindakanHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
+      </div>
+      <div class="col-md-4 mb-2">
+        <label class="form-label">Deskripsi</label>
+        <textarea v-model="newTindakanDeskripsi" class="form-control" rows="2" placeholder="Deskripsi tindakan(Opsional)" :class="{ 'is-invalid': errors.deskripsi }" :disabled="isSubmittingInline"></textarea>
+        <small v-if="errors.deskripsi" class="text-danger d-block mt-1">{{ errors.deskripsi }}</small>
       </div>
     </div>
   </InlineAdd>
@@ -93,6 +98,7 @@ const addNotification = inject('addNotification');
 const selectedTindakan = ref('');
 const newTindakanNama = ref('');
 const newTindakanHarga = ref(0);
+const newTindakanDeskripsi = ref('');
 const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
@@ -131,7 +137,7 @@ function removeItem(index) {
 function createNew() {
   if (!newTindakanNama.value.trim() || isSubmittingInline.value) return;
   isSubmittingInline.value = true;
-  createNewTindakanApi(newTindakanNama.value, newTindakanHarga.value).then(data => {
+  createNewTindakanApi(newTindakanNama.value, newTindakanHarga.value, newTindakanDeskripsi.value).then(data => {
     isSubmittingInline.value = false;
     if (data.success) {
       emit('refreshMaster');
@@ -143,6 +149,7 @@ function createNew() {
       }
       newTindakanNama.value = '';
       newTindakanHarga.value = 0;
+      newTindakanDeskripsi.value = '';
       selectedTindakan.value = '';
     } else {
       addNotification('danger', data.message || 'Gagal menambahkan');

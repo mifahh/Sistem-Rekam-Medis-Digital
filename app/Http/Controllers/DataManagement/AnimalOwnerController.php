@@ -32,6 +32,7 @@ class AnimalOwnerController extends Controller
                 'alamat' => 'required|string|max:255',
             ], $messages);
 
+            $validated['nama_lengkap'] = ucwords(strtolower(trim($validated['nama_lengkap'])));
             $owner = Pemilik::create($validated);
 
             return response()->json([
@@ -87,6 +88,7 @@ class AnimalOwnerController extends Controller
                 'alamat' => 'required|string|max:255',
             ], $messages);
 
+            $validated['nama_lengkap'] = ucwords(strtolower(trim($validated['nama_lengkap'])));
             $pemilik->update($validated);
 
             return response()->json([
