@@ -81,7 +81,7 @@
               <span class="nav-link-text ms-1">Data Management</span>
               <i class="fa" :class="expandedMenus.dataManagement ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
             </a>
-            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi'">
+            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi' || page.url === '/data-pemeriksaan-penunjang'">
               <li class="nav-item">
                 <Link class="nav-link" :href="route('data-pemilik-pasien')" :class="{ active: page.url === '/data-pemilik-pasien' }">
                   <div
@@ -98,6 +98,15 @@
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Data Tindakan dan Obat</span>
+                </Link>
+              </li>
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('data-pemeriksaan-penunjang')" :class="{ active: page.url === '/data-pemeriksaan-penunjang' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Data Pemeriksaan Penunjang</span>
                 </Link>
               </li>
             </ul>

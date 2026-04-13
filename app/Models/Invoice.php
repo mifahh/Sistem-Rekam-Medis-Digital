@@ -16,7 +16,7 @@ class Invoice extends Model
     protected $fillable = [
         'invoice_number',
         'nama_penerima',
-        'nama_hewan',
+        'hewan_id',
         'alamat',
         'nomor_telepon',
         'rekam_medis_id',
@@ -45,5 +45,13 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class, 'invoice_id');
+    }
+
+    /**
+     * Get the hewan for this invoice
+     */
+    public function hewan(): BelongsTo
+    {
+        return $this->belongsTo(Hewan::class, 'hewan_id');
     }
 }

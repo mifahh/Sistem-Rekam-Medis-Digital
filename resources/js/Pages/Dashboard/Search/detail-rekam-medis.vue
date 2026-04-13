@@ -297,8 +297,11 @@
                     :class="{'is-invalid': errors.catatan}"></textarea>
           <div class="invalid-feedback d-block mb-3" v-if="errors.catatan">{{ errors.catatan }}</div>
 
-          <button class="btn btn-primary w-100 mb-0" @click="showFinalizeModal = true" :disabled="isSubmitting || isAnyEditing">
+          <button class="btn btn-primary w-100 mb-1" @click="showFinalizeModal = true" :disabled="isSubmitting || isAnyEditing">
             <i class="fa fa-lock me-2"></i> Finalisasi & Buat Tagihan
+          </button>
+          <button class="btn btn-danger w-100 mb-0" @click="showDeleteModal = true" :disabled="isSubmitting">
+            <i class="fa fa-trash me-2"></i> Hapus Rekam Medis
           </button>
           <small class="text-muted mt-2 d-block text-center" v-if="isAnyEditing">
              Selesaikan proses edit di atas sebelum melakukan finalisasi.
@@ -347,6 +350,18 @@
           <strong>Rekam medis yang sudah difinalisasi tidak dapat diubah lagi dan tagihan akan otomatis terbuat.</strong>
       </p>
   </Modal>
+
+  <!-- Modal Hapus -->
+  <Modal
+      :show="showDeleteModal"
+      title="Hapus Rekam Medis"
+      mode="delete"
+      confirmMessage="Apakah Anda yakin ingin menghapus rekam medis ini?"
+      primaryButtonText="Hapus"
+      cancelButtonText="Batal"
+      @confirm="submitDelete"
+      @close="showDeleteModal = false"
+  />
 </template>
 
 <script setup>
@@ -359,7 +374,7 @@ import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
 import Tindakan from '@/Components/Rekam Medis/Tindakan.vue';
 import Resep from '@/Components/Rekam Medis/Resep.vue';
 import { clearErrors, assignErrors, flattenErrors } from '@/helpers/formHelper';
-import { apiRequest } from '@/helpers/fetchHelper';
+import { apiRequest, deleteRequest } from '@/helpers/fetchHelper';
 import { formatDate } from '@/helpers/dateHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 import ArrowNav from '@/Components/ArrowNav.vue';
@@ -378,6 +393,7 @@ const addNotification = inject('addNotification');
 
 // Modals
 const showFinalizeModal = ref(false)
+const showDeleteModal = ref(false)
 
 // Edit States
 const editingStep1 = ref(false)
@@ -552,6 +568,25 @@ function submitFinalize() {
     });
 }
 
+function submitDelete() {
+  isSubmitting.value = true;
+  deleteRequest(route('rekam-medis.delete', props.record.id))
+  .then(data => {
+    if (data.success) {
+      isSubmitting.value = false;
+      showDeleteModal.value = false;
+      addNotification('success', data.message || 'Rekam Medis berhasil dihapus');
+      goBack();
+    } else {
+      addNotification('danger', data.message || 'Gagal menghapus rekam medis.');
+    }
+  })
+  .catch(err => {
+    isSubmitting.value = false;
+    showDeleteModal.value = false;
+    addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
+  })
+}
 
 // --- Master Data Setup ---
 function loadMasterData() {

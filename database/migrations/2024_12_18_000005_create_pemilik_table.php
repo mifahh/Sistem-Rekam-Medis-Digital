@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama_lengkap');
             $table->string('nomor_telepon');
             $table->text('alamat');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
 

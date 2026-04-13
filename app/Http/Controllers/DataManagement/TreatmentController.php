@@ -49,10 +49,25 @@ class TreatmentController extends Controller
     /**
      * Get all treatments data
      */
-    public function getData()
+    public function getAllData()
     {
         try {
             return MasterTindakan::all();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get active treatments data
+     */
+    public function getData()
+    {
+        try {
+            return MasterTindakan::where('is_active', true)->get();
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -115,6 +130,27 @@ class TreatmentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Toggle active status of treatment data
+     */
+    public function toggleActive(MasterTindakan $tindakan)
+    {
+        try {
+            $tindakan->update(['is_active' => !$tindakan->is_active]);
+            $statusText = $tindakan->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Data tindakan berhasil {$statusText}",
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
             ], 500);
         }
     }

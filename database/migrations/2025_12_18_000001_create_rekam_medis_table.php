@@ -14,11 +14,10 @@ return new class extends Migration
         Schema::create('rekam_medis', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('nomor_ambulator')->unique();
-            $table->unsignedBigInteger('pemilik_id');
             $table->unsignedBigInteger('hewan_id');
             $table->unsignedTinyInteger('usia')->nullable();
             $table->string('ciri_fisik')->nullable();
-            $table->string('nama_dokter_hewan');
+            $table->unsignedBigInteger('user_id'); //searchable select user dokter
             $table->date('tanggal');
             $table->text('tujuan')->nullable();
             $table->text('anamnesis');
@@ -32,9 +31,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('hewan_id')->references('id')->on('hewan')->restrictOnDelete();
-            $table->foreign('pemilik_id')->references('id')->on('pemilik')->restrictOnDelete();
+            $table->foreign('user_id')->references('id')->on('users')->restrictOnDelete();
             $table->index('nomor_ambulator');
-            $table->index('pemilik_id');
             $table->index('hewan_id');
             $table->index('tanggal');
         });

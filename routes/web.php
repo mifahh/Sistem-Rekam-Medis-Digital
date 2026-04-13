@@ -13,14 +13,24 @@ use App\Http\Controllers\DataManagement\DrugsController;
 use App\Http\Controllers\DataManagement\TreatmentController;
 use App\Http\Controllers\DataManagement\DiagnosaController;
 use App\Http\Controllers\DataManagement\PemeriksaanFisikController;
+use App\Http\Controllers\DataManagement\PemeriksaanPenunjangController;
 use App\Http\Controllers\SuperAdmin\UserAccountController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
-Route::get('/', function () { return redirect('/login'); });
+Route::get('/', function () {
+    if (Auth::check()) {
+        if (Auth::user()->role === 'super_admin') {
+            return redirect()->route('kelola-akun');
+        }
+        return redirect()->route('dashboard');
+    }
+    return redirect('/login');
+});
 
-Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
+Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     //dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::put('/dashboard/switch-role/{role}', [DashboardController::class, 'switchRole'])->name('dashboard.switchRole');
@@ -34,6 +44,13 @@ Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
 
     //get data
     Route::middleware('throttle:25,1')->group(function () {
+        Route::get('obat/getAllData', [DrugsController::class, 'getAllData'])->name('obat.getAllData');
+        Route::get('tindakan/getAllData', [TreatmentController::class, 'getAllData'])->name('tindakan.getAllData');
+        Route::get('diagnosa/getAllData', function () {
+            return \App\Models\MasterDiagnosa::all();
+        })->name('diagnosa.getAllData');
+        Route::get('pemeriksaan-penunjang/getAllData', [PemeriksaanPenunjangController::class, 'getAllData'])->name('pemeriksaan-penunjang.getAllData');
+
         Route::get('pemilik/getData', [AnimalOwnerController::class, 'getData'])->name('pemilik.getData');
         Route::get('hewan/getData', [AnimalController::class, 'getData'])->name('hewan.getData');
         Route::get('obat/getData', [DrugsController::class, 'getData'])->name('obat.getData');
@@ -44,6 +61,7 @@ Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
         Route::get('diagnosa/getData', function () {
             return \App\Models\MasterDiagnosa::all();
         })->name('diagnosa.getData');
+        Route::get('pemeriksaan-penunjang/getData', [PemeriksaanPenunjangController::class, 'getData'])->name('pemeriksaan-penunjang.getData');
     });
 
     // Routes accessible by both staff and dokter (Master Data Inline Addition)
@@ -60,7 +78,7 @@ Route::middleware(['auth', 'role:staff,dokter'])->group(function () {
     });
 });
 
-Route::middleware(['auth', 'role:staff'])->group(function () {
+Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
     //register pasien
     Route::get('register-pasien', [PatientController::class, 'create'])->name('register-pasien');
     Route::post('hewan/register', [AnimalController::class, 'store'])->name('hewan.register');
@@ -81,32 +99,44 @@ Route::middleware(['auth', 'role:staff'])->group(function () {
     Route::post('pemilik/store', [AnimalOwnerController::class, 'store'])->name('pemilik.store');
     Route::put('pemilik/{pemilik}', [AnimalOwnerController::class, 'update'])->name('pemilik.update');
     Route::delete('pemilik/{pemilik}', [AnimalOwnerController::class, 'destroy'])->name('pemilik.delete');
+    Route::put('pemilik/{pemilik}/toggle-active', [AnimalOwnerController::class, 'toggleActive'])->name('pemilik.toggleActive');
 
     // Hewan CRUD Routes
     Route::post('hewan/store', [AnimalController::class, 'store'])->name('hewan.store');
     Route::put('hewan/{hewan}', [AnimalController::class, 'update'])->name('hewan.update');
     Route::delete('hewan/{hewan}', [AnimalController::class, 'destroy'])->name('hewan.delete');
+    Route::put('hewan/{hewan}/toggle-active', [AnimalController::class, 'toggleActive'])->name('hewan.toggleActive');
 
     // Obat CRUD Routes
     Route::put('obat/{obat}', [DrugsController::class, 'update'])->name('obat.update');
     Route::delete('obat/{obat}', [DrugsController::class, 'destroy'])->name('obat.delete');
+    Route::put('obat/{obat}/toggle-active', [DrugsController::class, 'toggleActive'])->name('obat.toggleActive');
 
     // Tindakan CRUD Routes
     Route::put('tindakan/{tindakan}', [TreatmentController::class, 'update'])->name('tindakan.update');
     Route::delete('tindakan/{tindakan}', [TreatmentController::class, 'destroy'])->name('tindakan.delete');
+    Route::put('tindakan/{tindakan}/toggle-active', [TreatmentController::class, 'toggleActive'])->name('tindakan.toggleActive');
+
+    // Pemeriksaan Penunjang Routes
+    Route::get('data-pemeriksaan-penunjang', [PemeriksaanPenunjangController::class, 'index'])->name('data-pemeriksaan-penunjang');
+    Route::post('pemeriksaan-penunjang/store', [PemeriksaanPenunjangController::class, 'store'])->name('pemeriksaan-penunjang.store');
+    Route::put('pemeriksaan-penunjang/{pemeriksaanPenunjang}', [PemeriksaanPenunjangController::class, 'update'])->name('pemeriksaan-penunjang.update');
+    Route::put('pemeriksaan-penunjang/{pemeriksaanPenunjang}/toggle-active', [PemeriksaanPenunjangController::class, 'toggleActive'])->name('pemeriksaan-penunjang.toggleActive');
 });
 
-Route::middleware(['auth', 'role:dokter'])->group(function () {
+Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
     // Dokter-specific routes
+    // page route
     Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
     Route::get('buat-rekam-medis', [MedicalRecordController::class, 'create'])->name('buat-rekam-medis');
-    Route::post('simpan-rekam-medis', [MedicalRecordController::class, 'store'])->name('simpan-rekam-medis');
 
     // Wizard step routes
     Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
-    // Medical Record Management
+    // Medical Record Management (CRUD)
+    Route::post('simpan-rekam-medis', [MedicalRecordController::class, 'store'])->name('simpan-rekam-medis');
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
     Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep');
+    Route::delete('rekam-medis/{id}/hapus', [MedicalRecordController::class, 'delete'])->name('rekam-medis.delete');
 
     Route::middleware('throttle:25,1')->group(function () {
         // get detail rekam medis by id
@@ -118,7 +148,7 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
     Route::post('rekam-medis/{id}/finalize', [MedicalRecordController::class, 'finalize'])->name('rekam-medis.finalize');
 });
 
-Route::middleware(['auth', 'role:super_admin'])->group(function () {
+Route::middleware(['auth', 'status', 'role:super_admin'])->group(function () {
     Route::get('kelola-akun', [UserAccountController::class, 'index'])->name('kelola-akun');
     Route::middleware('throttle:10,1')->group(function () {
         Route::get('akun/getData', [UserAccountController::class, 'getData'])->name('akun.getData');

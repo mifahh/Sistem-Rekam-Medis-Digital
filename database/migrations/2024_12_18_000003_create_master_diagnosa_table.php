@@ -7,25 +7,24 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Jalankan migrasi.
+     * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('master_tindakan', function (Blueprint $table) {
+        Schema::create('master_diagnosa', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_tindakan');
-            $table->string('deskripsi')->nullable();
-            $table->decimal('harga_dasar', 10, 2)->unsigned()->default(0); // format rupiah
+            $table->string('nama_diagnosa')->unique();
+            $table->text('deskripsi')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
     }
 
     /**
-     * Batalkan migrasi.
+     * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::dropIfExists('master_tindakan');
+        Schema::dropIfExists('master_diagnosa');
     }
 };

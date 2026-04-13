@@ -128,4 +128,25 @@ class AnimalOwnerController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Toggle active status of owner data
+     */
+    public function toggleActive(Pemilik $pemilik)
+    {
+        try {
+            $pemilik->update(['is_active' => !$pemilik->is_active]);
+            $statusText = $pemilik->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Data pemilik berhasil {$statusText}",
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

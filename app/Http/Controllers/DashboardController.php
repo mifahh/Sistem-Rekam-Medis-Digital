@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         // Super admin only has kelola-akun, no dashboard
         if ($request->user()->role === 'super_admin') {
-            return redirect()->route('kelola-akun');
+            return redirect()->intended(route('kelola-akun', absolute: false));
         }
 
         return Inertia::render('Dashboard/index');

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('invoice_number')->unique();
             $table->string('nama_penerima');
-            $table->string('nama_hewan');
+            $table->unsignedBigInteger('hewan_id');
             $table->text('alamat');
             $table->string('nomor_telepon');
             $table->unsignedBigInteger('rekam_medis_id')->nullable();
@@ -24,8 +24,10 @@ return new class extends Migration
             $table->enum('metode_pembayaran', ['Tunai', 'Transfer', 'EDC', 'QRIS'])->nullable();
             $table->date('tanggal_pembayaran');
             $table->timestamps();
+            $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->restrictOnDelete();
+            $table->foreign('hewan_id')->references('id')->on('hewan')->restrictOnDelete();
             $table->unique('rekam_medis_id');
             $table->index('status');
         });

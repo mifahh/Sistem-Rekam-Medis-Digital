@@ -132,21 +132,46 @@
     </form>
   </Modal>
 
-  <!-- Modal Delete Confirmation -->
-  <Modal :show="showDeleteModal" title="Konfirmasi Hapus" mode="delete" size="sm" @close="closeDeleteModal"
-    @confirm="confirmDelete"
-    :confirm-message="`Apakah Anda yakin ingin menghapus data ${deleteType === 'owner' ? 'pemilik' : 'hewan'} ini? Data yang dihapus tidak dapat dipulihkan.`" />
+  <!-- Modal Toggle Active Pemilik -->
+  <Modal
+    :show="showToggleOwnerModal"
+    :title="selectedOwner?.is_active ? 'Nonaktifkan Pemilik' : 'Aktifkan Pemilik'"
+    mode="delete"
+    size="sm"
+    @close="closeToggleOwnerModal"
+    @confirm="submitToggleOwner"
+    :submit-state="isTogglingOwner"
+    :primary-button-text="selectedOwner?.is_active ? 'Nonaktifkan' : 'Aktifkan'"
+    :confirm-message="selectedOwner?.is_active
+      ? `Apakah Anda yakin ingin menonaktifkan pemilik '${selectedOwner?.nama_lengkap}'?`
+      : `Apakah Anda yakin ingin mengaktifkan kembali pemilik '${selectedOwner?.nama_lengkap}'?`"
+  />
+
+  <!-- Modal Toggle Active Hewan -->
+  <Modal
+    :show="showToggleAnimalModal"
+    :title="selectedAnimal?.is_active ? 'Nonaktifkan Hewan' : 'Aktifkan Hewan'"
+    mode="delete"
+    size="sm"
+    @close="closeToggleAnimalModal"
+    @confirm="submitToggleAnimal"
+    :submit-state="isTogglingAnimal"
+    :primary-button-text="selectedAnimal?.is_active ? 'Nonaktifkan' : 'Aktifkan'"
+    :confirm-message="selectedAnimal?.is_active
+      ? `Apakah Anda yakin ingin menonaktifkan hewan '${selectedAnimal?.nama_hewan}'?`
+      : `Apakah Anda yakin ingin mengaktifkan kembali hewan '${selectedAnimal?.nama_hewan}'?`"
+  />
 </template>
 
 <script setup>
-import { useForm, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import DataTablesCore from 'datatables.net-bs5'
 import DataTableVue from 'datatables.net-vue3'
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import Layout from '@/Layouts/Layout.vue'
 import SearchableSelect from '@/Components/SearchableSelect.vue'
 import Modal from '@/Components/Modal.vue'
-import { apiRequest, deleteRequest } from '@/helpers/fetchHelper'
+import { apiRequest } from '@/helpers/fetchHelper'
 import { clearErrors, assignErrors } from '@/helpers/formHelper'
 import { useNotification } from '@/helpers/notificationHelper'
 import { getTableOptions } from '@/helpers/datatableHelper'
@@ -161,15 +186,19 @@ const { showNotification } = useNotification()
 // State
 const showOwnerModal = ref(false)
 const showAnimalModal = ref(false)
-const showDeleteModal = ref(false)
+const showToggleOwnerModal = ref(false)
+const showToggleAnimalModal = ref(false)
 
 const ownerMode = ref('create')
 const animalMode = ref('create')
-const deleteType = ref(null)
-const deleteId = ref(null)
 
 const isSubmittingOwner = ref(false)
 const isSubmittingAnimal = ref(false)
+const isTogglingOwner = ref(false)
+const isTogglingAnimal = ref(false)
+
+const selectedOwner = ref(null)
+const selectedAnimal = ref(null)
 
 // Data
 const owners = ref([])
@@ -239,17 +268,40 @@ const ownerColumns = [
   { data: 'alamat', title: 'Alamat' },
   { data: 'nomor_telepon', title: 'No. Telepon/WhatsApp' },
   {
+    data: 'is_active',
+    title: 'Status',
+    render: (data) => data
+      ? `<span class="badge bg-success">Aktif</span>`
+      : `<span class="badge bg-danger">Non-aktif</span>`
+  },
+  {
     data: null,
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-owner-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-owner-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
+      <div class="d-flex flex-wrap gap-1">
+        <button class="w-100 btn btn-sm btn-info m-0 edit-owner-btn" data-id="${row.id}"><i class="fa fa-edit"></i> <span class="d-none d-md-inline">Edit</span></button>
+        <button class="w-100 btn btn-sm btn-${row.is_active ? 'danger' : 'success'} m-0 toggle-owner-btn" data-id="${row.id}" title="${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}">
+          <i class="fa fa-${row.is_active ? 'ban' : 'check'}"></i>
+          <span class="d-none d-md-inline">${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}</span>
+        </button>
+      </div>
     `
   }
 ]
 
-const ownerOptions_table = getTableOptions()
+const ownerOptions_table = getTableOptions({createdRow: (row, data, dataIndex) => {
+    const status = data.is_active;
+    if (!status) {
+      row.classList.add('table-secondary');
+      Array.from(row.children).forEach((td, index) => {
+        if (index < 3) {
+          td.style.opacity = '0.3';
+        }
+      });
+    }
+  }
+})
 
 const animalColumns = [
   { data: 'pemilik.nama_lengkap', title: 'Nama Pemilik' },
@@ -264,17 +316,40 @@ const animalColumns = [
     }
   },
   {
+    data: 'is_active',
+    title: 'Status',
+    render: (data) => data
+      ? `<span class="badge bg-success">Aktif</span>`
+      : `<span class="badge bg-danger">Non-aktif</span>`
+  },
+  {
     data: null,
     title: 'Tindakan',
     orderable: false,
     render: (data, type, row) => `
-      <button class="btn btn-sm btn-info m-0 me-2 edit-animal-btn" data-id="${row.id}"><i class="fa fa-edit"></i> Edit</button>
-      <button class="btn btn-sm btn-danger m-0 delete-animal-btn" data-id="${row.id}"><i class="fa fa-trash"></i> Hapus</button>
+      <div class="d-flex flex-wrap gap-1">
+        <button class="w-100 btn btn-sm btn-info m-0 edit-animal-btn" data-id="${row.id}"><i class="fa fa-edit"></i> <span class="d-none d-md-inline">Edit</span></button>
+        <button class="w-100 btn btn-sm btn-${row.is_active ? 'danger' : 'success'} m-0 toggle-animal-btn" data-id="${row.id}" title="${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}">
+          <i class="fa fa-${row.is_active ? 'ban' : 'check'}"></i>
+          <span class="d-none d-md-inline">${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}</span>
+        </button>
+      </div>
     `
   }
 ]
 
-const animalOptions_table = getTableOptions()
+const animalOptions_table = getTableOptions({createdRow: (row, data, dataIndex) => {
+    const status = data.is_active;
+    if (!status) {
+      row.classList.add('table-secondary');
+      Array.from(row.children).forEach((td, index) => {
+        if (index < 7) {
+          td.style.opacity = '0.3';
+        }
+      });
+    }
+  }
+})
 
 // Lifecycle
 onMounted(() => {
@@ -314,10 +389,10 @@ function attachTableListeners() {
       if (owner) editOwner(owner)
     }
   })
-  document.querySelectorAll('.delete-owner-btn').forEach((btn) => {
+  document.querySelectorAll('.toggle-owner-btn').forEach((btn) => {
     btn.onclick = () => {
       const owner = owners.value.find(o => o.id == btn.dataset.id)
-      if (owner) deleteOwner(owner)
+      if (owner) openToggleOwnerModal(owner)
     }
   })
 
@@ -328,10 +403,10 @@ function attachTableListeners() {
       if (animal) editAnimal(animal)
     }
   })
-  document.querySelectorAll('.delete-animal-btn').forEach((btn) => {
+  document.querySelectorAll('.toggle-animal-btn').forEach((btn) => {
     btn.onclick = () => {
       const animal = animals.value.find(a => a.id == btn.dataset.id)
-      if (animal) deleteAnimal(animal)
+      if (animal) openToggleAnimalModal(animal)
     }
   })
 }
@@ -356,8 +431,6 @@ function closeOwnerModal() {
   Object.assign(ownerForm, { id: null, nama_lengkap: '', alamat: '', nomor_telepon: '' })
   clearErrors(ownerErrors)
 }
-
-
 
 function saveOwner() {
   if (isSubmittingOwner.value) return
@@ -399,10 +472,37 @@ function saveOwner() {
     })
 }
 
-function deleteOwner(owner) {
-  deleteType.value = 'owner'
-  deleteId.value = owner.id
-  showDeleteModal.value = true
+// Toggle owner modal
+function openToggleOwnerModal(owner) {
+  selectedOwner.value = owner
+  showToggleOwnerModal.value = true
+}
+
+function closeToggleOwnerModal() {
+  showToggleOwnerModal.value = false
+  selectedOwner.value = null
+}
+
+function submitToggleOwner() {
+  if (isTogglingOwner.value) return
+  isTogglingOwner.value = true
+
+  apiRequest(route('pemilik.toggleActive', selectedOwner.value.id), 'PUT')
+    .then(data => {
+      if (data.success) {
+        loadData()
+        closeToggleOwnerModal()
+        showNotification('success', data.message)
+      } else {
+        showNotification('danger', data.message || 'Gagal mengubah status pemilik')
+      }
+      isTogglingOwner.value = false
+    })
+    .catch(err => {
+      console.error('Error:', err)
+      showNotification('danger', 'Terjadi kesalahan saat mengubah status pemilik')
+      isTogglingOwner.value = false
+    })
 }
 
 // Animal modal methods
@@ -480,40 +580,38 @@ function saveAnimal() {
     })
 }
 
-function deleteAnimal(animal) {
-  deleteType.value = 'animal'
-  deleteId.value = animal.id
-  showDeleteModal.value = true
+// Toggle animal modal
+function openToggleAnimalModal(animal) {
+  selectedAnimal.value = animal
+  showToggleAnimalModal.value = true
 }
 
-// Delete methods
-function confirmDelete() {
-  const endpoint = deleteType.value === 'owner'
-    ? route('pemilik.delete', deleteId.value)
-    : route('hewan.delete', deleteId.value)
+function closeToggleAnimalModal() {
+  showToggleAnimalModal.value = false
+  selectedAnimal.value = null
+}
 
-  deleteRequest(endpoint)
+function submitToggleAnimal() {
+  if (isTogglingAnimal.value) return
+  isTogglingAnimal.value = true
+
+  apiRequest(route('hewan.toggleActive', selectedAnimal.value.id), 'PUT')
     .then(data => {
       if (data.success) {
         loadData()
-        closeDeleteModal()
-        showNotification('success', data.message || 'Data berhasil dihapus')
+        closeToggleAnimalModal()
+        showNotification('success', data.message)
       } else {
-        showNotification('danger', data.message || 'Gagal menghapus data')
+        showNotification('danger', data.message || 'Gagal mengubah status hewan')
       }
+      isTogglingAnimal.value = false
     })
     .catch(err => {
       console.error('Error:', err)
-      showNotification('danger', 'Terjadi kesalahan saat menghapus data')
+      showNotification('danger', 'Terjadi kesalahan saat mengubah status hewan')
+      isTogglingAnimal.value = false
     })
 }
-
-function closeDeleteModal() {
-  showDeleteModal.value = false
-  deleteType.value = null
-  deleteId.value = null
-}
-
 
 </script>
 
@@ -553,5 +651,9 @@ function closeDeleteModal() {
 .is-invalid:focus {
   border-color: #dc3545;
   box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.gap-1 {
+  gap: 0.25rem !important;
 }
 </style>

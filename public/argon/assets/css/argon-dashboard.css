@@ -24665,7 +24665,7 @@ hr.horizontal.gray-light {
 
 .timeline-content {
   position: relative;
-  margin-left: 45px;
+  /* margin-left: 45px; */
   padding-top: 0.35rem;
   position: relative;
   top: -6px;

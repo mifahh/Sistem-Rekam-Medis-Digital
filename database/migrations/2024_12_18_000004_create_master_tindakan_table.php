@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('master_obat', function (Blueprint $table) {
+        Schema::create('master_tindakan', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_obat');
-            $table->decimal('harga_satuan', 10, 2)->unsigned()->default(0); // format rupiah
-            $table->string('satuan'); // Tablet, kaplet, Botol, ml, dll
-            $table->tinyInteger('stok')->default(0); // tetap bisa deteksi minus
-            $table->date('tanggal_expired');
+            $table->string('nama_tindakan');
+            $table->string('deskripsi')->nullable();
+            $table->decimal('harga_dasar', 10, 2)->unsigned()->default(0); // format rupiah
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
         });
@@ -28,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('master_obat');
+        Schema::dropIfExists('master_tindakan');
     }
 };

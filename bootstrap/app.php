@@ -17,7 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'status' => \App\Http\Middleware\StatusMiddleware::class,
         ]);
+
+        // $middleware->redirectUsersTo(function () {
+        //     if (auth()->user()?->role === 'super_admin') {
+        //         return route('kelola-akun');
+        //     }
+        //     return route('dashboard');
+        // });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

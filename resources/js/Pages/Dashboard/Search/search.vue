@@ -120,7 +120,7 @@
                       <i class="fa fa-calendar me-1"></i>
                       {{ formatDate(result.tanggal) }}
                     </small>
-                    <Link :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
+                    <Link v-if="page.props.auth.user.role === 'dokter'" :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
                       <i class="fa fa-eye"></i>
                       <span class="d-none d-md-inline m-1">Detail</span>
                     </Link>
@@ -276,6 +276,7 @@ onMounted(() => {
   flex-shrink: 0;
   color: white;
   font-size: 1.2rem;
+  margin-right: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 

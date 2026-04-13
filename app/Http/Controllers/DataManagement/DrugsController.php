@@ -18,19 +18,12 @@ class DrugsController extends Controller
                 'nama_obat' => 'required|string|max:255',
                 'satuan' => 'required|string|max:100',
                 'harga_satuan' => 'required|numeric|min:0',
-                'stok' => 'required|integer|min:0',
-                'tanggal_expired' => 'required|date',
             ], [
                 'nama_obat.required' => 'Nama obat wajib diisi',
                 'satuan.required' => 'Satuan wajib diisi',
                 'harga_satuan.required' => 'Harga wajib diisi',
                 'harga_satuan.numeric' => 'Harga harus berupa angka',
                 'harga_satuan.min' => 'Harga tidak boleh kurang dari 0',
-                'stok.required' => 'Stok wajib diisi',
-                'stok.integer' => 'Stok harus berupa bilangan bulat',
-                'stok.min' => 'Stok tidak boleh kurang dari 0',
-                'tanggal_expired.required' => 'Tanggal kadaluarsa wajib diisi',
-                'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
             $validated['nama_obat'] = ucwords(strtolower(trim($validated['nama_obat'])));
@@ -58,10 +51,25 @@ class DrugsController extends Controller
     /**
      * Get all drugs data
      */
-    public function getData()
+    public function getAllData()
     {
         try {
             return MasterObat::all();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get active drugs data
+     */
+    public function getData()
+    {
+        try {
+            return MasterObat::where('is_active', true)->get();
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -80,19 +88,12 @@ class DrugsController extends Controller
                 'nama_obat' => 'required|string|max:255',
                 'satuan' => 'required|string|max:100',
                 'harga_satuan' => 'required|numeric|min:0',
-                'stok' => 'required|integer|min:0',
-                'tanggal_expired' => 'required|date',
             ], [
                 'nama_obat.required' => 'Nama obat wajib diisi',
                 'satuan.required' => 'Satuan wajib diisi',
                 'harga_satuan.required' => 'Harga wajib diisi',
                 'harga_satuan.numeric' => 'Harga harus berupa angka',
                 'harga_satuan.min' => 'Harga tidak boleh kurang dari 0',
-                'stok.required' => 'Stok wajib diisi',
-                'stok.integer' => 'Stok harus berupa bilangan bulat',
-                'stok.min' => 'Stok tidak boleh kurang dari 0',
-                'tanggal_expired.required' => 'Tanggal kadaluarsa wajib diisi',
-                'tanggal_expired.date' => 'Format tanggal tidak valid',
             ]);
 
             $validated['nama_obat'] = ucwords(strtolower(trim($validated['nama_obat'])));
@@ -133,6 +134,27 @@ class DrugsController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Toggle active status of drug data
+     */
+    public function toggleActive(MasterObat $obat)
+    {
+        try {
+            $obat->update(['is_active' => !$obat->is_active]);
+            $statusText = $obat->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Data obat berhasil {$statusText}",
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
             ], 500);
         }
     }

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama_pemeriksaan_fisik')->unique();
             $table->text('deskripsi')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

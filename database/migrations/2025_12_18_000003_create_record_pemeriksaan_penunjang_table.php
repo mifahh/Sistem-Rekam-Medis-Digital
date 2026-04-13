@@ -11,18 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('record_tindakan', function (Blueprint $table) {
+        Schema::create('record_pemeriksaan_penunjang', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('rekam_medis_id');
-            $table->unsignedBigInteger('tindakan_id');
-            $table->decimal('harga_saat_ini', 10, 2)->unsigned();
-            $table->integer('jumlah')->default(1)->unsigned();
-            $table->decimal('subtotal', 10, 2)->unsigned();
+            $table->unsignedBigInteger('pemeriksaan_penunjang_id');
+            $table->string('keterangan')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
-            $table->foreign('tindakan_id')->references('id')->on('master_tindakan')->restrictOnDelete();
+            $table->foreign('pemeriksaan_penunjang_id')->references('id')->on('master_pemeriksaan_penunjang')->restrictOnDelete();
         });
     }
 
@@ -31,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('record_tindakan');
+        Schema::dropIfExists('record_pemeriksaan_penunjang');
     }
 };

@@ -17,10 +17,12 @@ class MasterTindakan extends Model
         'nama_tindakan',
         'deskripsi',
         'harga_dasar',
+        'is_active',
     ];
 
     protected $casts = [
         'harga_dasar' => 'decimal:2',
+        'is_active' => 'boolean',
     ];
 
     /**

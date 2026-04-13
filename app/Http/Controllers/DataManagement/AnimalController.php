@@ -172,6 +172,27 @@ class AnimalController extends Controller
         }
     }
 
+    /**
+     * Toggle active status of animal data
+     */
+    public function toggleActive(Hewan $hewan)
+    {
+        try {
+            $hewan->update(['is_active' => !$hewan->is_active]);
+            $statusText = $hewan->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Data hewan berhasil {$statusText}",
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     private function handleNewSpecies($validated)
     {
         if (!$validated['nama_jenis_baru']) {

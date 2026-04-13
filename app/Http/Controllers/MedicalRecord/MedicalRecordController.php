@@ -478,6 +478,26 @@ class MedicalRecordController extends Controller
         ]);
     }
 
+    /**Delete the medical record with status draft */
+    public function delete($id)
+    {
+        try{
+            $rekamMedis = RekamMedis::where('is_locked', false)->findOrFail($id);
+            $rekamMedis->delete();
+
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Rekam Medis Berhasil dihapus',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Finalize the medical record and generate an invoice.
      */

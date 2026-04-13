@@ -108,11 +108,13 @@
     @close="closeResetModal" @confirm="submitResetPassword"
     :submit-state="isSubmitting"
     :primary-button-text="'Kirim Link Reset'">
-    <div class="alert alert-warning" role="alert">
-      <i class="fa fa-exclamation-triangle me-2"></i>
+    <div class="text-center mb-3">
+      <i class="fa fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+    </div>
+    <p class="text-center">
       Link reset password akan dikirim ke email <strong>{{ selectedUser?.email }}</strong>.
       Pastikan email sudah terverifikasi.
-    </div>
+    </p>
   </Modal>
 
   <!-- Modal Toggle Active -->
@@ -211,12 +213,12 @@ const userColumns = [
     orderable: false,
     render: (data, type, row) => {
       const toggleBtn = row.role !== 'super_admin'
-        ? `<button class="btn btn-sm btn-${row.is_active ? 'danger' : 'success'} m-0 toggle-active-btn" data-id="${row.id}" title="${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}"><i class="fa fa-${row.is_active ? 'ban' : 'check'}"></i></button>`
+        ? `<button class="w-100 btn btn-sm btn-${row.is_active ? 'danger' : 'success'} m-0 toggle-active-btn" data-id="${row.id}" title="${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}"><i class="fa fa-${row.is_active ? 'ban' : 'check'}"></i> <span class="d-none d-md-inline">${row.is_active ? 'Nonaktifkan' : 'Aktifkan'}</span></button>`
         : ''
       return `
         <div class="d-flex flex-wrap gap-1">
-          <button class="btn btn-sm btn-info m-0 edit-email-btn" data-id="${row.id}" title="Ubah Email"><i class="fa fa-envelope"></i></button>
-          <button class="btn btn-sm btn-warning m-0 reset-pwd-btn" data-id="${row.id}" title="Reset Password"><i class="fa fa-key"></i></button>
+          <button class="w-100 btn btn-sm btn-info m-0 edit-email-btn" data-id="${row.id}" title="Ubah Email"><i class="fa fa-envelope"></i> <span class="d-none d-md-inline">Edit</span></button>
+          <button class="w-100 btn btn-sm btn-warning m-0 reset-pwd-btn" data-id="${row.id}" title="Reset Password"><i class="fa fa-key"></i> <span class="d-none d-md-inline">Reset</span></button>
           ${toggleBtn}
         </div>
       `
@@ -224,7 +226,18 @@ const userColumns = [
   }
 ]
 
-const tableOptions = getTableOptions()
+const tableOptions = getTableOptions({createdRow: (row, data, dataIndex) => {
+    const status = data.is_active;
+    if (!status) {
+      row.classList.add('table-secondary');
+      Array.from(row.children).forEach((td, index) => {
+        if (index < 5) {
+          td.style.opacity = '0.3';
+        }
+      });
+    }
+  }
+})
 
 // Lifecycle
 onMounted(() => {

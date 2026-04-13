@@ -19,6 +19,7 @@ return new class extends Migration
             $table->enum('jenis_kelamin', ['Jantan', 'Betina']);
             $table->unsignedTinyInteger('usia')->nullable();
             $table->string('ciri_fisik')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
 

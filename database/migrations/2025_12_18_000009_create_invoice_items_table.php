@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedInteger('qty')->default(1);
             $table->decimal('subtotal', 10, 2)->unsigned();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->foreign('invoice_id')->references('id')->on('tagihan')->cascadeOnDelete();
             $table->index('invoice_id');

@@ -21,10 +21,12 @@ class Hewan extends Model
         'jenis_kelamin',
         'usia',
         'ciri_fisik',
+        'is_active',
     ];
 
     protected $casts = [
         'usia' => 'integer',
+        'is_active' => 'boolean',
     ];
 
     /**
@@ -49,5 +51,13 @@ class Hewan extends Model
     public function rekamMedis(): HasMany
     {
         return $this->hasMany(RekamMedis::class, 'hewan_id');
+    }
+
+    /**
+     * Get all invoice for this hewan
+     */
+    public function invoice(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'hewan_id');
     }
 }

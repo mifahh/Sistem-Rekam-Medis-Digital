@@ -17,6 +17,11 @@ class Pemilik extends Model
         'nama_lengkap',
         'nomor_telepon',
         'alamat',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     /**

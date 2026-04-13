@@ -25,9 +25,12 @@
           <!-- Body -->
           <div class="modal-body">
             <!-- Delete Confirmation Message -->
-            <div v-if="mode === 'delete'" class="alert alert-warning" role="alert">
-              {{ confirmMessage || 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.' }}
+            <div v-if="mode === 'delete'" class="text-center mb-3">
+                <i class="fa fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
             </div>
+            <p v-if="mode === 'delete'" class="text-center">
+                {{ confirmMessage || 'Apakah Anda yakin ingin menghapus data ini?' }}
+            </p>
             <!-- Content Slot -->
             <slot></slot>
           </div>
@@ -90,7 +93,6 @@ const props = defineProps({
   size: {
     type: String,
     enum: ['sm', 'lg', 'xl'],
-    default: 'lg',
   },
   closeable: {
     type: Boolean,
