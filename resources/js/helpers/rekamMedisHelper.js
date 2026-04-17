@@ -7,6 +7,14 @@ export async function createNewPemeriksaanFisikApi(name, deskripsi) {
     });
 }
 
+export async function createNewPemeriksaanPenunjangApi(name, harga_dasar, deskripsi) {
+    return apiRequest(route('pemeriksaan-penunjang.store'), 'POST', {
+        nama_pemeriksaan_penunjang: name,
+        harga_dasar: harga_dasar || 0,
+        deskripsi: deskripsi || '',
+    });
+}
+
 export async function createNewDiagnosaApi(name, deskripsi) {
     return apiRequest(route('diagnosa.store'), 'POST', {
         nama_diagnosa: name,
@@ -33,22 +41,21 @@ export async function createNewObatApi(name, satuan, harga_satuan, stok, tanggal
     });
 }
 
-export function getPemFisName(id) {
-  const item = masterPemeriksaanFisik.value.find(pf => pf.id === id)
-  return item ? item.nama_pemeriksaan_fisik : 'Unknown'
+export function calculateHargaItem(item, masterData, idField, priceField) {
+  if (item.harga_saat_ini !== undefined && item.harga_saat_ini !== null && !isNaN(parseFloat(item.harga_saat_ini))) {
+    return parseFloat(item.harga_saat_ini);
+  }
+  const master = masterData.find(d => d.id === item[idField]);
+  return master ? parseFloat(master[priceField] || 0) : 0;
 }
 
-export function getDiagnosaName(id) {
-  const item = masterDiagnosa.value.find(d => d.id === id)
-  return item ? item.nama_diagnosa : 'Unknown'
+export function calculateSubtotalItem(item, masterData, idField, priceField) {
+  if (item.subtotal !== undefined && item.subtotal !== null && !isNaN(parseFloat(item.subtotal))) {
+    return parseFloat(item.subtotal);
+  }
+  return calculateHargaItem(item, masterData, idField, priceField) * (item.jumlah || 1);
 }
 
-export function getTindakanName(id) {
-  const item = masterTindakan.value.find(t => t.id === id)
-  return item ? item.nama_tindakan : 'Unknown'
-}
-
-export function getObatName(id) {
-  const item = masterObat.value.find(o => o.id === id)
-  return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown'
+export function calculateTotalItems(items, masterData, idField, priceField) {
+  return items.reduce((acc, item) => acc + calculateSubtotalItem(item, masterData, idField, priceField), 0);
 }

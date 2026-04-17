@@ -4,6 +4,7 @@
     :show="showDraftModal"
     title="Draft Rekam Medis Ditemukan"
     mode="update"
+    size="sm"
     primaryButtonText="Lanjutkan Draft"
     cancelButtonText="Buat Baru"
     @confirm="resumeDraft"
@@ -32,23 +33,28 @@
   <!-- Wizard Form -->
   <div class="row" v-if="currentStep >= 1">
     <div class="col-lg-10 mx-auto">
-      <!-- Progress Steps -->
+      <!-- Progress Bar -->
       <div class="card mb-4">
         <div class="card-body p-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <template v-for="step in 6" :key="step">
-              <div class="step-indicator" :class="{ active: currentStep === step, completed: currentStep > step }">
-                <div class="step-number">{{ currentStep > step ? '✓' : step }}</div>
-                <div class="step-label">{{ getStepLabel(step) }}</div>
-              </div>
-              <div v-if="step < 6" class="step-connector" :class="{ completed: currentStep > step }"></div>
-            </template>
+          <div class="mb-2 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Progress</h6>
+            <span class="badge bg-primary">{{ getProgressPercentage() }}%</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div
+              class="progress-bar bg-success"
+              role="progressbar"
+              :style="{ width: getProgressPercentage() + '%' }"
+              :aria-valuenow="getProgressPercentage()"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
           </div>
         </div>
       </div>
 
       <!-- Pasien Info -->
-      <div class="card mb-4" v-if="selectedPet && currentStep < 6">
+      <div class="card mb-4" v-if="selectedPet && currentStep < 7">
         <div class="card-header pb-0 d-flex justify-content-between align-items-center">
           <div>
             <h6>Informasi Pasien</h6>
@@ -88,6 +94,7 @@
           <PemeriksaanUmum
             v-model="formStep1"
             :errors="errors"
+            :dokter="dokter"
           />
         </div>
       </div>
@@ -110,17 +117,40 @@
         </div>
       </div>
 
-      <!-- Step 3: Diagnosa -->
-      <div class="card mb-4" v-if="currentStep === 3">
+      <!-- Step 3: Pemeriksaan Penunjang (Optional) -->
+      <div class="card mb-4" v-if="currentStep === 3 && hasAbnormalResults">
         <div class="card-header pb-0">
           <h6>
-            <span class="badge bg-primary me-2">3</span>
+            <span class="badge bg-warning me-2">3</span>
+            Pemeriksaan Penunjang
+            <span class="badge bg-secondary ms-2">Opsional</span>
+          </h6>
+          <p class="text-sm text-secondary mb-0 mt-2">
+            <i class="fa fa-info-circle me-1"></i>
+            Hasil pemeriksaan fisik menunjukkan abnormalitas. Silakan tambahkan pemeriksaan penunjang jika diperlukan.
+          </p>
+        </div>
+        <div class="card-body">
+          <PemeriksaanPenunjang
+            v-model="formStep3.pemeriksaan_penunjang"
+            :masterData="masterPemeriksaanPenunjang"
+            :errors="errors"
+            @refreshMaster="refreshMasterPemeriksaanPenunjang"
+          />
+        </div>
+      </div>
+
+      <!-- Step 4: Diagnosa -->
+      <div class="card mb-4" v-if="currentStep === 4">
+        <div class="card-header pb-0">
+          <h6>
+            <span class="badge bg-primary me-2">4</span>
             Diagnosa
           </h6>
         </div>
         <div class="card-body">
           <Diagnosa
-            v-model="formStep3.diagnosa"
+            v-model="formStep4.diagnosa"
             :masterData="masterDiagnosa"
             :errors="errors"
             @refreshMaster="refreshMasterDiagnosa"
@@ -128,17 +158,17 @@
         </div>
       </div>
 
-      <!-- Step 4: Terapi/Tindakan -->
-      <div class="card mb-4" v-if="currentStep === 4">
+      <!-- Step 5: Terapi/Tindakan -->
+      <div class="card mb-4" v-if="currentStep === 5">
         <div class="card-header pb-0">
           <h6>
-            <span class="badge bg-primary me-2">4</span>
+            <span class="badge bg-primary me-2">5</span>
             Terapi / Tindakan
           </h6>
         </div>
         <div class="card-body">
           <Tindakan
-            v-model="formStep4.tindakan"
+            v-model="formStep5.tindakan"
             :masterData="masterTindakan"
             :errors="errors"
             @refreshMaster="refreshMasterTindakan"
@@ -146,17 +176,17 @@
         </div>
       </div>
 
-      <!-- Step 5: Obat/Resep -->
-      <div class="card mb-4" v-if="currentStep === 5">
+      <!-- Step 6: Obat/Resep -->
+      <div class="card mb-4" v-if="currentStep === 6">
         <div class="card-header pb-0">
           <h6>
-            <span class="badge bg-primary me-2">5</span>
+            <span class="badge bg-primary me-2">6</span>
             Obat / Resep
           </h6>
         </div>
         <div class="card-body">
           <Resep
-            v-model="formStep5.resep"
+            v-model="formStep6.resep"
             :masterData="masterObat"
             :errors="errors"
             @refreshMaster="refreshMasterObat"
@@ -164,8 +194,8 @@
         </div>
       </div>
 
-      <!-- Step 6: Selesai -->
-      <div v-if="currentStep === 6">
+      <!-- Step 7: Selesai -->
+      <div v-if="currentStep === 7">
         <div class="card text-center">
           <div class="card-body p-5">
             <div class="mb-4">
@@ -183,11 +213,12 @@
               <ul class="mb-0 small">
                 <li><strong>Pasien:</strong> {{ selectedPet?.nama_hewan }} ({{ selectedPet?.jenis?.nama_jenis }})</li>
                 <li><strong>Pemilik:</strong> {{ selectedPet?.pemilik?.nama_lengkap }}</li>
-                <li><strong>Dokter:</strong> {{ formStep1.nama_dokter_hewan }}</li>
+                <li><strong>Dokter:</strong> {{ formStep1.user_id }}</li>
                 <li><strong>Pemeriksaan Fisik:</strong> {{ formStep2.pemeriksaan_fisik.length }} item</li>
-                <li><strong>Diagnosa:</strong> {{ formStep3.diagnosa.length }} item</li>
-                <li><strong>Tindakan:</strong> {{ formStep4.tindakan.length }} item</li>
-                <li><strong>Obat:</strong> {{ formStep5.resep.length }} item</li>
+                <li v-if="formStep3.pemeriksaan_penunjang && formStep3.pemeriksaan_penunjang.length > 0"><strong>Pemeriksaan Penunjang:</strong> {{ formStep3.pemeriksaan_penunjang.length }} item</li>
+                <li><strong>Diagnosa:</strong> {{ formStep4.diagnosa.length }} item</li>
+                <li><strong>Tindakan:</strong> {{ formStep5.tindakan.length }} item</li>
+                <li><strong>Obat:</strong> {{ formStep6.resep.length }} item</li>
               </ul>
             </div>
 
@@ -204,7 +235,7 @@
       </div>
 
       <!-- Navigation Buttons -->
-      <div class="card" v-if="currentStep >= 1 && currentStep <= 5">
+      <div class="card" v-if="currentStep >= 1 && currentStep <= 6">
         <div class="card-body d-flex justify-content-between">
           <button class="btn btn-secondary mb-0" @click="previousStep" :disabled="currentStep === 1 || isSubmitting">
             <span v-if="!isSubmitting">
@@ -224,7 +255,7 @@
             </span>
             <span v-else>
               <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-              <span class="d-none d-md-inline me-2">Menyimpan...</span>
+              <span class="d-none d-md-inline ml-2">Menyimpan...</span>
             </span>
           </button>
         </div>
@@ -236,11 +267,13 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { ref, reactive, onMounted, inject, computed } from 'vue';
+import axios from 'axios';
 import Layout from '@/Layouts/Layout.vue';
 import Modal from '@/Components/Modal.vue';
 import PetSelection from '@/Components/PetSelection.vue';
 import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
 import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
+import PemeriksaanPenunjang from '@/Components/Rekam Medis/PemeriksaanPenunjang.vue';
 import Tindakan from '@/Components/Rekam Medis/Tindakan.vue';
 import Resep from '@/Components/Rekam Medis/Resep.vue';
 import { apiRequest } from '@/helpers/fetchHelper';
@@ -263,10 +296,13 @@ const showDraftModal = ref(false)
 const draftData = ref(null)
 const isSubmitError = ref(false)
 
+// Dokter Data
+const dokter = ref([])
 
 // Master data from server
 const pets = ref([])
 const masterPemeriksaanFisik = ref([])
+const masterPemeriksaanPenunjang = ref([])
 const masterDiagnosa = ref([])
 const masterTindakan = ref([])
 const masterObat = ref([])
@@ -276,7 +312,7 @@ const errors = reactive({})
 
 // ─── Form Data per Step ───
 const formStep1 = reactive({
-  nama_dokter_hewan: page.props.auth.user.nama_lengkap,
+  user_id: page.props.auth.user.id,
   tanggal: getLocalDate(),
   tujuan: '',
   anamnesis: '',
@@ -291,15 +327,19 @@ const formStep2 = reactive({
 })
 
 const formStep3 = reactive({
-  diagnosa: [], // [{ diagnosa_id, keterangan }]
+  pemeriksaan_penunjang: [], // [{ pemeriksaan_penunjang_id, jumlah, keterangan, files }]
 })
 
 const formStep4 = reactive({
-  tindakan: [], // [{ tindakan_id, harga_saat_ini, jumlah, subtotal }]
+  diagnosa: [], // [{ diagnosa_id, keterangan }]
 })
 
 const formStep5 = reactive({
-  resep: [], // [{ obat_id, jumlah, harga_saat_ini, subtotal }]
+  tindakan: [], // [{ tindakan_id, jumlah }]
+})
+
+const formStep6 = reactive({
+  resep: [], // [{ obat_id, jumlah }]
 })
 
 
@@ -309,6 +349,7 @@ onMounted(() => {
   document.title = 'Buat Rekam Medis - K-One Animal Care'
   loadPets()
   loadMasterData()
+  loadDokterData()
   checkDraft()
 })
 
@@ -317,18 +358,39 @@ function loadPets() {
   fetch(route('hewan.getData'))
     .then(res => res.json())
     .then(data => { pets.value = data })
-    .catch(err => console.error('Error loading animals:', err))
+    .catch(err => addnotification('danger', 'Gagal memuat data hewan'))
 }
 
 function loadMasterData() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
   fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
   fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
 }
 
+function loadDokterData() {
+  fetch(route('user.getDokterData')).then(r => r.json()).then(d => { dokter.value = d })
+}
+
+function refreshSelectedPet(id) {
+  fetch(route('hewan.getById', id)).then(r => r.json()).then(d => { selectedPet.value = d })
+}
+
+// ─── Computed Properties ───
+const hasAbnormalResults = computed(() => {
+  return formStep2.pemeriksaan_fisik.some(item => item.hasil === 'Abnormal')
+})
+
+const shouldShowPemeriksaanPenunjang = computed(() => {
+  return hasAbnormalResults.value && currentStep.value >= 3
+})
+
 function refreshMasterPemeriksaanFisik() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+}
+function refreshMasterPemeriksaanPenunjang() {
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
 }
 function refreshMasterDiagnosa() {
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
@@ -361,12 +423,14 @@ function resumeDraft() {
   selectedPet.value = draft.hewan
 
   // Restore step 1
-  formStep1.nama_dokter_hewan = draft.nama_dokter_hewan || ''
+  formStep1.user_id = draft.user_id || ''
   formStep1.tanggal = draft.tanggal ? getLocalDate() : ''
   formStep1.tujuan = draft.tujuan || ''
   formStep1.anamnesis = draft.anamnesis || ''
   formStep1.suhu = draft.suhu || ''
   formStep1.berat_badan = draft.berat_badan || ''
+  formStep1.usia = draft.usia || null
+  formStep1.ciri_fisik = draft.ciri_fisik || ''
 
   // Restore step 2
   if (draft.record_pemeriksaan_fisik?.length) {
@@ -378,34 +442,40 @@ function resumeDraft() {
   }
 
   // Restore step 3
+  if (draft.record_pemeriksaan_penunjang?.length) {
+    formStep3.pemeriksaan_penunjang = draft.record_pemeriksaan_penunjang.map(r => ({
+      pemeriksaan_penunjang_id: r.pemeriksaan_penunjang_id,
+      jumlah: r.jumlah || 1,
+      keterangan: r.keterangan || '',
+      files: r.files_penunjang || []
+    }))
+  }
+
+  // Restore step 4
   if (draft.record_diagnosa?.length) {
-    formStep3.diagnosa = draft.record_diagnosa.map(r => ({
+    formStep4.diagnosa = draft.record_diagnosa.map(r => ({
       diagnosa_id: r.diagnosa_id,
       keterangan: r.keterangan || '',
     }))
   }
 
-  // Restore step 4
+  // Restore step 5
   if (draft.record_tindakan?.length) {
-    formStep4.tindakan = draft.record_tindakan.map(r => ({
+    formStep5.tindakan = draft.record_tindakan.map(r => ({
       tindakan_id: r.tindakan_id,
-      harga_saat_ini: parseFloat(r.harga_saat_ini),
       jumlah: r.jumlah,
-      subtotal: parseFloat(r.subtotal),
     }))
   }
 
-  // Restore step 5
+  // Restore step 6
   if (draft.record_resep?.length) {
-    formStep5.resep = draft.record_resep.map(r => ({
+    formStep6.resep = draft.record_resep.map(r => ({
       obat_id: r.obat_id,
       jumlah: r.jumlah,
-      harga_saat_ini: parseFloat(r.harga_saat_ini),
-      subtotal: parseFloat(r.subtotal),
     }))
   }
 
-  currentStep.value = Math.min(draft.current_step || 1, 5)
+  currentStep.value = Math.min(draft.current_step || 1, 6)
 }
 
 function closeDraftModal() {
@@ -423,14 +493,31 @@ function selectPet(pet) {
 async function previousStep() {
   await submitCurrentStep()
   if (currentStep.value > 1) {
-    currentStep.value--
+    let prevStep = currentStep.value - 1
+    // Skip step 3 (Pemeriksaan Penunjang) if there are no abnormal results
+    if (prevStep === 3 && !hasAbnormalResults.value) {
+      prevStep = 2
+    }
+    currentStep.value = prevStep
   }
 }
 
 async function nextStep() {
   await submitCurrentStep()
-  if (!isSubmitError.value && currentStep.value < 6) {
-    currentStep.value++
+  if (!isSubmitError.value) {
+    let nextStep = currentStep.value + 1
+    // Determine actual next step: if at step 2 and has abnormal results, go to 3
+    if (currentStep.value === 2 && hasAbnormalResults.value) {
+      nextStep = 3
+    }
+    // Skip step 3 if there are no abnormal results
+    if (nextStep === 3 && !hasAbnormalResults.value) {
+      nextStep = 4
+    }
+    // Cap at step 7 (Selesai)
+    if (nextStep <= 7) {
+      currentStep.value = nextStep
+    }
   }
 }
 
@@ -445,6 +532,7 @@ function submitCurrentStep() {
     3: submitStep3,
     4: submitStep4,
     5: submitStep5,
+    6: submitStep6,
   }
 
   const handler = stepHandlers[currentStep.value]
@@ -461,17 +549,20 @@ function submitStep1() {
   const payload = {
     rekam_medis_id: rekamMedisId.value,
     hewan_id: selectedPet.value.id,
-    nama_dokter_hewan: formStep1.nama_dokter_hewan,
+    user_id: formStep1.user_id,
     tanggal: formStep1.tanggal,
     tujuan: formStep1.tujuan,
     anamnesis: formStep1.anamnesis,
     suhu: formStep1.suhu || null,
     berat_badan: formStep1.berat_badan || null,
+    usia: formStep1.usia || null,
+    ciri_fisik: formStep1.ciri_fisik || ''
   }
 
   return apiRequest(route('rekam-medis.storeStep', 1), 'POST', payload)
     .then(data => {
       if (data.success) {
+        refreshSelectedPet(selectedPet.value.id)
         rekamMedisId.value = data.rekam_medis.id
         addNotification('success', data.message)
       } else if (data.errors) {
@@ -508,12 +599,60 @@ function submitStep2() {
 }
 
 function submitStep3() {
+  const formData = new FormData()
+  formData.append('rekam_medis_id', rekamMedisId.value)
+
+  // Append pemeriksaan penunjang data dengan files
+  formStep3.pemeriksaan_penunjang.forEach((item, index) => {
+    formData.append(`pemeriksaan_penunjang[${index}][pemeriksaan_penunjang_id]`, item.pemeriksaan_penunjang_id)
+    formData.append(`pemeriksaan_penunjang[${index}][jumlah]`, item.jumlah)
+    formData.append(`pemeriksaan_penunjang[${index}][keterangan]`, item.keterangan || '')
+
+    // Append files untuk item ini
+    if (item.files && item.files.length > 0) {
+      item.files.forEach((fileObj, fileIndex) => {
+        // Hanya append file yang belum disimpan (punya property 'file')
+        if (fileObj.file instanceof File) {
+          formData.append(`pemeriksaan_penunjang[${index}][files][${fileIndex}]`, fileObj.file)
+        }
+      })
+    }
+  })
+
+  // POST dengan FormData (axios otomatis set Content-Type multipart/form-data)
+  return axios.post(route('rekam-medis.storeStep', 3), formData)
+    .then(response => {
+      const data = response.data
+      if (data.success) {
+        refreshMasterPemeriksaanPenunjang()
+        addNotification('success', data.message)
+      } else if (data.errors) {
+        Object.assign(errors, flattenErrors(data.errors))
+        addNotification('danger', 'Periksa kembali data pemeriksaan penunjang')
+        isSubmitError.value = true
+      } else {
+        addNotification('danger', data.message || 'Gagal menyimpan')
+        isSubmitError.value = true
+      }
+    })
+    .catch(error => {
+      if (error.response?.data?.errors) {
+        Object.assign(errors, flattenErrors(error.response.data.errors))
+        addNotification('danger', 'Periksa kembali data pemeriksaan penunjang')
+      } else {
+        addNotification('danger', error.response?.data?.message || 'Gagal menyimpan')
+      }
+      isSubmitError.value = true
+    })
+}
+
+function submitStep4() {
   const payload = {
     rekam_medis_id: rekamMedisId.value,
-    diagnosa: formStep3.diagnosa,
+    diagnosa: formStep4.diagnosa,
   }
 
-  return apiRequest(route('rekam-medis.storeStep', 3), 'POST', payload)
+  return apiRequest(route('rekam-medis.storeStep', 4), 'POST', payload)
     .then(data => {
       if (data.success) {
         refreshMasterDiagnosa()
@@ -529,13 +668,13 @@ function submitStep3() {
     })
 }
 
-function submitStep4() {
+function submitStep5() {
   const payload = {
     rekam_medis_id: rekamMedisId.value,
-    tindakan: formStep4.tindakan,
+    tindakan: formStep5.tindakan,
   }
 
-  return apiRequest(route('rekam-medis.storeStep', 4), 'POST', payload)
+  return apiRequest(route('rekam-medis.storeStep', 5), 'POST', payload)
     .then(data => {
       if (data.success) {
         refreshMasterTindakan()
@@ -551,13 +690,13 @@ function submitStep4() {
     })
 }
 
-function submitStep5() {
+function submitStep6() {
   const payload = {
     rekam_medis_id: rekamMedisId.value,
-    resep: formStep5.resep,
+    resep: formStep6.resep,
   }
 
-  return apiRequest(route('rekam-medis.storeStep', 5), 'POST', payload)
+  return apiRequest(route('rekam-medis.storeStep', 6), 'POST', payload)
     .then(data => {
       if (data.success) {
         refreshMasterObat()
@@ -575,8 +714,34 @@ function submitStep5() {
 
 // ─── Helpers ───
 function getStepLabel(step) {
-  const labels = ['', 'Pemeriksaan Umum', 'Pemeriksaan Fisik', 'Diagnosa', 'Terapi', 'Obat', 'Selesai']
+  const labels = {
+    1: 'Pemeriksaan Umum',
+    2: 'Pemeriksaan Fisik',
+    3: 'Pemeriksaan Penunjang',
+    4: 'Diagnosa',
+    5: 'Terapi',
+    6: 'Obat',
+    7: 'Selesai'
+  }
   return labels[step] || ''
+}
+
+function getProgressPercentage() {
+  // Calculate based on whether step 3 is skippable
+  const totalVisibleSteps = hasAbnormalResults.value ? 6 : 5
+  const stepsToCount = {
+    1: 1,
+    2: 2,
+    3: hasAbnormalResults.value ? 3 : 2, // Skip if no abnormal results
+    4: hasAbnormalResults.value ? 4 : 3,
+    5: hasAbnormalResults.value ? 5 : 4,
+    6: hasAbnormalResults.value ? 6 : 5,
+    7: hasAbnormalResults.value ? 6 : 5,
+  }
+
+  const currentStepCount = stepsToCount[currentStep.value] || 1
+  const percentage = Math.round((currentStepCount / totalVisibleSteps) * 100)
+  return Math.min(100, percentage)
 }
 
 function resetAndStartNew() {
@@ -585,16 +750,20 @@ function resetAndStartNew() {
   currentStep.value = 0
 
   Object.assign(formStep1, {
-    nama_dokter_hewan: page.props.auth.user.nama_lengkap,
+    user_id: page.props.auth.user.id,
     tanggal: getLocalDate(),
     tujuan: '',
     suhu: '',
     berat_badan: '',
+    usia: '',
+    ciri_fisik: '',
+    anamnesis: '',
   })
   formStep2.pemeriksaan_fisik = []
-  formStep3.diagnosa = []
-  formStep4.tindakan = []
-  formStep5.resep = []
+  formStep3.pemeriksaan_penunjang = []
+  formStep4.diagnosa = []
+  formStep5.tindakan = []
+  formStep6.resep = []
 
   Object.keys(errors).forEach(key => delete errors[key])
   clearLocalStorage()

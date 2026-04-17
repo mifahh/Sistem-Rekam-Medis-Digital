@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('master_pemeriksaan_penunjang', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_pemeriksaan'); // X-Ray, USG, Darah Lengkap, dll
+            $table->string('nama_pemeriksaan_penunjang'); // X-Ray, USG, Darah Lengkap, dll
             // $table->string('kode')->unique()->nullable(); // jika butuh unique code
             $table->decimal('harga_dasar', 10, 2)->unsigned()->default(0); // format rupiah
             $table->text('deskripsi')->nullable();

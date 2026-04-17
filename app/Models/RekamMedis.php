@@ -16,11 +16,10 @@ class RekamMedis extends Model
 
     protected $fillable = [
         'nomor_ambulator',
-        'pemilik_id',
         'hewan_id',
         'usia',
         'ciri_fisik',
-        'nama_dokter_hewan',
+        'user_id',
         'tanggal',
         'tujuan',
         'anamnesis',
@@ -43,6 +42,11 @@ class RekamMedis extends Model
         'current_step' => 'integer',
     ];
 
+
+    public function dokter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
     /**
      * Get the hewan for this rekam_medis
      */
@@ -65,6 +69,14 @@ class RekamMedis extends Model
     public function recordPemeriksaanFisik(): HasMany
     {
         return $this->hasMany(RecordPemeriksaanFisik::class, 'rekam_medis_id');
+    }
+
+    /**
+     * Get all record_pemeriksaan_penunjang for this rekam_medis
+     */
+    public function recordPemeriksaanPenunjang(): HasMany
+    {
+        return $this->hasMany(RecordPemeriksaanPenunjang::class, 'rekam_medis_id');
     }
 
     /**

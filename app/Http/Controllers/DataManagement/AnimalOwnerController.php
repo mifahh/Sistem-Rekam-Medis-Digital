@@ -56,10 +56,25 @@ class AnimalOwnerController extends Controller
     /**
      * Get all owners data
      */
-    public function getData()
+    public function getAllData()
     {
         try {
             return Pemilik::all();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get active owners data
+     */
+    public function getData()
+    {
+        try {
+            return Pemilik::where('is_active', true)->get();
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

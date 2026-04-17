@@ -1,10 +1,12 @@
 <template>
   <div class="row">
     <div class="col-md-4 mb-3">
-      <label class="form-label">Dokter Hewan <span class="text-danger">*</span></label>
+      <SearchableSelect id="nama_dokter" label="Nama Dokter" v-model="modelValue.user_id" :options="userOptions" placeholder="Pilih dokter" required/>
+      <small v-if="errors.user_id" class="text-danger d-block mt-1">{{ errors.user_id }}</small>
+      <!-- <label class="form-label">Dokter Hewan <span class="text-danger">*</span></label>
       <input v-model="modelValue.nama_dokter_hewan" type="text" class="form-control" placeholder="Nama dokter hewan"
         :class="{ 'is-invalid': errors.nama_dokter_hewan }">
-      <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small>
+      <small v-if="errors.nama_dokter_hewan" class="text-danger">{{ errors.nama_dokter_hewan }}</small> -->
     </div>
     <div class="col-md-4 mb-3">
       <label class="form-label">Tanggal <span class="text-danger">*</span></label>
@@ -57,8 +59,16 @@
 </template>
 
 <script setup>
+import { computed, inject } from 'vue';
+import SearchableSelect from '@/Components/SearchableSelect.vue';
+
 const props = defineProps({
   modelValue: { type: Object, required: true },
-  errors: { type: Object, default: () => ({}) }
+  errors: { type: Object, default: () => ({}) },
+  dokter: { type: Array, required: true },
+});
+
+const userOptions = computed(() => {
+  return props.dokter.map(u => ({ id: u.id, label: `${u.nama_lengkap}` }));
 });
 </script>

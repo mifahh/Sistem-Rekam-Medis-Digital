@@ -344,14 +344,14 @@ watch([therapies, drugs], () => {
 
 // Methods
 function loadData() {
-  fetch(route('tindakan.getData'))
+  fetch(route('tindakan.getAllData'))
     .then(res => res.json())
     .then(data => {
       therapies.value = data
     })
     .catch(err => console.error('Error loading therapies:', err))
 
-  fetch(route('obat.getData'))
+  fetch(route('obat.getAllData'))
     .then(res => res.json())
     .then(data => {
       drugs.value = data

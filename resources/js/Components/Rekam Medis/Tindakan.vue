@@ -50,14 +50,13 @@
         </thead>
         <tbody>
           <tr v-for="(item, index) in modelValue" :key="index">
-            <td>{{ getMasterName(item.tindakan_id) }}</td>
-            <td>Rp{{ formatCurrency(item.harga_saat_ini) }}</td>
+            <td>{{ getTindakanName(item.tindakan_id) }}</td>
+            <td>Rp{{ formatCurrency(getHarga(item)) }}</td>
             <td>
               <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
-                :class="{ 'is-invalid': errors['tindakan.' + index + '.jumlah'] }"
-                @input="item.subtotal = item.harga_saat_ini * item.jumlah">
+                :class="{ 'is-invalid': errors['tindakan.' + index + '.jumlah'] }">
             </td>
-            <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
+            <td class="text-center"><strong>Rp{{ formatCurrency(getSubtotal(item)) }}</strong></td>
             <td>
               <button class="btn btn-sm btn-outline-danger" @click="removeItem(index)">
                 <i class="fa fa-times"></i>
@@ -66,7 +65,7 @@
           </tr>
           <tr>
             <td colspan="3" class="text-end"><strong>Total</strong></td>
-            <td class="text-center"><strong>Rp{{ formatCurrency(modelValue.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
+            <td class="text-center"><strong>Rp{{ formatCurrency(getTotal()) }}</strong></td>
             <td></td>
           </tr>
         </tbody>
@@ -83,7 +82,7 @@
 import { ref, computed, inject } from 'vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
-import { createNewTindakanApi } from '@/helpers/rekamMedisHelper';
+import { createNewTindakanApi, calculateHargaItem, calculateSubtotalItem, calculateTotalItems } from '@/helpers/rekamMedisHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 
 const props = defineProps({
@@ -112,8 +111,21 @@ const tindakanOptions = computed(() => {
   return opts;
 });
 
-function getMasterName(id) {
-  return props.masterData.find(d => d.id === id)?.nama_tindakan || 'Unknown';
+function getHarga(item) {
+  return calculateHargaItem(item, props.masterData, 'tindakan_id', 'harga_dasar');
+}
+
+function getSubtotal(item) {
+  return calculateSubtotalItem(item, props.masterData, 'tindakan_id', 'harga_dasar');
+}
+
+function getTotal() {
+  return calculateTotalItems(props.modelValue, props.masterData, 'tindakan_id', 'harga_dasar');
+}
+
+function getTindakanName(id) {
+  const item = props.masterData.find(t => t.id === id)
+  return item ? item.nama_tindakan : 'Unknown'
 }
 
 function onTindakanSelected(val) {
@@ -121,7 +133,7 @@ function onTindakanSelected(val) {
     const master = props.masterData.find(t => t.id === Number(val));
     if (master) {
       const list = [...props.modelValue];
-      list.push({ tindakan_id: master.id, harga_saat_ini: parseFloat(master.harga_dasar), jumlah: 1, subtotal: parseFloat(master.harga_dasar) });
+      list.push({ tindakan_id: master.id, jumlah: 1 });
       emit('update:modelValue', list);
     }
     selectedTindakan.value = '';
@@ -144,7 +156,7 @@ function createNew() {
       const item = data.treatment || data.tindakan; // Handle varying backend keys
       if (item) {
         const list = [...props.modelValue];
-        list.push({ tindakan_id: item.id, harga_saat_ini: parseFloat(item.harga_dasar), jumlah: 1, subtotal: parseFloat(item.harga_dasar) });
+        list.push({ tindakan_id: item.id, jumlah: 1 });
         emit('update:modelValue', list);
       }
       newTindakanNama.value = '';

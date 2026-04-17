@@ -366,14 +366,14 @@ watch([owners, animals], () => {
 
 // Methods
 function loadData() {
-  fetch(route('pemilik.getData'))
+  fetch(route('pemilik.getAllData'))
     .then(res => res.json())
     .then(data => {
       owners.value = data
     })
     .catch(err => console.error('Error loading owners:', err))
 
-  fetch(route('hewan.getData'))
+  fetch(route('hewan.getAllData'))
     .then(res => res.json())
     .then(data => {
       animals.value = data

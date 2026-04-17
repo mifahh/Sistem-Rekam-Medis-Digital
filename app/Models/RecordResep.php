@@ -17,14 +17,10 @@ class RecordResep extends Model
         'rekam_medis_id',
         'obat_id',
         'jumlah',
-        'harga_saat_ini',
-        'subtotal',
     ];
 
     protected $casts = [
         'jumlah' => 'integer',
-        'harga_saat_ini' => 'decimal:2',
-        'subtotal' => 'decimal:2',
     ];
 
     /**

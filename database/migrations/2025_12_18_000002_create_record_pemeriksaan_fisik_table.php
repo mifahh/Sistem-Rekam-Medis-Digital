@@ -15,18 +15,15 @@ return new class extends Migration
         Schema::create('record_pemeriksaan_fisik', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('rekam_medis_id')
-                ->constrained('rekam_medis')
-                ->cascadeOnDelete();
-
-            $table->foreignId('pemeriksaan_fisik_id')
-                ->constrained('master_pemeriksaan_fisik')
-                ->restrictOnDelete();
-
+            $table->unsignedBigInteger('rekam_medis_id');
+            $table->unsignedBigInteger('pemeriksaan_fisik_id');
             $table->enum('hasil', ['Normal', 'Abnormal'])->nullable(); // bisa belum diisi
             $table->text('keterangan')->nullable();                    // detail temuan
             $table->timestamps();
             $table->softDeletes();
+
+            $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
+            $table->foreign('pemeriksaan_fisik_id')->references('id')->on('master_pemeriksaan_fisik')->restrictOnDelete();
         });
     }
 

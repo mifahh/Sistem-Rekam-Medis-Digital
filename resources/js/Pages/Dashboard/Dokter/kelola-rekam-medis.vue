@@ -55,7 +55,7 @@
                 <div>
                   <h6 class="mb-1">{{ formatDate(record.tanggal) }}</h6>
                   <p class="text-xs text-secondary mb-1">
-                    <strong>Dokter:</strong> {{ record.nama_dokter_hewan }}
+                    <strong>Dokter:</strong> {{ record.dokter?.nama_lengkap || '-' }}
                   </p>
                   <p class="text-xs text-secondary mb-0">
                     <strong>Tujuan:</strong> {{ record.tujuan || '-' }}

@@ -78,10 +78,40 @@ class AnimalController extends Controller
     /**
      * Get all animals data
      */
-    public function getData()
+    public function getAllData()
     {
         try {
             return Hewan::with('pemilik', 'jenis')->get();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get active animals data
+     */
+    public function getData()
+    {
+        try {
+            return Hewan::with('pemilik', 'jenis')->where('is_active', true)->get();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get selected animal data
+     */
+    public function getById($id)
+    {
+        try {
+            return Hewan::with('pemilik', 'jenis')->where('id', $id)->first();
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

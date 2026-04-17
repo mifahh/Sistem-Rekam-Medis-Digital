@@ -30,11 +30,11 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <p class="text-sm text-secondary mb-1">Pemilik</p>
-              <h6 class="mb-3">{{ record.pemilik?.nama_lengkap || '-' }}</h6>
+              <h6 class="mb-3">{{ record.hewan?.pemilik?.nama_lengkap || '-' }}</h6>
             </div>
             <div class="col-md-6">
               <p class="text-sm text-secondary mb-1">Nomor Telepon Pemilik</p>
-              <h6 class="mb-3">{{ record.pemilik?.nomor_telepon || '-' }}</h6>
+              <h6 class="mb-3">{{ record.hewan?.pemilik?.nomor_telepon || '-' }}</h6>
             </div>
           </div>
         </div>
@@ -58,7 +58,7 @@
             <div class="row mb-3">
               <div class="col-md-6">
                 <p class="text-sm text-secondary mb-1">Dokter Hewan</p>
-                <h6 class="mb-3">{{ record.nama_dokter_hewan }}</h6>
+                <h6 class="mb-3">{{ record.dokter?.nama_lengkap || '-' }}</h6>
               </div>
               <div class="col-md-6">
                 <p class="text-sm text-secondary mb-1">Tanggal Pemeriksaan</p>
@@ -145,10 +145,16 @@
         </div>
       </div>
 
-      <!-- Step 3: Diagnosa -->
-      <div class="card mb-4 shadow-sm">
+      <!-- Step 3: Pemeriksaan Penunjang (Optional, displayed when hasAbnormalResults) -->
+      <div v-if="hasAbnormalResults" class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 mr-1">Diagnosa</h5>
+          <div>
+            <h5 class="mb-0 mr-1">Pemeriksaan Penunjang <span class="badge bg-secondary ms-2">Opsional</span></h5>
+            <p class="text-sm text-secondary mb-0 mt-1">
+              <i class="fa fa-info-circle me-1"></i>
+              Lampiran terpisah dari dokumen Rekam Medis
+            </p>
+          </div>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep3" @click="startEdit(3)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -160,29 +166,76 @@
         <div class="card-body px-4 pb-4">
           <!-- View -->
           <div v-if="!editingStep3">
-            <div class="d-flex flex-wrap gap-2" v-if="record.record_diagnosa?.length">
-              <span v-for="(diag, index) in record.record_diagnosa" :key="index" class="badge bg-info p-2" :title="diag.keterangan">
-                {{ diag.diagnosa?.nama_diagnosa || 'Unknown' }}
-              </span>
+            <div v-if="record.record_pemeriksaan_penunjang?.length" class="table-responsive">
+              <table class="table table-sm table-borderless">
+                <thead>
+                  <tr class="border-bottom">
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Pemeriksaan</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah</th>
+                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in record.record_pemeriksaan_penunjang" :key="index" class="border-bottom">
+                    <td class="text-sm font-weight-bold">{{ item.pemeriksaan_penunjang?.nama_pemeriksaan_penunjang || 'Unknown' }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.pemeriksaan_penunjang?.harga_dasar || 0) }}</td>
+                    <td class="text-sm">{{ item.jumlah }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah) }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td><strong>Rp{{ formatCurrency(record.record_pemeriksaan_penunjang.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <p v-else class="text-secondary text-center mb-0">Belum ada diagnosa</p>
+            <!-- Detail & Files -->
+            <div v-if="record.record_pemeriksaan_penunjang?.length" class="mt-4">
+              <h6 class="mb-3">Detail & File Pemeriksaan Penunjang <i class="fa fa-file-medical"></i></h6>
+              <div v-for="(item, index) in record.record_pemeriksaan_penunjang" :key="`detail-${index}`" class="card mb-3">
+                <div class="card-body p-3">
+                  <div class="mb-2">
+                    <p class="text-sm mb-1 font-weight-bold">
+                      {{ item.pemeriksaan_penunjang?.nama_pemeriksaan_penunjang || 'Unknown' }}
+                    </p>
+                    <p class="text-sm text-secondary mb-0">{{ item.keterangan || '-' }}</p>
+                  </div>
+                  <!-- Files list -->
+                  <div v-if="item.files_penunjang?.length" class="mt-2 ms-3">
+                    <small class="text-secondary d-block mb-2"><strong>File:</strong></small>
+                    <div class="list-group list-group-sm">
+                      <a v-for="(file, fileIndex) in item.files_penunjang" :key="fileIndex"
+                         :href="`/storage/${file.path_file}`"
+                         target="_blank"
+                         class="list-group-item list-group-item-action px-2 py-1 text-decoration-none">
+                        <i :class="getFileIcon(file.extension)" class="me-2"></i>
+                        <span>{{ file.nama_file_asli }}</span>
+                        <small class="text-secondary ms-2">({{ formatFileSize(file.ukuran_file) }})</small>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p v-else class="text-secondary text-center mb-0">Belum ada pemeriksaan penunjang ditambahkan</p>
           </div>
           <!-- Edit -->
           <div v-else>
-            <Diagnosa
-              v-model="formStep3.diagnosa"
-              :masterData="masterDiagnosa"
+            <PemeriksaanPenunjang
+              v-model="formStep3.pemeriksaan_penunjang"
+              :masterData="masterPemeriksaanPenunjang"
               :errors="errors"
-              @refreshMaster="refreshMasterDiagnosa"
+              @refreshMaster="refreshMasterPemeriksaanPenunjang"
             />
           </div>
         </div>
       </div>
 
-      <!-- Step 4: Terapi / Tindakan -->
+      <!-- Step 4: Diagnosa -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
-          <h5 class="mb-0 mr-1">Tindakan / Terapi</h5>
+          <h5 class="mb-0 mr-1">Diagnosa</h5>
           <div v-if="!record.is_locked">
             <button v-if="!editingStep4" @click="startEdit(4)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
@@ -194,6 +247,40 @@
         <div class="card-body px-4 pb-4">
           <!-- View -->
           <div v-if="!editingStep4">
+            <div class="d-flex flex-wrap gap-2" v-if="record.record_diagnosa?.length">
+              <span v-for="(diag, index) in record.record_diagnosa" :key="index" class="badge bg-info p-2" :title="diag.keterangan">
+                {{ diag.diagnosa?.nama_diagnosa || 'Unknown' }}
+              </span>
+            </div>
+            <p v-else class="text-secondary text-center mb-0">Belum ada diagnosa</p>
+          </div>
+          <!-- Edit -->
+          <div v-else>
+            <Diagnosa
+              v-model="formStep4.diagnosa"
+              :masterData="masterDiagnosa"
+              :errors="errors"
+              @refreshMaster="refreshMasterDiagnosa"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Terapi / Tindakan -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 mr-1">Tindakan / Terapi</h5>
+          <div v-if="!record.is_locked">
+            <button v-if="!editingStep5" @click="startEdit(5)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <div v-else class="btn-group btn-group-sm mb-0">
+               <button @click="saveStep(5)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(5)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- View -->
+          <div v-if="!editingStep5">
              <div class="table-responsive" v-if="record.record_tindakan?.length">
               <table class="table table-sm table-borderless">
                 <thead>
@@ -207,13 +294,13 @@
                 <tbody>
                   <tr v-for="(item, index) in record.record_tindakan" :key="index" class="border-bottom">
                     <td class="text-sm font-weight-bold">{{ item.tindakan?.nama_tindakan || 'Unknown' }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.harga_saat_ini) }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.tindakan?.harga_dasar || 0) }}</td>
                     <td class="text-sm">{{ item.jumlah }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.subtotal) }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency((item.tindakan?.harga_dasar || 0) * item.jumlah) }}</td>
                   </tr>
                   <tr>
                     <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td><strong>Rp{{ formatCurrency(record.record_tindakan.reduce((acc, item) => parseFloat(acc) + parseFloat(item.subtotal), 0)) }}</strong></td>
+                    <td><strong>Rp{{ formatCurrency(record.record_tindakan.reduce((acc, item) => parseFloat(acc) + parseFloat((item.tindakan?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -223,7 +310,7 @@
           <!-- Edit -->
           <div v-else>
             <Tindakan
-              v-model="formStep4.tindakan"
+              v-model="formStep5.tindakan"
               :masterData="masterTindakan"
               :errors="errors"
               @refreshMaster="refreshMasterTindakan"
@@ -232,21 +319,21 @@
         </div>
       </div>
 
-      <!-- Step 5: Obat / Resep -->
+      <!-- Step 6: Obat / Resep -->
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Obat / Resep</h5>
           <div v-if="!record.is_locked">
-            <button v-if="!editingStep5" @click="startEdit(5)" class="btn btn-sm btn-info mb-0">Edit</button>
+            <button v-if="!editingStep6" @click="startEdit(6)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
-               <button @click="saveStep(5)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
-               <button @click="cancelEdit(5)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
+               <button @click="saveStep(6)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
+               <button @click="cancelEdit(6)" class="btn btn-secondary" :disabled="isSubmitting">Batal</button>
             </div>
           </div>
         </div>
         <div class="card-body px-4 pb-4">
           <!-- View -->
-          <div v-if="!editingStep5">
+          <div v-if="!editingStep6">
             <div class="table-responsive" v-if="record.record_resep?.length">
               <table class="table table-sm table-borderless">
                 <thead>
@@ -260,13 +347,13 @@
                 <tbody>
                   <tr v-for="(item, index) in record.record_resep" :key="index" class="border-bottom">
                     <td class="text-sm font-weight-bold">{{ item.obat?.nama_obat || 'Unknown' }} <small>({{item.obat?.satuan}})</small></td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.harga_saat_ini) }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency(item.obat?.harga_satuan || 0) }}</td>
                     <td class="text-sm">{{ item.jumlah }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.subtotal) }}</td>
+                    <td class="text-sm">Rp {{ formatCurrency((item.obat?.harga_satuan || 0) * item.jumlah) }}</td>
                   </tr>
                   <tr>
                     <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td><strong>Rp{{ formatCurrency(record.record_resep.reduce((acc, item) => parseFloat(acc) + parseFloat(item.subtotal), 0)) }}</strong></td>
+                    <td><strong>Rp{{ formatCurrency(record.record_resep.reduce((acc, item) => parseFloat(acc) + parseFloat((item.obat?.harga_satuan || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -276,11 +363,38 @@
           <!-- Edit -->
           <div v-else>
             <Resep
-              v-model="formStep5.resep"
+              v-model="formStep6.resep"
               :masterData="masterObat"
               :errors="errors"
               @refreshMaster="refreshMasterObat"
             />
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Keseluruhan -->
+      <div class="card mb-4 shadow-sm bg-light" v-if="record.record_tindakan?.length || record.record_resep?.length || record.record_pemeriksaan_penunjang?.length">
+        <div class="card-body px-4 py-3">
+          <div class="row">
+            <div class="col-md-4">
+              <p class="text-sm text-secondary mb-1">Total Tindakan/Terapi</p>
+              <h6 class="mb-0">Rp{{ formatCurrency(getTotalTindakan()) }}</h6>
+            </div>
+            <div class="col-md-4">
+              <p class="text-sm text-secondary mb-1">Total Obat/Resep</p>
+              <h6 class="mb-0">Rp{{ formatCurrency(getTotalObat()) }}</h6>
+            </div>
+            <div class="col-md-4">
+              <p class="text-sm text-secondary mb-1">Total Pemeriksaan Penunjang</p>
+              <h6 class="mb-0">Rp{{ formatCurrency(getTotalPemeriksaanPenunjang()) }}</h6>
+            </div>
+          </div>
+          <hr class="my-3">
+          <div class="row">
+            <div class="col-12">
+              <p class="text-sm text-secondary mb-1">Total Keseluruhan</p>
+              <h4 class="mb-0 text-primary">Rp{{ formatCurrency(getTotalKeseluruhan()) }}</h4>
+            </div>
           </div>
         </div>
       </div>
@@ -371,6 +485,7 @@ import { router, Link } from '@inertiajs/vue3';
 import Modal from '@/Components/Modal.vue';
 import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
 import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
+import PemeriksaanPenunjang from '@/Components/Rekam Medis/PemeriksaanPenunjang.vue';
 import Tindakan from '@/Components/Rekam Medis/Tindakan.vue';
 import Resep from '@/Components/Rekam Medis/Resep.vue';
 import { clearErrors, assignErrors, flattenErrors } from '@/helpers/formHelper';
@@ -401,30 +516,39 @@ const editingStep2 = ref(false)
 const editingStep3 = ref(false)
 const editingStep4 = ref(false)
 const editingStep5 = ref(false)
+const editingStep6 = ref(false)
 
 const isSubmitting = ref(false)
 const errors = reactive({})
 
 const isAnyEditing = computed(() => {
-   return editingStep1.value || editingStep2.value || editingStep3.value || editingStep4.value || editingStep5.value;
+   return editingStep1.value || editingStep2.value || editingStep3.value || editingStep4.value || editingStep5.value || editingStep6.value;
+})
+
+// Computed property to check if there are abnormal results in pemeriksaan fisik
+const hasAbnormalResults = computed(() => {
+  return props.record.record_pemeriksaan_fisik?.some(item => item.hasil === 'Abnormal') ?? false
 })
 
 // Form Data Step
-const formStep1 = reactive({ nama_dokter_hewan: '', tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '', usia: props.record.usia?.value || null, ciri_fisik: props.record.ciri_fisik?.value || '' })
+const formStep1 = reactive({ user_id: props.record.user_id?.value || null, tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '', usia: props.record.usia?.value || null, ciri_fisik: props.record.ciri_fisik?.value || '' })
 const formStep2 = reactive({ pemeriksaan_fisik: [] })
-const formStep3 = reactive({ diagnosa: [] })
-const formStep4 = reactive({ tindakan: [] })
-const formStep5 = reactive({ resep: [] })
+const formStep3 = reactive({ pemeriksaan_penunjang: [] })
+const formStep4 = reactive({ diagnosa: [] })
+const formStep5 = reactive({ tindakan: [] })
+const formStep6 = reactive({ resep: [] })
 const formFinalize = reactive({ catatan: props.record.catatan || '' })
 
 // Master data
 const masterPemeriksaanFisik = ref([])
+const masterPemeriksaanPenunjang = ref([])
 const masterDiagnosa = ref([])
 const masterTindakan = ref([])
 const masterObat = ref([])
 
 onMounted(() => {
   document.title = 'Detail Rekam Medis - K-One Animal Care'
+  console.log('Mounted with record:', props.record)
   if (!props.record.is_locked) {
     loadMasterData()
   }
@@ -449,11 +573,10 @@ function printRecord() {
 // PREFILL DATA
 function startEdit(step) {
   clearErrors(errors);
-  $(`editingStep${step}`).value = true;
   // Fallbacks depending on the step
   switch(step) {
       case 1:
-        formStep1.nama_dokter_hewan = props.record.nama_dokter_hewan || '';
+        formStep1.user_id = props.record.user_id || null;
         formStep1.tanggal = props.record.tanggal ? props.record.tanggal.substring(0,10) : '';
         formStep1.tujuan = props.record.tujuan || '';
         formStep1.anamnesis = props.record.anamnesis || '';
@@ -472,29 +595,35 @@ function startEdit(step) {
         editingStep2.value = true;
         break;
       case 3:
-        formStep3.diagnosa = (props.record.record_diagnosa || []).map(r => ({
-           diagnosa_id: r.diagnosa_id,
-           keterangan: r.keterangan || ''
+        formStep3.pemeriksaan_penunjang = (props.record.record_pemeriksaan_penunjang || []).map(r => ({
+           pemeriksaan_penunjang_id: r.pemeriksaan_penunjang_id,
+           jumlah: r.jumlah || 1,
+           keterangan: r.keterangan || '',
+           files: r.files_penunjang || [],
+           harga_saat_ini: r.pemeriksaan_penunjang?.harga_dasar
         }));
         editingStep3.value = true;
         break;
       case 4:
-        formStep4.tindakan = (props.record.record_tindakan || []).map(r => ({
-           tindakan_id: r.tindakan_id,
-           harga_saat_ini: parseFloat(r.harga_saat_ini),
-           jumlah: r.jumlah,
-           subtotal: parseFloat(r.subtotal)
+        formStep4.diagnosa = (props.record.record_diagnosa || []).map(r => ({
+           diagnosa_id: r.diagnosa_id,
+           keterangan: r.keterangan || ''
         }));
         editingStep4.value = true;
         break;
       case 5:
-        formStep5.resep = (props.record.record_resep || []).map(r => ({
-           obat_id: r.obat_id,
-           jumlah: r.jumlah,
-           harga_saat_ini: parseFloat(r.harga_saat_ini),
-           subtotal: parseFloat(r.subtotal)
+        formStep5.tindakan = (props.record.record_tindakan || []).map(r => ({
+          tindakan_id: r.tindakan_id,
+          jumlah: r.jumlah,
         }));
         editingStep5.value = true;
+        break;
+      case 6:
+        formStep6.resep = (props.record.record_resep || []).map(r => ({
+          obat_id: r.obat_id,
+          jumlah: r.jumlah,
+        }));
+        editingStep6.value = true;
         break;
   }
 }
@@ -506,6 +635,7 @@ function cancelEdit(step) {
       case 3: editingStep3.value = false; break;
       case 4: editingStep4.value = false; break;
       case 5: editingStep5.value = false; break;
+      case 6: editingStep6.value = false; break;
    }
 }
 
@@ -517,9 +647,10 @@ function saveStep(step) {
     let payload = { rekam_medis_id: props.record.id };
     if (step === 1) payload = { ...payload, ...formStep1, hewan_id: props.record.hewan_id };
     if (step === 2) payload.pemeriksaan_fisik = formStep2.pemeriksaan_fisik;
-    if (step === 3) payload.diagnosa = formStep3.diagnosa;
-    if (step === 4) payload.tindakan = formStep4.tindakan;
-    if (step === 5) payload.resep = formStep5.resep;
+    if (step === 3) payload.pemeriksaan_penunjang = formStep3.pemeriksaan_penunjang;
+    if (step === 4) payload.diagnosa = formStep4.diagnosa;
+    if (step === 5) payload.tindakan = formStep5.tindakan;
+    if (step === 6) payload.resep = formStep6.resep;
 
     apiRequest(route('rekam-medis.storeStep', step), 'POST', payload)
         .then(data => {
@@ -570,7 +701,7 @@ function submitFinalize() {
 
 function submitDelete() {
   isSubmitting.value = true;
-  deleteRequest(route('rekam-medis.delete', props.record.id))
+  deleteRequest(route('rekam-medis.deleteDraft', props.record.id))
   .then(data => {
     if (data.success) {
       isSubmitting.value = false;
@@ -591,6 +722,7 @@ function submitDelete() {
 // --- Master Data Setup ---
 function loadMasterData() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
   fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
   fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
@@ -598,6 +730,9 @@ function loadMasterData() {
 
 function refreshMasterPemeriksaanFisik() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
+}
+function refreshMasterPemeriksaanPenunjang() {
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
 }
 function refreshMasterDiagnosa() {
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
@@ -615,6 +750,43 @@ function goBack() {
   } else {
     router.visit(route('kelola-rekam-medis'));
   }
+}
+
+function getFileIcon(extension) {
+  const iconMap = {
+    'pdf': 'fa fa-file-pdf text-danger',
+    'doc': 'fa fa-file-word text-primary',
+    'docx': 'fa fa-file-word text-primary',
+    'jpg': 'fa fa-file-image text-success',
+    'jpeg': 'fa fa-file-image text-success',
+    'png': 'fa fa-file-image text-success',
+    'gif': 'fa fa-file-image text-success'
+  };
+  return iconMap[extension?.toLowerCase()] || 'fa fa-file text-secondary';
+}
+
+function formatFileSize(bytes) {
+  if (!bytes) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+function getTotalTindakan() {
+  return props.record.record_tindakan?.reduce((acc, item) => parseFloat(acc) + parseFloat((item.tindakan?.harga_dasar || 0) * item.jumlah ?? 0), 0) || 0;
+}
+
+function getTotalObat() {
+  return props.record.record_resep?.reduce((acc, item) => parseFloat(acc) + parseFloat((item.obat?.harga_satuan || 0) * item.jumlah ?? 0), 0) || 0;
+}
+
+function getTotalPemeriksaanPenunjang() {
+  return props.record.record_pemeriksaan_penunjang?.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0) || 0;
+}
+
+function getTotalKeseluruhan() {
+  return getTotalTindakan() + getTotalObat() + getTotalPemeriksaanPenunjang();
 }
 
 </script>

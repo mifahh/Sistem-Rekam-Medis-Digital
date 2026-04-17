@@ -42,6 +42,26 @@ class UserAccountController extends Controller
     }
 
     /**
+     * Get all user accounts (exclude current user).
+     */
+    public function getDokterData(Request $request)
+    {
+        try {
+            $users = User::where('role', 'dokter')
+                ->where('is_active', true)
+                ->orderBy('created_at', 'desc')
+                ->get(['id', 'nama_lengkap', 'email', 'nomor_telepon', 'role', 'is_active', 'email_verified_at', 'created_at']);
+
+            return response()->json($users);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Store a newly created user account.
      */
     public function store(Request $request)

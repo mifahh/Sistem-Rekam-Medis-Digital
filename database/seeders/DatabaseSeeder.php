@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Hewan;
+use App\Models\Pemilik;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -38,6 +40,8 @@ class DatabaseSeeder extends Seeder
             'is_active' => 1,
             'email_verified_at' => now(),
         ]);
+
+        Pemilik::factory()->count(10)->create();
 
         $this->call(MasterJenisHewanSeeder::class);
         $this->call(MasterPemeriksaanFisikSeeder::class);

@@ -54,23 +54,23 @@ class PemeriksaanPenunjangController extends Controller
     {
         try {
             $validated = $request->validate([
-                'nama_pemeriksaan' => 'required|string|max:255',
+                'nama_pemeriksaan_penunjang' => 'required|string|max:255',
                 'harga_dasar' => 'required|numeric|min:0',
                 'deskripsi' => 'nullable|string|max:500',
             ], [
-                'nama_pemeriksaan.required' => 'Nama pemeriksaan wajib diisi',
+                'nama_pemeriksaan_penunjang.required' => 'Nama pemeriksaan penunjang wajib diisi',
                 'harga_dasar.required' => 'Harga wajib diisi',
                 'harga_dasar.numeric' => 'Harga harus berupa angka',
                 'harga_dasar.min' => 'Harga tidak boleh kurang dari 0',
             ]);
 
-            $validated['nama_pemeriksaan'] = ucwords(strtolower(trim($validated['nama_pemeriksaan'])));
+            $validated['nama_pemeriksaan_penunjang'] = ucwords(strtolower(trim($validated['nama_pemeriksaan_penunjang'])));
             $item = MasterPemeriksaanPenunjang::create($validated);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Data pemeriksaan penunjang berhasil ditambahkan',
-                'item' => $item,
+                'pemeriksaan_penunjang' => $item,
             ], 201);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
@@ -92,17 +92,17 @@ class PemeriksaanPenunjangController extends Controller
     {
         try {
             $validated = $request->validate([
-                'nama_pemeriksaan' => 'required|string|max:255',
+                'nama_pemeriksaan_penunjang' => 'required|string|max:255',
                 'harga_dasar' => 'required|numeric|min:0',
                 'deskripsi' => 'nullable|string|max:500',
             ], [
-                'nama_pemeriksaan.required' => 'Nama pemeriksaan wajib diisi',
+                'nama_pemeriksaan_penunjang.required' => 'Nama pemeriksaan penunjang wajib diisi',
                 'harga_dasar.required' => 'Harga wajib diisi',
                 'harga_dasar.numeric' => 'Harga harus berupa angka',
                 'harga_dasar.min' => 'Harga tidak boleh kurang dari 0',
             ]);
 
-            $validated['nama_pemeriksaan'] = ucwords(strtolower(trim($validated['nama_pemeriksaan'])));
+            $validated['nama_pemeriksaan_penunjang'] = ucwords(strtolower(trim($validated['nama_pemeriksaan_penunjang'])));
             $pemeriksaanPenunjang->update($validated);
 
             return response()->json([

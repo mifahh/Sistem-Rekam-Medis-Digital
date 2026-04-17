@@ -37,7 +37,7 @@
     <div v-for="(item, index) in modelValue" :key="index" class="card mb-2">
       <div class="card-body p-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <strong>{{ getMasterName(item.diagnosa_id) }}</strong>
+          <strong>{{ getDiagnosaName(item.diagnosa_id) }}</strong>
           <button class="btn btn-sm btn-outline-danger" @click="removeItem(index)">
             <i class="fa fa-times"></i>
           </button>
@@ -88,8 +88,9 @@ const diagnosaOptions = computed(() => {
   return opts;
 });
 
-function getMasterName(id) {
-  return props.masterData.find(d => d.id === id)?.nama_diagnosa || 'Unknown';
+function getDiagnosaName(id) {
+  const item = props.masterData.find(d => d.id === id)
+  return item ? item.nama_diagnosa : 'Unknown'
 }
 
 function onDiagnosaSelected(val) {

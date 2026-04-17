@@ -59,30 +59,6 @@
           >
           <small v-if="errors.harga_satuan" class="text-danger d-block mt-1">{{ errors.harga_satuan }}</small>
         </div>
-        <div class="col-md-4 mb-3">
-          <label class="form-label">Stok <span class="text-danger">*</span></label>
-          <input
-            v-model.number="newObatStok"
-            type="number"
-            class="form-control"
-            :class="{ 'is-invalid': errors.stok }"
-            placeholder="Contoh: 100"
-            min="0"
-            :disabled="isSubmittingInline"
-          >
-          <small v-if="errors.stok" class="text-danger d-block mt-1">{{ errors.stok }}</small>
-        </div>
-        <div class="col-md-4 mb-3">
-          <label class="form-label">Tanggal Expired <span class="text-danger">*</span></label>
-          <input
-            v-model="newObatTanggalExpired"
-            type="date"
-            class="form-control"
-            :class="{ 'is-invalid': errors.tanggal_expired }"
-            :disabled="isSubmittingInline"
-          >
-          <small v-if="errors.tanggal_expired" class="text-danger d-block mt-1">{{ errors.tanggal_expired }}</small>
-        </div>
       </div>
   </InlineAdd>
 
@@ -100,15 +76,14 @@
         </thead>
         <tbody>
           <tr v-for="(item, index) in modelValue" :key="index">
-            <td>{{ getMasterName(item.obat_id) }}</td>
-            <td>Rp{{ formatCurrency(item.harga_saat_ini) }}</td>
+            <td>{{ getObatName(item.obat_id) }}</td>
+            <td>Rp{{ formatCurrency(getHarga(item)) }}</td>
             <td>
               <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
-                :class="{ 'is-invalid': errors['resep.' + index + '.jumlah'] }"
-                @input="item.subtotal = item.harga_saat_ini * item.jumlah">
+                :class="{ 'is-invalid': errors['resep.' + index + '.jumlah'] }">
               <small v-if="errors['resep.' + index + '.jumlah']" class="text-danger d-block mt-1">{{ errors['resep.' + index + '.jumlah'] }}</small>
             </td>
-            <td class="text-center"><strong>Rp{{ formatCurrency(item.subtotal) }}</strong></td>
+            <td class="text-center"><strong>Rp{{ formatCurrency(getSubtotal(item)) }}</strong></td>
             <td>
               <button class="btn btn-sm btn-outline-danger" @click="removeItem(index)">
                 <i class="fa fa-times"></i>
@@ -117,7 +92,7 @@
           </tr>
           <tr>
             <td colspan="3" class="text-end"><strong>Total</strong></td>
-            <td class="text-center"><strong>Rp{{ formatCurrency(modelValue.reduce((acc, item) => acc + item.subtotal, 0)) }}</strong></td>
+            <td class="text-center"><strong>Rp{{ formatCurrency(getTotal()) }}</strong></td>
             <td></td>
           </tr>
         </tbody>
@@ -134,7 +109,7 @@
 import { ref, computed, inject } from 'vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
-import { createNewObatApi } from '@/helpers/rekamMedisHelper';
+import { createNewObatApi, calculateHargaItem, calculateSubtotalItem, calculateTotalItems } from '@/helpers/rekamMedisHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 
 const props = defineProps({
@@ -165,8 +140,21 @@ const obatOptions = computed(() => {
   return opts;
 });
 
-function getMasterName(id) {
-  return props.masterData.find(d => d.id === id)?.nama_obat || 'Unknown';
+function getHarga(item) {
+  return calculateHargaItem(item, props.masterData, 'obat_id', 'harga_satuan');
+}
+
+function getSubtotal(item) {
+  return calculateSubtotalItem(item, props.masterData, 'obat_id', 'harga_satuan');
+}
+
+function getTotal() {
+  return calculateTotalItems(props.modelValue, props.masterData, 'obat_id', 'harga_satuan');
+}
+
+function getObatName(id) {
+  const item = props.masterData.find(o => o.id === id)
+  return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown'
 }
 
 function onObatSelected(val) {
@@ -174,7 +162,7 @@ function onObatSelected(val) {
     const master = props.masterData.find(o => o.id === Number(val));
     if (master) {
       const list = [...props.modelValue];
-      list.push({ obat_id: master.id, jumlah: 1, harga_saat_ini: parseFloat(master.harga_satuan), subtotal: parseFloat(master.harga_satuan) });
+      list.push({ obat_id: master.id, jumlah: 1 });
       emit('update:modelValue', list);
     }
     selectedObat.value = '';
@@ -197,7 +185,7 @@ function createNew() {
       const item = data.drug || data.obat; // Handle varying backend keys
       if (item) {
         const list = [...props.modelValue];
-        list.push({ obat_id: item.id, jumlah: 1, harga_saat_ini: parseFloat(item.harga_satuan), subtotal: parseFloat(item.harga_satuan) });
+        list.push({ obat_id: item.id, jumlah: 1 });
         emit('update:modelValue', list);
       }
       newObatNama.value = '';

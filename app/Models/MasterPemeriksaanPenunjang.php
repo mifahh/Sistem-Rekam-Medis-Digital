@@ -13,7 +13,7 @@ class MasterPemeriksaanPenunjang extends Model
     protected $table = 'master_pemeriksaan_penunjang';
 
     protected $fillable = [
-        'nama_pemeriksaan',
+        'nama_pemeriksaan_penunjang',
         'harga_dasar',
         'deskripsi',
         'is_active',

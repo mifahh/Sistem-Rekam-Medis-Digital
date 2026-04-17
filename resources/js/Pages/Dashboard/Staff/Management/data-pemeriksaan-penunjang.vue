@@ -192,7 +192,7 @@ watch(items, () => {
 
 // Methods
 function loadData() {
-  fetch(route('pemeriksaan-penunjang.getData'))
+  fetch(route('pemeriksaan-penunjang.getAllData'))
     .then(res => res.json())
     .then(data => {
       items.value = data

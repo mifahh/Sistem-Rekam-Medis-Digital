@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MedicalRecord;
 use App\Http\Controllers\Controller;
 use App\Models\RekamMedis;
 use App\Models\RecordPemeriksaanFisik;
+use App\Models\RecordPemeriksaanPenunjang;
 use App\Models\RecordDiagnosa;
 use App\Models\RecordTindakan;
 use App\Models\RecordResep;
@@ -18,6 +19,8 @@ use App\Models\InvoiceItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,15 +51,17 @@ class MedicalRecordController extends Controller
         try {
             $user = Auth::user();
 
-            $draft = RekamMedis::where('nama_dokter_hewan', $user->nama_lengkap)
+            $draft = RekamMedis::where('user_id', $user->id)
                 ->where('status', 'draft')
                 ->where('is_locked', false)
-                ->where('current_step', '<', 6)
+                ->where('current_step', '<', 7)
                 ->with([
+                    'dokter',
                     'hewan.pemilik',
                     'hewan.jenis',
-                    'pemilik',
                     'recordPemeriksaanFisik.pemeriksaanFisik',
+                    'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
+                    'recordPemeriksaanPenunjang.filesPenunjang',
                     'recordDiagnosa.diagnosa',
                     'recordTindakan.tindakan',
                     'recordResep.obat',
@@ -83,9 +88,12 @@ class MedicalRecordController extends Controller
         try {
             $records = RekamMedis::where('hewan_id', $id)
                 ->with([
-                    'hewan',
-                    'pemilik',
+                    'dokter',
+                    'hewan.pemilik',
+                    'hewan.jenis',
                     'recordPemeriksaanFisik.pemeriksaanFisik',
+                    'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
+                    'recordPemeriksaanPenunjang.filesPenunjang',
                     'recordDiagnosa.diagnosa',
                     'recordTindakan.tindakan',
                     'recordResep.obat',
@@ -117,10 +125,10 @@ class MedicalRecordController extends Controller
                 ->firstOrFail();
 
             // Delete sub-records
-            $rekamMedis->recordPemeriksaanFisik()->forceDelete();
-            $rekamMedis->recordDiagnosa()->forceDelete();
-            $rekamMedis->recordTindakan()->forceDelete();
-            $rekamMedis->recordResep()->forceDelete();
+            // $rekamMedis->recordPemeriksaanFisik()->forceDelete();
+            // $rekamMedis->recordDiagnosa()->forceDelete();
+            // $rekamMedis->recordTindakan()->forceDelete();
+            // $rekamMedis->recordResep()->forceDelete();
             $rekamMedis->delete();
 
             return response()->json([
@@ -174,7 +182,7 @@ class MedicalRecordController extends Controller
         $message = [
             'required' => ':attribute wajib diisi',
             'exists' => ':attribute tidak ditemukan',
-            'string' => ':attribute harus berupa string',
+            'string' => ':attribute harus berupa kata',
             'date' => ':attribute harus berupa tanggal',
             'numeric' => ':attribute harus berupa angka',
             'max' => ':attribute maksimal :max karakter',
@@ -186,7 +194,7 @@ class MedicalRecordController extends Controller
             'hewan_id' => 'required|exists:hewan,id',
             'usia' => 'nullable|numeric|min:0',
             'ciri_fisik' => 'nullable|string|max:255',
-            'nama_dokter_hewan' => 'required|string|max:255',
+            'user_id' => 'required|exists:users,id',
             'tanggal' => 'required|date',
             'tujuan' => 'nullable|string|max:255',
             'anamnesis' => 'required|string',
@@ -194,15 +202,14 @@ class MedicalRecordController extends Controller
             'berat_badan' => 'required|numeric|min:0',
         ], $message);
 
-        // Get hewan to find pemilik_id
+        // Get hewan
         $hewan = Hewan::findOrFail($validated['hewan_id']);
 
         $data = [
-            'pemilik_id' => $hewan->pemilik_id,
             'hewan_id' => $validated['hewan_id'],
             'usia' => $validated['usia'] ?? $hewan->usia ?? null,
             'ciri_fisik' => $validated['ciri_fisik'] ?? $hewan->ciri_fisik ?? null,
-            'nama_dokter_hewan' => $validated['nama_dokter_hewan'],
+            'user_id' => $validated['user_id'],
             'tanggal' => $validated['tanggal'],
             'tujuan' => $validated['tujuan'] ?? null,
             'anamnesis' => $validated['anamnesis'],
@@ -214,12 +221,18 @@ class MedicalRecordController extends Controller
 
         if ($validated['rekam_medis_id']) {
             // auto update data hewan terdaftar
-            if($validated['usia'] != $hewan->usia || $validated['ciri_fisik'] != $hewan->ciri_fisik){
-                $hewan->update([
-                    'usia' => $validated['usia'],
-                    'ciri_fisik' => $validated['ciri_fisik'],
-                ]);
+            $newUsia = $validated['usia'] ?? $hewan->usia;
+            $newCiriFisik = $validated['ciri_fisik'] ?? $hewan->ciri_fisik;
+
+            if (!is_null($validated['usia']) || !is_null($validated['ciri_fisik'])) {
+                if (($newUsia > $hewan->usia) || ($newCiriFisik !== $hewan->ciri_fisik)) {
+                    $hewan->update([
+                        'usia' => $newUsia,
+                        'ciri_fisik' => $newCiriFisik,
+                    ]);
+                }
             }
+
             $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
                 ->where('is_locked', false)
                 ->firstOrFail();
@@ -229,7 +242,7 @@ class MedicalRecordController extends Controller
             $rekamMedis = RekamMedis::create($data);
         }
 
-        $rekamMedis->load('hewan.pemilik', 'hewan.jenis', 'pemilik');
+        $rekamMedis->load('hewan.pemilik', 'hewan.jenis');
 
         return response()->json([
             'success' => true,
@@ -288,9 +301,124 @@ class MedicalRecordController extends Controller
     }
 
     /**
-     * Step 3: Diagnosa — sync record_diagnosa
+     * Step 2.5: Pemeriksaan Penunjang — optional supporting examinations with file uploads
      */
     private function handleStep3(Request $request)
+    {
+        $message = [
+            'required' => 'wajib ada',
+            'exists' => ':attribute tidak ditemukan',
+            'string' => 'harus berupa string',
+            'max' => 'maksimal :max karakter',
+            'array' => ':attribute harus berupa array',
+            'numeric' => 'harus berupa angka',
+            'min' => 'minimal :min',
+        ];
+
+        $validated = $request->validate([
+            'rekam_medis_id' => 'required|exists:rekam_medis,id',
+            'pemeriksaan_penunjang' => 'nullable|array',
+            'pemeriksaan_penunjang.*.pemeriksaan_penunjang_id' => 'required|exists:master_pemeriksaan_penunjang,id',
+            'pemeriksaan_penunjang.*.jumlah' => 'required|numeric|min:1',
+            'pemeriksaan_penunjang.*.keterangan' => 'nullable|string|max:500',
+        ], $message);
+
+        $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
+            ->where('is_locked', false)
+            ->firstOrFail();
+
+        // Delete existing records
+        $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+
+        $items = $validated['pemeriksaan_penunjang'] ?? [];
+        foreach ($items as $index => $item) {
+            // Create record pemeriksaan penunjang
+            $recordPenunjang = RecordPemeriksaanPenunjang::create([
+                'rekam_medis_id' => $rekamMedis->id,
+                'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
+                'jumlah' => $item['jumlah'],
+                'keterangan' => $item['keterangan'] ?? null,
+            ]);
+
+            // Handle file uploads if provided
+            if ($request->hasFile("pemeriksaan_penunjang.{$index}.files")) {
+                $files = $request->file("pemeriksaan_penunjang.{$index}.files");
+                if (!is_array($files)) {
+                    $files = [$files];
+                }
+
+                foreach ($files as $file) {
+                    $this->storeFilePenunjang($recordPenunjang->id, $file);
+                }
+            }
+        }
+
+        // Update current step - step 3 (penunjang) completes, move to step 4
+        $rekamMedis->update(['current_step' => 4]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data pemeriksaan penunjang berhasil disimpan',
+            'rekam_medis_id' => $rekamMedis->id,
+        ]);
+    }
+
+    /**
+     * Store a file for pemeriksaan penunjang
+     */
+    private function storeFilePenunjang($recordPenunjangId, $file)
+    {
+        try {
+            // Validate file
+            if (!$file || !$file->isValid()) {
+                throw new \Exception('File tidak valid');
+            }
+
+            // Get file information
+            $originalName = $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $mimeType = $file->getClientMimeType();
+            $fileSize = $file->getSize();
+
+            // Validate file size (max 10MB)
+            $maxSize = 10 * 1024 * 1024;
+            if ($fileSize > $maxSize) {
+                throw new \Exception('Ukuran file terlalu besar (maksimal 10MB)');
+            }
+
+            // Generate unique filename
+            $diskFileName = Str::uuid() . '.' . $extension;
+            $directory = 'pemeriksaan_penunjang';
+
+            // Store file using Laravel's store method
+            $path = $file->storeAs($directory, $diskFileName, 'public');
+
+            if (!$path) {
+                throw new \Exception('Gagal menyimpan file ke storage');
+            }
+
+            // Create file record in database
+            if (class_exists('App\Models\FilesPenunjang')) {
+                \App\Models\FilesPenunjang::create([
+                    'record_pemeriksaan_penunjang_id' => $recordPenunjangId,
+                    'uploaded_by' => Auth::user()->id,
+                    'nama_file_asli' => $originalName,
+                    'nama_file_disk' => $diskFileName,
+                    'path_file' => $path,
+                    'mime_type' => $mimeType,
+                    'extension' => $extension,
+                    'ukuran_file' => $fileSize,
+                    'tipe_file' => 'Hasil',
+                ]);
+            }
+
+            return true;
+        } catch (\Exception $e) {
+            // \Log::error('Error storing pemeriksaan penunjang file: ' . $e->getMessage());
+            throw $e; // Throw exception untuk ditangkap oleh storeStep
+        }
+    }
+    private function handleStep4(Request $request)
     {
         $message = [
             'required' => ':attribute wajib ada',
@@ -323,7 +451,7 @@ class MedicalRecordController extends Controller
             ]);
         }
 
-        $rekamMedis->update(['current_step' => 4]);
+        $rekamMedis->update(['current_step' => 5]);
 
         return response()->json([
             'success' => true,
@@ -333,9 +461,9 @@ class MedicalRecordController extends Controller
     }
 
     /**
-     * Step 4: Terapi/Tindakan — sync record_tindakan
+     * Step 5: Terapi/Tindakan — sync record_tindakan
      */
-    private function handleStep4(Request $request)
+    private function handleStep5(Request $request)
     {
         $message = [
             'required' => 'wajib ada',
@@ -350,9 +478,7 @@ class MedicalRecordController extends Controller
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'tindakan' => 'nullable|array',
             'tindakan.*.tindakan_id' => 'required|exists:master_tindakan,id',
-            'tindakan.*.harga_saat_ini' => 'required|numeric|min:0',
             'tindakan.*.jumlah' => 'required|integer|min:1',
-            'tindakan.*.subtotal' => 'required|numeric|min:0',
         ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
@@ -367,13 +493,11 @@ class MedicalRecordController extends Controller
             RecordTindakan::create([
                 'rekam_medis_id' => $rekamMedis->id,
                 'tindakan_id' => $item['tindakan_id'],
-                'harga_saat_ini' => $item['harga_saat_ini'],
                 'jumlah' => $item['jumlah'],
-                'subtotal' => $item['subtotal'],
             ]);
         }
 
-        $rekamMedis->update(['current_step' => 5]);
+        $rekamMedis->update(['current_step' => 6]);
 
         return response()->json([
             'success' => true,
@@ -383,9 +507,9 @@ class MedicalRecordController extends Controller
     }
 
     /**
-     * Step 5: Obat/Resep — sync record_resep
+     * Step 6: Obat/Resep — sync record_resep
      */
-    private function handleStep5(Request $request)
+    private function handleStep6(Request $request)
     {
         $message = [
             'required' => 'wajib ada',
@@ -401,8 +525,6 @@ class MedicalRecordController extends Controller
             'resep' => 'nullable|array',
             'resep.*.obat_id' => 'required|exists:master_obat,id',
             'resep.*.jumlah' => 'required|integer|min:1',
-            'resep.*.harga_saat_ini' => 'required|numeric|min:0',
-            'resep.*.subtotal' => 'required|numeric|min:0',
         ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
@@ -418,13 +540,11 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'obat_id' => $item['obat_id'],
                 'jumlah' => $item['jumlah'],
-                'harga_saat_ini' => $item['harga_saat_ini'],
-                'subtotal' => $item['subtotal'],
             ]);
         }
 
-        // Step 5 is the last data step; step 6 is client-only summary
-        $rekamMedis->update(['current_step' => 6]);
+        // Step 6 is the last data step; step 7 is client-only summary
+        $rekamMedis->update(['current_step' => 7]);
 
         return response()->json([
             'success' => true,
@@ -463,10 +583,12 @@ class MedicalRecordController extends Controller
     public function show($id): Response
     {
         $rekamMedis = RekamMedis::with([
+            'dokter',
             'hewan.pemilik',
             'hewan.jenis',
-            'pemilik',
             'recordPemeriksaanFisik.pemeriksaanFisik',
+            'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
+            'recordPemeriksaanPenunjang.filesPenunjang',
             'recordDiagnosa.diagnosa',
             'recordTindakan.tindakan',
             'recordResep.obat',
@@ -476,26 +598,6 @@ class MedicalRecordController extends Controller
         return Inertia::render('Dashboard/Search/detail-rekam-medis', [
             'record' => $rekamMedis,
         ]);
-    }
-
-    /**Delete the medical record with status draft */
-    public function delete($id)
-    {
-        try{
-            $rekamMedis = RekamMedis::where('is_locked', false)->findOrFail($id);
-            $rekamMedis->delete();
-
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Rekam Medis Berhasil dihapus',
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan saat menghapus data: ' . $e->getMessage()
-            ], 500);
-        }
     }
 
     /**
@@ -512,6 +614,8 @@ class MedicalRecordController extends Controller
                 $rekamMedis = RekamMedis::with([
                     'hewan.pemilik',
                     'recordTindakan.tindakan',
+                    'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
+                    'recordPemeriksaanPenunjang.filesPenunjang',
                     'recordResep.obat'
                 ])->where('is_locked', false)->findOrFail($id);
 
@@ -522,10 +626,17 @@ class MedicalRecordController extends Controller
                     'finalized_at' => now(),
                 ]);
 
-                // Calculate total from tindakan and resep
-                $totalTindakan = $rekamMedis->recordTindakan->sum('subtotal');
-                $totalResep = $rekamMedis->recordResep->sum('subtotal');
-                $jumlahTotal = $totalTindakan + $totalResep;
+                // Calculate total from tindakan, pemeriksaan penunjang, and resep
+                $totalTindakan = $rekamMedis->recordTindakan->sum(function($item) {
+                    return $item->subtotal ?? ($item->tindakan->harga_dasar * $item->jumlah);
+                });
+                $totalPemeriksaanPenunjang = $rekamMedis->recordPemeriksaanPenunjang->sum(function($item) {
+                    return $item->pemeriksaanPenunjang->harga_dasar ?? 0;
+                });
+                $totalResep = $rekamMedis->recordResep->sum(function($item) {
+                    return $item->subtotal ?? ($item->obat->harga_satuan * $item->jumlah);
+                });
+                $jumlahTotal = $totalTindakan + $totalPemeriksaanPenunjang + $totalResep;
 
                 // Create Tagihan / Invoice
                 $invoice = Invoice::create([
@@ -543,23 +654,37 @@ class MedicalRecordController extends Controller
 
                 // Create Invoice Items from Tindakan
                 foreach ($rekamMedis->recordTindakan as $tindakan) {
+                    $price = $tindakan->tindakan->harga_dasar;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
                         'item_name' => $tindakan->tindakan->nama_tindakan,
-                        'price_at_that_time' => $tindakan->harga_saat_ini,
+                        'price_at_that_time' => $price,
                         'qty' => $tindakan->jumlah,
-                        'subtotal' => $tindakan->subtotal,
+                        'subtotal' => $tindakan->subtotal ?? ($price * $tindakan->jumlah),
+                    ]);
+                }
+
+                // Create Invoice Items from Pemeriksaan Penunjang
+                foreach ($rekamMedis->recordPemeriksaanPenunjang as $penunjang) {
+                    $price = $penunjang->pemeriksaanPenunjang->harga_dasar;
+                    InvoiceItem::create([
+                        'invoice_id' => $invoice->id,
+                        'item_name' => $penunjang->pemeriksaanPenunjang->nama_pemeriksaan,
+                        'price_at_that_time' => $price,
+                        'qty' => 1,
+                        'subtotal' => $price,
                     ]);
                 }
 
                 // Create Invoice Items from Obat/Resep
                 foreach ($rekamMedis->recordResep as $resep) {
+                    $price = $resep->harga_saat_ini ?? $resep->obat->harga_satuan;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
                         'item_name' => $resep->obat->nama_obat . ' (' . $resep->obat->satuan . ')',
-                        'price_at_that_time' => $resep->harga_saat_ini,
+                        'price_at_that_time' => $price,
                         'qty' => $resep->jumlah,
-                        'subtotal' => $resep->subtotal,
+                        'subtotal' => $resep->subtotal ?? ($price * $resep->jumlah),
                     ]);
                 }
 
