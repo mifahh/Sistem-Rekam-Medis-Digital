@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'brevo' => [
+        'key' => env('BREVO_KEY'),
+        'secret' => env('BREVO_SECRET'),
+    ],
+
 ];

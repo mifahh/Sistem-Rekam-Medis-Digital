@@ -15,6 +15,8 @@ class RecordPemeriksaanPenunjang extends Model
         'rekam_medis_id',
         'pemeriksaan_penunjang_id',
         'jumlah',
+        'harga_saat_ini',
+        'subtotal',
         'keterangan',
     ];
 
@@ -22,6 +24,12 @@ class RecordPemeriksaanPenunjang extends Model
         'created_at',
         'updated_at',
         'deleted_at',
+    ];
+
+    protected $casts = [
+        'jumlah' => 'integer',
+        'harga_saat_ini' => 'decimal:2',
+        'subtotal' => 'decimal:2',
     ];
 
     /**

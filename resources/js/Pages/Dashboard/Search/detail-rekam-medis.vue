@@ -548,7 +548,7 @@ const masterObat = ref([])
 
 onMounted(() => {
   document.title = 'Detail Rekam Medis - K-One Animal Care'
-  console.log('Mounted with record:', props.record)
+  // console.log('Mounted with record:', props.record)
   if (!props.record.is_locked) {
     loadMasterData()
   }

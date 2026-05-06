@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
+
 
 class LoginRequest extends FormRequest
 {
@@ -27,7 +29,14 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email|exists:users,email',
+            'email' => [
+                'string',
+                'lowercase',
+                'required',
+                'email',
+                'max:255',
+                Rule::exists('users', 'email')->whereNotNull('email_verified_at')
+            ],
             'password' => 'required',
         ];
     }
@@ -36,7 +45,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'required' => ':attribute wajib diisi, tidak boleh kosong',
-            'exists' => ':attribute tidak terdaftar dalam sistem',
+            'exists' => ':attribute belum terdaftar atau belum terverifikasi',
             'email' => ':attribute harus berupa email yang valid',
         ];
     }

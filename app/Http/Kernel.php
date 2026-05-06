@@ -38,5 +38,7 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'role' => \App\Http\Middleware\RoleMiddleware::class, // middleware custom role
         'status' => \App\Http\Middleware\StatusMiddleware::class, // middleware custom status
+        'pet.status' => \App\Http\Middleware\PetStatusMiddleware::class,
+        'owner.status' => \App\Http\Middleware\OwnerStatusMiddleware::class,
     ];
 }

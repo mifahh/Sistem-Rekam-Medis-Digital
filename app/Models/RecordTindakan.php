@@ -16,11 +16,15 @@ class RecordTindakan extends Model
     protected $fillable = [
         'rekam_medis_id',
         'tindakan_id',
+        'harga_saat_ini',
         'jumlah',
+        'subtotal',
     ];
 
     protected $casts = [
+        'harga_saat_ini' => 'decimal:2',
         'jumlah' => 'integer',
+        'subtotal' => 'decimal:2',
     ];
 
     /**

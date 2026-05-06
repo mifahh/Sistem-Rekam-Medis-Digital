@@ -321,7 +321,7 @@ function cancelEditEmail() {
 }
 
 function sendVerificationEmail() {
-  router.post(route('email/verification-notification'), {}, {
+  router.post(route('verification.send'), {}, {
     preserveScroll: true,
     onSuccess: () => {
       showEmailVerificationMessage.value = true

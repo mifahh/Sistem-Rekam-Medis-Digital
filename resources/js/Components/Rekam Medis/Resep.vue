@@ -192,7 +192,7 @@ function createNew() {
       newObatSatuan.value = '';
       newObatHarga.value = 0;
       newObatStok.value = 0;
-      newObatTanggalExpired.value = '';
+      newObatTanggalExpired.value = ''; // ???
       selectedObat.value = '';
     } else {
       addNotification('danger', data.message || 'Gagal menambahkan');

@@ -12,6 +12,9 @@
               <option value="Sudah Bayar">Sudah Bayar</option>
             </select>
           </div>
+          <button @click="openAddInvoiceModal" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Buat Invoice Baru
+          </button>
         </div>
         <div class="card-body px-0 pt-0 pb-2">
           <div class="table-responsive p-3">
@@ -21,6 +24,55 @@
       </div>
     </div>
   </div>
+
+    <!-- Modal Invoice -->
+  <Modal
+    :show="showModal"
+    title="Buat Invoice"
+    size="lg"
+    @close="closeModal"
+    @confirm="save"
+    :submit-state="isSubmittingInvoice"
+    :primary-button-text="InvoiceMode === 'create' ? 'Simpan' : 'Perbarui'"
+  >
+    <form @submit.prevent="saveInvoice">
+      <div class="mb-3">
+        <label class="form-label">Nama Tindakan <span class="text-danger">*</span></label>
+        <input
+          v-model="therapyForm.nama_tindakan"
+          type="text"
+          class="form-control"
+          :class="{ 'is-invalid': therapyErrors.nama_tindakan }"
+          placeholder="Contoh: Vaksin Rabies"
+          :disabled="isSubmittingTherapy"
+        >
+        <small v-if="therapyErrors.nama_tindakan" class="text-danger d-block mt-1">{{ therapyErrors.nama_tindakan }}</small>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Deskripsi</label>
+        <textarea
+          v-model="therapyForm.deskripsi"
+          class="form-control"
+          rows="3"
+          placeholder="Masukkan deskripsi tindakan(Opsional)"
+          :disabled="isSubmittingTherapy"
+        ></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Harga <span class="text-danger">*</span></label>
+        <input
+          v-model.number="therapyForm.harga_dasar"
+          type="number"
+          class="form-control"
+          :class="{ 'is-invalid': therapyErrors.harga_dasar }"
+          placeholder="Contoh: 150000"
+          min="0"
+          :disabled="isSubmittingTherapy"
+        >
+        <small v-if="therapyErrors.harga_dasar" class="text-danger d-block mt-1">{{ therapyErrors.harga_dasar }}</small>
+      </div>
+    </form>
+  </Modal>
 </template>
 
 <script setup>
@@ -30,8 +82,10 @@ import DataTablesCore from 'datatables.net-bs5'
 import DataTableVue from 'datatables.net-vue3'
 import Layout from '@/Layouts/Layout.vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
+import Modal from '@/Components/Modal.vue';
 import { apiRequest } from '@/helpers/fetchHelper'
 import { clearErrors, assignErrors } from '@/helpers/formHelper'
+import { reactive } from 'vue';
 
 defineOptions({ layout: Layout })
 
@@ -42,6 +96,8 @@ DataTableVue.use(DataTablesCore)
 
 // State
 const filterStatus = ref('')
+const showModal = ref(false)
+const isSubmitting = ref(false)
 
 const paymentColumns = [
   { data: 'invoiceNumber', title: 'Nomor Invoice' },
@@ -79,48 +135,11 @@ const paymentOptions = {
   }
 }
 
-const payments = ref([
-  {
-    id: 1,
-    invoiceNumber: 'INV-2024-00123',
-    ownerName: 'Budi Santoso',
-    petName: 'Fluffy',
-    totalAmount: 495000,
-    status: 'Belum Bayar'
-  },
-  {
-    id: 2,
-    invoiceNumber: 'INV-2024-00122',
-    ownerName: 'Siti Rahayu',
-    petName: 'Max',
-    totalAmount: 350000,
-    status: 'Sudah Bayar'
-  },
-  {
-    id: 3,
-    invoiceNumber: 'INV-2024-00121',
-    ownerName: 'Ahmad Wijaya',
-    petName: 'Tweety',
-    totalAmount: 150000,
-    status: 'Sudah Bayar'
-  },
-  {
-    id: 4,
-    invoiceNumber: 'INV-2024-00120',
-    ownerName: 'Budi Santoso',
-    petName: 'Fluffy',
-    totalAmount: 200000,
-    status: 'Belum Bayar'
-  },
-  {
-    id: 5,
-    invoiceNumber: 'INV-2024-00119',
-    ownerName: 'Siti Rahayu',
-    petName: 'Max',
-    totalAmount: 400000,
-    status: 'Sudah Bayar'
-  }
-])
+const payments = ref([])
+
+const form = reactive({
+
+})
 
 // Computed
 const filteredPayments = computed(() => {
@@ -133,8 +152,29 @@ const filteredPayments = computed(() => {
 // Lifecycle
 onMounted(() => {
   document.title = 'Daftar Pembayaran - Intelligent system'
+  loadData()
   attachViewButtonListeners()
 })
+
+function loadData() {
+  apiRequest(route(invoice.show)).then(data => {
+    if (data.success) {
+      payments.value = data.invoices.map(inv => ({
+        id: inv.id,
+        invoiceNumber: `INV-${String(inv.id).padStart(6, '0')}`,
+        ownerName: inv.pemilik ? inv.pemilik.nama_pemilik : 'N/A',
+        petName: inv.hewan ? inv.hewan.nama_hewan : 'N/A',
+        totalAmount: inv.jumlah_total,
+        status: inv.status
+      }))
+    } else {
+      showNotification('danger', data.message || 'Gagal memuat data pembayaran')
+    }
+  }).catch(err => {
+    console.error('Error:', err)
+    showNotification('danger', 'Terjadi kesalahan saat memuat data pembayaran')
+  })
+}
 
 // Watcher
 watch(filteredPayments, () => {
@@ -167,6 +207,59 @@ function attachViewButtonListeners() {
       viewPaymentDetails(paymentId)
     })
   })
+}
+
+// Modal methods
+function openAddInvoiceModal() {
+  Object.assign(form, { id: null, nama_pemeriksaan: '', harga_dasar: 0, deskripsi: '' })
+  clearErrors(errors)
+  showModal.value = true
+}
+
+function closeModal() {
+  showModal.value = false
+  Object.assign(form, { id: null, nama_pemeriksaan: '', harga_dasar: 0, deskripsi: '' })
+  clearErrors(errors)
+}
+
+function save() {
+  if (isSubmitting.value) return
+
+  isSubmitting.value = true
+  clearErrors(errors)
+
+  const endpoint = mode.value === 'create'
+    ? route('pemeriksaan-penunjang.store')
+    : route('pemeriksaan-penunjang.update', form.id)
+
+  const method = mode.value === 'create' ? 'POST' : 'PUT'
+
+  const payload = {
+    nama_pemeriksaan: form.nama_pemeriksaan,
+    harga_dasar: form.harga_dasar,
+    deskripsi: form.deskripsi
+  }
+
+  apiRequest(endpoint, method, payload)
+    .then(data => {
+      if (data.success) {
+        loadData()
+        closeModal()
+        showNotification('success', data.message || 'Data berhasil disimpan')
+      } else {
+        if (data.errors) {
+          assignErrors(errors, data.errors)
+        } else {
+          showNotification('danger', data.message || 'Gagal menyimpan data')
+        }
+      }
+      isSubmitting.value = false
+    })
+    .catch(err => {
+      console.error('Error:', err)
+      showNotification('danger', 'Terjadi kesalahan saat menyimpan data')
+      isSubmitting.value = false
+    })
 }
 </script>
 

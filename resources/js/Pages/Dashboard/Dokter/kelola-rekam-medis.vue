@@ -148,7 +148,7 @@
         <div class="card-body">
           <i class="fa fa-inbox text-secondary" style="font-size: 3rem;"></i>
           <p class="text-secondary mt-3">Belum ada riwayat rekam medis untuk pasien ini</p>
-          <Link :href="route('buat-rekam-medis')" class="btn btn-sm btn-primary mt-3">
+          <Link v-if="selectedPet?.is_active" :href="route('buat-rekam-medis')" class="btn btn-sm btn-primary mt-3">
             <i class="fa fa-plus me-1"></i>Buat Rekam Medis
           </Link>
         </div>
@@ -186,7 +186,7 @@ onMounted(() => {
 
 // Methods
 function loadPets() {
-  fetch(route('hewan.getData'))
+  fetch(route('hewan.getAllData'))
     .then(res => res.json())
     .then(data => { pets.value = data })
     .catch(err => addNotification('danger', err.message))

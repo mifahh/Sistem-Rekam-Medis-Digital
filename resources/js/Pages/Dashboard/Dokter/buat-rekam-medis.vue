@@ -766,7 +766,6 @@ function resetAndStartNew() {
   formStep6.resep = []
 
   Object.keys(errors).forEach(key => delete errors[key])
-  clearLocalStorage()
 }
 </script>
 

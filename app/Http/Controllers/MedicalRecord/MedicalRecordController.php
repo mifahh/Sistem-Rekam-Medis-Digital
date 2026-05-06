@@ -13,6 +13,7 @@ use App\Models\MasterPemeriksaanFisik;
 use App\Models\MasterDiagnosa;
 use App\Models\MasterTindakan;
 use App\Models\MasterObat;
+use App\Models\MasterPemeriksaanPenunjang;
 use App\Models\Hewan;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -337,6 +338,8 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
                 'jumlah' => $item['jumlah'],
+                'harga_saat_ini' => MasterPemeriksaanPenunjang::find($item['pemeriksaan_penunjang_id'])->harga ?? 0,
+                'subtotal' => ($item['jumlah'] * (MasterPemeriksaanPenunjang::find($item['pemeriksaan_penunjang_id'])->harga ?? 0)),
                 'keterangan' => $item['keterangan'] ?? null,
             ]);
 
@@ -494,6 +497,8 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'tindakan_id' => $item['tindakan_id'],
                 'jumlah' => $item['jumlah'],
+                'harga_saat_ini' => MasterTindakan::find($item['tindakan_id'])->harga_dasar ?? 0,
+                'subtotal' => ($item['jumlah'] * (MasterTindakan::find($item['tindakan_id'])->harga_dasar ?? 0)),
             ]);
         }
 
@@ -540,6 +545,8 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'obat_id' => $item['obat_id'],
                 'jumlah' => $item['jumlah'],
+                'harga_saat_ini' => MasterObat::find($item['obat_id'])->harga_jual ?? 0,
+                'subtotal' => ($item['jumlah'] * (MasterObat::find($item['obat_id'])->harga_jual ?? 0)),
             ]);
         }
 

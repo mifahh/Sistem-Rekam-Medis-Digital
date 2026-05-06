@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'status' => \App\Http\Middleware\StatusMiddleware::class,
+            'pet.status' => \App\Http\Middleware\PetStatusMiddleware::class,
+            'owner.status' => \App\Http\Middleware\OwnerStatusMiddleware::class,
         ]);
 
         // $middleware->redirectUsersTo(function () {

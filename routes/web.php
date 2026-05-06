@@ -43,7 +43,7 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     //get data
-    Route::middleware('throttle:25,1')->group(function () {
+    Route::middleware('throttle:50,1')->group(function () {
         //all data
         Route::get('pemilik/getAllData', [AnimalOwnerController::class, 'getAllData'])->name('pemilik.getAllData');
         Route::get('hewan/getAllData', [AnimalController::class, 'getAllData'])->name('hewan.getAllData');
@@ -98,8 +98,8 @@ Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
     Route::get('daftar-pembayaran', [InvoiceController::class, 'index'])->name('daftar-pembayaran');
 
     // get data invoice
-    Route::middleware('throttle:25,1')->group(function () {
-
+    Route::middleware('throttle:50,1')->group(function () {
+        Route::get('invoice/getData', [InvoiceController::class, 'getAllData'])->name('invoice.show');
     });
 
     // Pemilik CRUD Routes
@@ -135,12 +135,14 @@ Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
     Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
     Route::get('buat-rekam-medis', [MedicalRecordController::class, 'create'])->name('buat-rekam-medis');
 
-    // Wizard step routes
-    Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
     // Medical Record Management (CRUD)
-    Route::post('simpan-rekam-medis', [MedicalRecordController::class, 'store'])->name('simpan-rekam-medis');
+    Route::middleware(['pet.status', 'owner.status'])->group(function () {
+        // Wizard step routes
+        Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
+        Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep')
+            ->where('step', '1|2|3|4|5');
+    });
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
-    Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep');
 
     Route::middleware('throttle:25,1')->group(function () {
         // get detail rekam medis by id

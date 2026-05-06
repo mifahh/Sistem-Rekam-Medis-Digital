@@ -15,10 +15,12 @@ class Invoice extends Model
 
     protected $fillable = [
         'invoice_number',
+        'pemilik_id',
         'nama_penerima',
         'hewan_id',
         'alamat',
         'nomor_telepon',
+        'harga_jasa_dokter',
         'rekam_medis_id',
         'jumlah_total',
         'status',
@@ -29,6 +31,7 @@ class Invoice extends Model
     protected $casts = [
         'tanggal_pembayaran' => 'date',
         'jumlah_total' => 'decimal:2',
+        'harga_jasa_dokter' => 'decimal:2',
     ];
 
     /**
@@ -45,6 +48,14 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class, 'invoice_id');
+    }
+
+    /**
+     * Get the pemilik for this invoice
+     */
+    public function pemilik(): BelongsTo
+    {
+        return $this->belongsTo(Pemilik::class, 'pemilik_id');
     }
 
     /**
