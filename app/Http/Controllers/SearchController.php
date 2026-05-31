@@ -40,13 +40,15 @@ class SearchController extends Controller
                 'hewan.pemilik',
                 'hewan.jenis',
                 'pemilik',
+                'dokter',
                 'recordPemeriksaanFisik.pemeriksaanFisik',
                 'recordDiagnosa.diagnosa',
                 'recordTindakan.tindakan',
                 'recordResep.obat',
             ])
             ->leftJoin('hewan', 'rekam_medis.hewan_id', '=', 'hewan.id')
-            ->leftJoin('pemilik', 'rekam_medis.pemilik_id', '=', 'pemilik.id')
+            ->leftJoin('users', 'rekam_medis.user_id', '=', 'users.id')
+            ->leftjoin('pemilik', 'hewan.pemilik_id', '=', 'pemilik.id')
             ->select('rekam_medis.*')
             ->where(function ($q) use ($query) {
                 // Search by nomor_ambulator directly on RekamMedis
@@ -54,7 +56,7 @@ class SearchController extends Controller
                   // Search by tanggal
                   ->orWhere('rekam_medis.tanggal', 'LIKE', "%{$query}%")
                   // Search by nama_dokter_hewan
-                  ->orWhere('rekam_medis.nama_dokter_hewan', 'LIKE', "%{$query}%")
+                  ->orWhere('users.nama_lengkap', 'LIKE', "%{$query}%")
                   // Search through relationships
                   ->orWhere('hewan.nama_hewan', 'LIKE', "%{$query}%")
                   ->orWhere('pemilik.nama_lengkap', 'LIKE', "%{$query}%")
@@ -68,7 +70,7 @@ class SearchController extends Controller
 
             // Handle sorting
             $sortDirection = in_array(strtolower($selected_sort), ['asc', 'desc']) ? strtolower($selected_sort) : 'desc';
-            
+
             if ($selected_sortBy === 'nama_hewan') {
                 $records->orderBy('hewan.nama_hewan', $sortDirection);
             } elseif ($selected_sortBy === 'nama_pemilik') {

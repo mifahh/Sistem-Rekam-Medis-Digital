@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('invoice_id');
             $table->string('item_name');
+            $table->date('item_start_date')->nullable();
+            $table->date('item_end_date')->nullable();
             $table->decimal('price_at_that_time', 10, 2)->unsigned();
             $table->unsignedInteger('qty')->default(1);
             $table->decimal('subtotal', 10, 2)->unsigned();

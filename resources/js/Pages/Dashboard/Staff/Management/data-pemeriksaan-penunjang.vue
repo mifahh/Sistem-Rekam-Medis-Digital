@@ -38,14 +38,14 @@
       <div class="mb-3">
         <label class="form-label">Nama Pemeriksaan <span class="text-danger">*</span></label>
         <input
-          v-model="form.nama_pemeriksaan"
+          v-model="form.nama_pemeriksaan_penunjang"
           type="text"
           class="form-control"
-          :class="{ 'is-invalid': errors.nama_pemeriksaan }"
+          :class="{ 'is-invalid': errors.nama_pemeriksaan_penunjang }"
           placeholder="Contoh: X-Ray, USG, Darah Lengkap"
           :disabled="isSubmitting"
         >
-        <small v-if="errors.nama_pemeriksaan" class="text-danger d-block mt-1">{{ errors.nama_pemeriksaan }}</small>
+        <small v-if="errors.nama_pemeriksaan_penunjang" class="text-danger d-block mt-1">{{ errors.nama_pemeriksaan_penunjang }}</small>
       </div>
       <div class="mb-3">
         <label class="form-label">Harga Dasar <span class="text-danger">*</span></label>
@@ -87,8 +87,8 @@
     :submit-state="isToggling"
     :primary-button-text="selectedItem?.is_active ? 'Nonaktifkan' : 'Aktifkan'"
     :confirm-message="selectedItem?.is_active
-      ? `Apakah Anda yakin ingin menonaktifkan pemeriksaan '${selectedItem?.nama_pemeriksaan}'? Data yang dinonaktifkan tidak akan muncul pada pilihan rekam medis.`
-      : `Apakah Anda yakin ingin mengaktifkan kembali pemeriksaan '${selectedItem?.nama_pemeriksaan}'?`"
+      ? `Apakah Anda yakin ingin menonaktifkan pemeriksaan '${selectedItem?.nama_pemeriksaan_penunjang}'? Data yang dinonaktifkan tidak akan muncul pada pilihan rekam medis.`
+      : `Apakah Anda yakin ingin mengaktifkan kembali pemeriksaan '${selectedItem?.nama_pemeriksaan_penunjang}'?`"
   />
 </template>
 
@@ -123,19 +123,19 @@ const items = ref([])
 // Form
 const form = reactive({
   id: null,
-  nama_pemeriksaan: '',
+  nama_pemeriksaan_penunjang: '',
   harga_dasar: 0,
   deskripsi: ''
 })
 
 const errors = reactive({
-  nama_pemeriksaan: '',
+  nama_pemeriksaan_penunjang: '',
   harga_dasar: ''
 })
 
 // Table columns
 const columns = [
-  { data: 'nama_pemeriksaan', title: 'Nama Pemeriksaan' },
+  { data: 'nama_pemeriksaan_penunjang', title: 'Nama Pemeriksaan' },
   { data: 'deskripsi', title: 'Deskripsi',
     render: (data) => data || '<span class="text-muted fst-italic">-</span>'
   },
@@ -218,7 +218,7 @@ function attachTableListeners() {
 // Modal methods
 function openAddModal() {
   mode.value = 'create'
-  Object.assign(form, { id: null, nama_pemeriksaan: '', harga_dasar: 0, deskripsi: '' })
+  Object.assign(form, { id: null, nama_pemeriksaan_penunjang: '', harga_dasar: 0, deskripsi: '' })
   clearErrors(errors)
   showModal.value = true
 }
@@ -232,7 +232,7 @@ function editItem(item) {
 
 function closeModal() {
   showModal.value = false
-  Object.assign(form, { id: null, nama_pemeriksaan: '', harga_dasar: 0, deskripsi: '' })
+  Object.assign(form, { id: null, nama_pemeriksaan_penunjang: '', harga_dasar: 0, deskripsi: '' })
   clearErrors(errors)
 }
 
@@ -249,7 +249,7 @@ function save() {
   const method = mode.value === 'create' ? 'POST' : 'PUT'
 
   const payload = {
-    nama_pemeriksaan: form.nama_pemeriksaan,
+    nama_pemeriksaan_penunjang: form.nama_pemeriksaan_penunjang,
     harga_dasar: form.harga_dasar,
     deskripsi: form.deskripsi
   }

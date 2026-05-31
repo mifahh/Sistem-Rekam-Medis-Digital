@@ -103,6 +103,16 @@
                 </div>
               </div>
 
+              <!-- Pemeriksaan Penunjang -->
+              <div v-if="record.record_pemeriksaan_penunjang && record.record_pemeriksaan_penunjang.length > 0" class="mt-2">
+                <small class="text-secondary"><strong>Pemeriksaan Penunjang:</strong></small>
+                <div class="mt-1">
+                  <span v-for="(pemeriksaan, i) in record.record_pemeriksaan_penunjang" :key="i" class="badge bg-secondary me-1 mb-1">
+                    {{ pemeriksaan.pemeriksaan_penunjang?.nama_pemeriksaan_penunjang || 'Pemeriksaan' }}
+                  </span>
+                </div>
+              </div>
+
               <!-- Diagnoses -->
               <div v-if="record.record_diagnosa && record.record_diagnosa.length > 0" class="mt-2">
                 <small class="text-secondary"><strong>Diagnosa:</strong></small>

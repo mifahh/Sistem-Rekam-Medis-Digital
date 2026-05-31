@@ -740,7 +740,8 @@ function getProgressPercentage() {
   }
 
   const currentStepCount = stepsToCount[currentStep.value] || 1
-  const percentage = Math.round((currentStepCount / totalVisibleSteps) * 100)
+  const adjustedStep = currentStepCount === 1 ? 0 : currentStepCount - 1
+  const percentage = Math.round((adjustedStep / totalVisibleSteps) * 100)
   return Math.min(100, percentage)
 }
 

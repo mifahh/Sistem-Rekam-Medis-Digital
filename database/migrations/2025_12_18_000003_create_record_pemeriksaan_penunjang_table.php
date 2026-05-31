@@ -15,9 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('rekam_medis_id');
             $table->unsignedBigInteger('pemeriksaan_penunjang_id');
-            $table->decimal('harga_saat_ini', 10, 2)->unsigned();
             $table->integer('jumlah')->default(1)->unsigned();
-            $table->decimal('subtotal', 10, 2)->unsigned();
             $table->string('keterangan')->nullable();
             $table->timestamps();
             $table->softDeletes();

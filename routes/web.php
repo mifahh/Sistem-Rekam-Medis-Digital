@@ -96,11 +96,18 @@ Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
     })->name('data-obat-terapi');
     Route::get('data-pemeriksaan-penunjang', [PemeriksaanPenunjangController::class, 'index'])->name('data-pemeriksaan-penunjang');
     Route::get('daftar-pembayaran', [InvoiceController::class, 'index'])->name('daftar-pembayaran');
+    Route::get('buat-invoice', [InvoiceController::class, 'create'])->name('buat-invoice');
 
     // get data invoice
     Route::middleware('throttle:50,1')->group(function () {
-        Route::get('invoice/getData', [InvoiceController::class, 'getAllData'])->name('invoice.show');
+        Route::get('invoice/getData', [InvoiceController::class, 'getAllData'])->name('invoice.getAllData');
     });
+
+    // Invoice CRUD
+    Route::post('invoice/store', [InvoiceController::class, 'store'])->name('invoice.store');
+    Route::get('invoice/{id}', [InvoiceController::class, 'show'])->name('invoice.show');
+    Route::post('invoice/{id}/confirm-payment', [InvoiceController::class, 'confirmPayment'])->name('invoice.confirmPayment');
+    Route::get('cetak-invoice/{id}', [InvoiceController::class, 'print'])->name('invoice.print');
 
     // Pemilik CRUD Routes
     Route::post('pemilik/store', [AnimalOwnerController::class, 'store'])->name('pemilik.store');
@@ -140,7 +147,7 @@ Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
         // Wizard step routes
         Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
         Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep')
-            ->where('step', '1|2|3|4|5');
+            ->where('step', '1|2|3|4|5|6');
     });
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
 

@@ -8,20 +8,28 @@
       <div v-if="!searching && selectedLabel" class="searchable-select-display">
         {{ selectedLabel }}
       </div>
-      <input
-        :id="id"
-        v-model="searchQuery"
-        type="text"
-        class="form-select searchable-select-input"
-        :class="{ 'is-invalid': error, 'has-value': selectedLabel && !searching }"
-        :placeholder="(selectedLabel && !searching) ? '' : (placeholder || 'Cari atau pilih...')"
-        @focus="handleFocus"
-        @blur="handleBlur"
-        @keydown.escape="isOpen = false"
-        @keydown.arrow-down.prevent="highlightNext"
-        @keydown.arrow-up.prevent="highlightPrev"
-        @keydown.enter.prevent="selectHighlighted"
-        autocomplete="off" />
+      <div class="input-group">
+        <input
+          :id="id"
+          v-model="searchQuery"
+          type="text"
+          class="form-select searchable-select-input"
+          :class="{ 'is-invalid': error, 'has-value': selectedLabel && !searching }"
+          :placeholder="(selectedLabel && !searching) ? '' : (placeholder || 'Cari atau pilih...')"
+          @focus="handleFocus"
+          @blur="handleBlur"
+          @keydown.escape="isOpen = false"
+          @keydown.arrow-down.prevent="highlightNext"
+          @keydown.arrow-up.prevent="highlightPrev"
+          @keydown.enter.prevent="selectHighlighted"
+          autocomplete="off" />
+          <button v-if="modelValue"
+            type="button"
+            class="btn btn-sm btn-link m-0"
+            @click="emit('update:modelValue', null); searchQuery = ''; isOpen = false; highlightedIndex = 0;">
+              <i class="fa fa-times"></i>
+          </button>
+      </div>
       <!-- Dropdown List -->
       <div v-if="isOpen" class="searchable-select-dropdown">
         <div v-if="filteredOptions.length === 0" class="searchable-select-empty">

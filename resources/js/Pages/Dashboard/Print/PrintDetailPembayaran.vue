@@ -4,16 +4,16 @@
     <div class="print-header mb-4">
       <div class="row align-items-center">
         <div class="col-md-2">
-          <img :src="logoPath" class="rounded-circle w-60 h-auto" alt="logo">
+          <img :src="logoPath" class="rounded-circle w-60 h-auto justify-content-center d-flex" alt="logo">
         </div>
         <div class="col-md-8 text-center">
           <h6 style="font-weight: bold; margin: 0;">Praktek Dokter Hewan K-One Animal Care</h6>
           <small class="d-block">Jl. Ketintang Baru Selatan I No. 31 (Ruko KJS Park No 31)</small>
           <small class="d-block">Telp: 0813 3366 34580 Surabaya - Indonesia</small>
         </div>
-        <div class="col-md-2 text-end">
+        <div class="col-md-2 text-center">
           <p class="mb-0"><strong>No. Bukti</strong></p>
-          <p style="font-size: 14px; font-weight: bold;">{{ payment.invoice_number }}</p>
+          <p style="font-size: 14px; font-weight: bold;">{{ invoice.invoice_number }}</p>
         </div>
       </div>
       <hr style="margin: 1rem 0;">
@@ -26,48 +26,156 @@
     <div class="invoice-details mb-4">
       <div class="row mb-2">
         <div class="col-md-6">
-          <p class="mb-1"><strong>Telah Terima Dari</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ payment.nama_penerima || '.........................' }}</span></p>
+          <p class="mb-1"><strong>Telah Terima Dari</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ invoice.nama_penerima || '.........................' }}</span></p>
+        </div>
+      </div>
+      <div v-if="invoice.hewan" class="row mb-2">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Nama Hewan</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ invoice.hewan?.nama_hewan || '.........................' }}</span></p>
+        </div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-md-12">
+          <p class="mb-1"><strong>Alamat</strong> : <span class="border-bottom" style="width: 60%; display: inline-flex;">{{ invoice.alamat }}</span></p>
         </div>
       </div>
       <div class="row mb-2">
         <div class="col-md-6">
-          <p class="mb-1"><strong>Nama Hewan</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ payment.nama_hewan }}</span></p>
+          <p class="mb-1"><strong>Telp.</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ invoice.nomor_telepon }}</span></p>
         </div>
       </div>
       <div class="row mb-2">
         <div class="col-md-6">
-          <p class="mb-1"><strong>Alamat</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ payment.alamat }}</span></p>
-        </div>
-      </div>
-      <div class="row mb-2">
-        <div class="col-md-6">
-          <p class="mb-1"><strong>Telp.</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ payment.nomor_telepon }}</span></p>
-        </div>
-      </div>
-      <div class="row mb-2">
-        <div class="col-md-6">
-          <p class="mb-1"><strong>Tanggal Pembayaran</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ formatDate(payment.tanggal_pembayaran) }}</span></p>
+          <p class="mb-1"><strong>Tanggal Pembayaran</strong> : <span class="border-bottom" style="width: 60%; display: inline-block;">{{ formatDate(invoice.tanggal_pembayaran) }}</span></p>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
-          <p class="mb-0"><strong>Jenis Pembayaran</strong> : <span style="border-bottom: 1px solid #000; padding: 0 5px;">{{ formatPaymentMethod(payment.metode_pembayaran) }}</span></p>
+          <p class="mb-0"><strong>Jenis Pembayaran</strong> : <span style="border-bottom: 1px solid #000; padding: 0 5px;">{{ invoice.metode_pembayaran }}</span></p>
         </div>
       </div>
     </div>
 
-    <!-- Services -->
-    <h6 style="font-weight: bold; margin-bottom: 1rem;">Untuk Pembayaran :</h6>
+    <!-- Services by Category -->
+    <h6 style="font-weight: bold; margin-bottom: 1rem; margin-top: 1.5rem;">Untuk Pembayaran :</h6>
+
+    <!-- Tindakan -->
+    <div v-if="itemsByCategory.tindakan.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">TINDAKAN / TERAPI:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.tindakan" :key="`tindakan-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pemeriksaan Penunjang -->
+    <div v-if="itemsByCategory.pemeriksaan.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">PEMERIKSAAN PENUNJANG:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.pemeriksaan" :key="`pemeriksaan-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Resep -->
+    <div v-if="itemsByCategory.resep.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">OBAT / RESEP:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.resep" :key="`resep-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Penitipan -->
+    <div v-if="itemsByCategory.penitipan.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">PENITIPAN:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.penitipan" :key="`penitipan-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Rawat Inap -->
+    <div v-if="itemsByCategory.rawat.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">RAWAT INAP / INTENSIF:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.rawat" :key="`rawat-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Lain-lain -->
+    <div v-if="itemsByCategory.lain.length > 0" class="mb-3">
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">LAIN-LAIN:</p>
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr v-for="(item, index) in itemsByCategory.lain" :key="`lain-${index}`">
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Jasa Dokter -->
+    <div v-if="invoice.harga_jasa_dokter > 0" class="mb-3">
+      <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
+        <tbody>
+          <tr>
+            <td class="w-100" style="border: none; padding: 4px 0;">Jasa Dokter</td>
+            <div style="display: flex; justify-content: flex-end; align-items: center;">
+              <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
+              <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(invoice.harga_jasa_dokter) }}</td>
+            </div>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Total -->
     <table class="table table-sm" style="margin-bottom: 2rem; border-collapse: collapse;">
       <tbody>
-        <tr v-for="(item, index) in payment.items" :key="index">
-          <td style="border: none; padding: 4px 0;">{{ item.description }}</td>
-          <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
-          <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.amount) }}</td>
-        </tr>
-        <tr style="border-top: 1px solid #000;">
-          <td colspan="2" style="border: none; padding: 8px 0; text-align: right; padding-right: 2rem; font-weight: bold;">Total Biaya</td>
-          <td style="border: none; padding: 8px 0; text-align: right; font-weight: bold;">Rp {{ formatCurrency(payment.jumlah_total) }}</td>
+        <tr style="border-top: 2px solid #000;">
+          <td colspan="2" style="border: none; padding: 8px 0; text-align: right; padding-right: 2rem; font-weight: bold;">TOTAL BIAYA</td>
+          <td style="border: none; padding: 8px 0; text-align: right; font-weight: bold;">Rp {{ formatCurrency(invoice.jumlah_total) }}</td>
         </tr>
       </tbody>
     </table>
@@ -95,95 +203,59 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'PrintDetailPembayaran',
-  data() {
-    return {
-      logoPath: '/assets/images/about/K-One Animal Care Logo.png',
-      payment: {
-        id: 1,
-        invoice_number: '2024000122',
-        rekam_medis_id: 1,
-        nama_penerima: 'Budi Santoso',
-        nama_hewan: 'Fluffy',
-        alamat: 'Jl. Merdeka No. 123, Jakarta Selatan',
-        nomor_telepon: '08123456789',
-        jumlah_total: 495000,
-        status: 'Belum Bayar',
-        metode_pembayaran: null,
-        tanggal_pembayaran: null,
-        created_at: new Date('2024-12-20'),
-        items: [
-          {
-            description: 'Pemeriksaan Rutin',
-            details: 'Konsultasi dan pemeriksaan fisik lengkap',
-            amount: 150000
-          },
-          {
-            description: 'Injeksi Antibiotik',
-            details: 'Amoxicillin 250mg',
-            amount: 75000
-          },
-          {
-            description: 'Infus Cairan',
-            details: 'NaCl 0.9% 500ml',
-            amount: 100000
-          },
-          {
-            description: 'Resep Obat',
-            details: 'Amoxicillin, Omeprazole, Probiotik',
-            amount: 125000
-          }
-        ],
-        subtotal: 450000,
-        tax: 45000
-      }
-    };
-  },
+<script setup>
+import { computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { formatDate } from '@/helpers/dateHelper';
+import { formatCurrency } from '@/helpers/stringHelper';
 
-  mounted() {
-    // Ambil data dari route params jika ada
-    if (this.$route.params.id) {
-      this.loadPaymentData(this.$route.params.id);
-    }
-  },
-
-  methods: {
-    formatDate(date) {
-      return new Intl.DateTimeFormat('id-ID', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }).format(new Date(date));
-    },
-
-    formatCurrency(amount) {
-      return new Intl.NumberFormat('id-ID').format(amount);
-    },
-
-    formatPaymentMethod(method) {
-      if (!method) return 'Tunai';
-      if (method === 'tunai') return 'Tunai';
-      if (method === 'non-tunai') return 'Non-Tunai';
-      return method;
-    },
-
-    loadPaymentData(id) {
-      // Load payment data from API or parent state
-      // For now using mock data
-      console.log('Loading payment data for ID:', id);
-    },
-
-    printPage() {
-      window.print();
-    },
-
-    goBack() {
-      this.$router.go(-1);
-    }
+const props = defineProps({
+  invoice: {
+    type: Object,
+    required: true
   }
+});
+
+const logoPath = '/assets/images/about/K-One Animal Care Logo.png';
+
+const itemsByCategory = computed(() => {
+  if (!props.invoice?.items) return {
+    tindakan: [],
+    pemeriksaan: [],
+    resep: [],
+    penitipan: [],
+    rawat: [],
+    lain: []
+  };
+
+  return {
+    tindakan: props.invoice.items.filter(item => item.item_name?.startsWith('tindakan_')),
+    pemeriksaan: props.invoice.items.filter(item => item.item_name?.startsWith('pemeriksaan_')),
+    resep: props.invoice.items.filter(item => item.item_name?.startsWith('resep_')),
+    penitipan: props.invoice.items.filter(item => item.item_name?.startsWith('penitipan_')),
+    rawat: props.invoice.items.filter(item => item.item_name?.startsWith('rawat_')),
+    lain: props.invoice.items.filter(item => item.item_name?.startsWith('lain_'))
+  };
+});
+
+const extractItemName = (itemName) => {
+  if (!itemName) return '';
+  const parts = itemName.split('_');
+  if (parts.length <= 1) return itemName;
+  return parts.slice(1).join('_');
 };
+
+const printPage = () => {
+  window.print();
+};
+
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    router.visit(route('daftar-pembayaran'));
+  }
+}
 </script>
 
 <style scoped>

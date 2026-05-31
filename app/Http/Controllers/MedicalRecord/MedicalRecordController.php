@@ -338,8 +338,6 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
                 'jumlah' => $item['jumlah'],
-                'harga_saat_ini' => MasterPemeriksaanPenunjang::find($item['pemeriksaan_penunjang_id'])->harga ?? 0,
-                'subtotal' => ($item['jumlah'] * (MasterPemeriksaanPenunjang::find($item['pemeriksaan_penunjang_id'])->harga ?? 0)),
                 'keterangan' => $item['keterangan'] ?? null,
             ]);
 
@@ -497,8 +495,6 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'tindakan_id' => $item['tindakan_id'],
                 'jumlah' => $item['jumlah'],
-                'harga_saat_ini' => MasterTindakan::find($item['tindakan_id'])->harga_dasar ?? 0,
-                'subtotal' => ($item['jumlah'] * (MasterTindakan::find($item['tindakan_id'])->harga_dasar ?? 0)),
             ]);
         }
 
@@ -545,8 +541,6 @@ class MedicalRecordController extends Controller
                 'rekam_medis_id' => $rekamMedis->id,
                 'obat_id' => $item['obat_id'],
                 'jumlah' => $item['jumlah'],
-                'harga_saat_ini' => MasterObat::find($item['obat_id'])->harga_jual ?? 0,
-                'subtotal' => ($item['jumlah'] * (MasterObat::find($item['obat_id'])->harga_jual ?? 0)),
             ]);
         }
 
@@ -664,10 +658,10 @@ class MedicalRecordController extends Controller
                     $price = $tindakan->tindakan->harga_dasar;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
-                        'item_name' => $tindakan->tindakan->nama_tindakan,
+                        'item_name' => 'tindakan_' . $tindakan->tindakan->nama_tindakan,
                         'price_at_that_time' => $price,
                         'qty' => $tindakan->jumlah,
-                        'subtotal' => $tindakan->subtotal ?? ($price * $tindakan->jumlah),
+                        'subtotal' => $price * $tindakan->jumlah,
                     ]);
                 }
 
@@ -676,22 +670,22 @@ class MedicalRecordController extends Controller
                     $price = $penunjang->pemeriksaanPenunjang->harga_dasar;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
-                        'item_name' => $penunjang->pemeriksaanPenunjang->nama_pemeriksaan,
+                        'item_name' => 'pemeriksaan_' . $penunjang->pemeriksaanPenunjang->nama_pemeriksaan,
                         'price_at_that_time' => $price,
-                        'qty' => 1,
-                        'subtotal' => $price,
+                        'qty' => $penunjang->jumlah,
+                        'subtotal' => $price * $penunjang->jumlah,
                     ]);
                 }
 
                 // Create Invoice Items from Obat/Resep
                 foreach ($rekamMedis->recordResep as $resep) {
-                    $price = $resep->harga_saat_ini ?? $resep->obat->harga_satuan;
+                    $price = $resep->obat->harga_satuan;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
-                        'item_name' => $resep->obat->nama_obat . ' (' . $resep->obat->satuan . ')',
+                        'item_name' => 'resep_' . $resep->obat->nama_obat . ' (' . $resep->obat->satuan . ')',
                         'price_at_that_time' => $price,
                         'qty' => $resep->jumlah,
-                        'subtotal' => $resep->subtotal ?? ($price * $resep->jumlah),
+                        'subtotal' => $price * $resep->jumlah,
                     ]);
                 }
 
