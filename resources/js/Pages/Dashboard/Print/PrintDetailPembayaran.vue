@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="print-header mb-4">
       <div class="row align-items-center">
-        <div class="col-md-2">
-          <img :src="logoPath" class="rounded-circle w-60 h-auto justify-content-center d-flex" alt="logo">
+        <div class="col-md-2 justify-content-center d-flex">
+          <img :src="logoPath" class="rounded-circle w-60 h-auto" alt="logo">
         </div>
         <div class="col-md-8 text-center">
           <h6 style="font-weight: bold; margin: 0;">Praktek Dokter Hewan K-One Animal Care</h6>
@@ -65,7 +65,7 @@
       <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
         <tbody>
           <tr v-for="(item, index) in itemsByCategory.tindakan" :key="`tindakan-${index}`">
-            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }} - {{ formatCurrency(item.price_at_that_time) }} X {{ item.qty }}</td>
             <div style="display: flex; justify-content: flex-end; align-items: center;">
               <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
               <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
@@ -81,7 +81,7 @@
       <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
         <tbody>
           <tr v-for="(item, index) in itemsByCategory.pemeriksaan" :key="`pemeriksaan-${index}`">
-            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }} - {{ formatCurrency(item.price_at_that_time) }} X {{ item.qty }}</td>
             <div style="display: flex; justify-content: flex-end; align-items: center;">
               <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
               <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
@@ -97,7 +97,7 @@
       <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
         <tbody>
           <tr v-for="(item, index) in itemsByCategory.resep" :key="`resep-${index}`">
-            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }} - {{ formatCurrency(item.price_at_that_time) }} X {{ item.qty }}</td>
             <div style="display: flex; justify-content: flex-end; align-items: center;">
               <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
               <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
@@ -109,11 +109,11 @@
 
     <!-- Penitipan -->
     <div v-if="itemsByCategory.penitipan.length > 0" class="mb-3">
-      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">PENITIPAN:</p>
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">PENITIPAN: ({{ formatDate(itemsByCategory.penitipan[0].item_start_date) }} s/d {{ formatDate(itemsByCategory.penitipan[0].item_end_date) }})</p>
       <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
         <tbody>
           <tr v-for="(item, index) in itemsByCategory.penitipan" :key="`penitipan-${index}`">
-            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <td class="w-100" style="border: none; padding: 4px 0;">Biaya : {{ formatCurrency(item.price_at_that_time) }} X {{ item.qty }} Hari</td>
             <div style="display: flex; justify-content: flex-end; align-items: center;">
               <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
               <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
@@ -125,11 +125,11 @@
 
     <!-- Rawat Inap -->
     <div v-if="itemsByCategory.rawat.length > 0" class="mb-3">
-      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">RAWAT INAP / INTENSIF:</p>
+      <p style="font-weight: bold; margin-bottom: 0.5rem; font-size: 12px;">RAWAT INAP / INTENSIF: ({{ formatDate(itemsByCategory.rawat[0].item_start_date) }} s/d {{ formatDate(itemsByCategory.rawat[0].item_end_date) }})</p>
       <table class="table table-sm" style="margin-bottom: 1rem; border-collapse: collapse;">
         <tbody>
           <tr v-for="(item, index) in itemsByCategory.rawat" :key="`rawat-${index}`">
-            <td class="w-100" style="border: none; padding: 4px 0;">{{ extractItemName(item.item_name) }}</td>
+            <td class="w-100" style="border: none; padding: 4px 0;">Biaya : {{ formatCurrency(item.price_at_that_time) }} X {{ item.qty }} Hari</td>
             <div style="display: flex; justify-content: flex-end; align-items: center;">
               <td style="border: none; padding: 4px 0; text-align: right; padding-right: 2rem;">Rp</td>
               <td style="border: none; padding: 4px 0; text-align: right;">{{ formatCurrency(item.subtotal) }}</td>
@@ -192,7 +192,7 @@
     </div> -->
 
     <!-- Print Button -->
-    <div class="print-actions text-center mt-4" style="no-print: no-print;">
+    <div class="print-actions text-center mt-4">
       <button class="btn btn-primary me-2" @click="printPage">
         <i class="fa fa-print me-2"></i>Cetak
       </button>

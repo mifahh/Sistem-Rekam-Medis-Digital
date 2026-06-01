@@ -18,12 +18,16 @@ class InvoiceItem extends Model
         'price_at_that_time',
         'qty',
         'subtotal',
+        'item_start_date',
+        'item_end_date',
     ];
 
     protected $casts = [
         'price_at_that_time' => 'decimal:2',
         'qty' => 'integer',
         'subtotal' => 'decimal:2',
+        'item_start_date' => 'date',
+        'item_end_date' => 'date',
     ];
 
     /**

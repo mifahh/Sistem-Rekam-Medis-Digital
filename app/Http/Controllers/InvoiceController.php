@@ -66,8 +66,8 @@ class InvoiceController extends Controller
         try {
             $validated = $request->validate([
                 'hewan_id' => 'nullable|exists:hewan,id',
-                'nama_penerima' => 'required|string|max:255',
-                'nomor_telepon' => 'required|string|max:20',
+                'nama_penerima' => 'required|string|max:255|regex:/^[A-Za-z\s]+$/',
+                'nomor_telepon' => 'required|string|max:20|regex:/^08[0-9]{8,11}$/',
                 'alamat' => 'required|string',
                 'harga_jasa_dokter' => 'nullable|numeric|min:0',
                 'jumlah_total' => 'required|numeric|min:0',
@@ -131,7 +131,7 @@ class InvoiceController extends Controller
                     if (!empty($penitipan['tanggal_mulai']) && !empty($penitipan['tanggal_selesai'])) {
                         $startDate = Carbon::parse($penitipan['tanggal_mulai']);
                         $endDate = Carbon::parse($penitipan['tanggal_selesai']);
-                        $days = $endDate->diffInDays($startDate) + 1;
+                        $days = $penitipan['jumlah_hari'] ?? $endDate->diffInDays($startDate) + 1;
                         $subtotal = ($penitipan['harga_per_hari'] ?? 0) * max(1, $days);
 
                         InvoiceItem::create([
@@ -153,7 +153,7 @@ class InvoiceController extends Controller
                     if (!empty($rawat['tanggal_mulai']) && !empty($rawat['tanggal_selesai'])) {
                         $startDate = Carbon::parse($rawat['tanggal_mulai']);
                         $endDate = Carbon::parse($rawat['tanggal_selesai']);
-                        $days = $endDate->diffInDays($startDate) + 1;
+                        $days = $rawat['jumlah_hari'] ?? $endDate->diffInDays($startDate) + 1;
                         $subtotal = ($rawat['harga_per_hari'] ?? 0) * max(1, $days);
 
                         InvoiceItem::create([

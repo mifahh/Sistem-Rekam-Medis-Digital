@@ -189,7 +189,6 @@
             <table class="table table-sm table-borderless">
               <thead>
                 <tr class="border-bottom">
-                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Tipe</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Tanggal</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga/Hari</th>
                   <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah Hari</th>
@@ -198,7 +197,6 @@
               </thead>
               <tbody>
                 <tr v-for="(item, index) in itemsByCategory.penitipan" :key="`penitipan-${index}`" class="border-bottom">
-                  <td class="text-sm font-weight-bold">{{ extractItemName(item.item_name) }}</td>
                   <td class="text-sm">{{ formatDate(item.item_start_date) }} s/d {{ formatDate(item.item_end_date) }}</td>
                   <td class="text-sm">Rp {{ formatCurrency(item.price_at_that_time) }}</td>
                   <td class="text-sm">{{ item.qty }} hari</td>
