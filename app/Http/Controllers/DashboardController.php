@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Hewan;
+use App\Models\Invoice;
+use App\Models\RekamMedis;
 
 class DashboardController extends Controller
 {
@@ -20,7 +23,17 @@ class DashboardController extends Controller
             return redirect()->intended(route('kelola-akun', absolute: false));
         }
 
-        return Inertia::render('Dashboard/index');
+        return Inertia::render('Dashboard/index', [
+            'stats' => [
+                'activePets' => Hewan::where('is_active', true)->count(),
+                'totalPets' => Hewan::count(),
+                'draftMedicalRecords' => RekamMedis::where('status', 'draft')->count(),
+                'activeMedicalRecords' => RekamMedis::count(),
+                'totalRevenue' => Invoice::where('status', 'Sudah Bayar')->sum('jumlah_total'),
+                'pendingInvoices' => Invoice::where('status', 'Belum Bayar')->count(),
+                'pendingAmount' => Invoice::where('status', 'Belum Bayar')->sum('jumlah_total'),
+            ],
+        ]);
     }
 
     public function switchRole(Request $request, string $role): RedirectResponse

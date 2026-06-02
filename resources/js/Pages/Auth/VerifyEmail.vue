@@ -46,7 +46,7 @@ export default {
   },
 
   mounted() {
-    document.title = 'Home :- Intelligent system';
+    document.title = 'Verifikasi Email - K-One Animal Care';
   },
   methods: {
     //

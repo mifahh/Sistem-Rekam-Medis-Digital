@@ -213,7 +213,7 @@
               <ul class="mb-0 small">
                 <li><strong>Pasien:</strong> {{ selectedPet?.nama_hewan }} ({{ selectedPet?.jenis?.nama_jenis }})</li>
                 <li><strong>Pemilik:</strong> {{ selectedPet?.pemilik?.nama_lengkap }}</li>
-                <li><strong>Dokter:</strong> {{ formStep1.user_id }}</li>
+                <li><strong>Dokter:</strong> {{ findDokter(formStep1.user_id)?.nama_lengkap }}</li>
                 <li><strong>Pemeriksaan Fisik:</strong> {{ formStep2.pemeriksaan_fisik.length }} item</li>
                 <li v-if="formStep3.pemeriksaan_penunjang && formStep3.pemeriksaan_penunjang.length > 0"><strong>Pemeriksaan Penunjang:</strong> {{ formStep3.pemeriksaan_penunjang.length }} item</li>
                 <li><strong>Diagnosa:</strong> {{ formStep4.diagnosa.length }} item</li>
@@ -354,6 +354,10 @@ onMounted(() => {
 })
 
 // ─── Data Loading ───
+function findDokter(id) {
+  return dokter.value.find(d => d.id === id)
+}
+
 function loadPets() {
   fetch(route('hewan.getData'))
     .then(res => res.json())
@@ -736,7 +740,8 @@ function getProgressPercentage() {
     4: hasAbnormalResults.value ? 4 : 3,
     5: hasAbnormalResults.value ? 5 : 4,
     6: hasAbnormalResults.value ? 6 : 5,
-    7: hasAbnormalResults.value ? 6 : 5,
+    7: hasAbnormalResults.value ? 7 : 6,
+    8: hasAbnormalResults.value ? 7 : 6,
   }
 
   const currentStepCount = stepsToCount[currentStep.value] || 1

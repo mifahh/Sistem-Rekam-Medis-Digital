@@ -8,7 +8,7 @@ use Symfony\Component\Mime\MessageConverter;
 use Symfony\Component\Mime\RawMessage;
 use GuzzleHttp\ClientInterface;
 
-class BrevoService extends TransportInterface
+class BrevoService implements TransportInterface
 {
     /**
      * The Guzzle client instance.

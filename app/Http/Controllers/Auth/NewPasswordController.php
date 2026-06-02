@@ -22,8 +22,8 @@ class NewPasswordController extends Controller
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/ResetPassword', [
-            // 'email' => $request->email,
-            // 'token' => $request->route('token'),
+            'email' => $request->email,
+            'token' => $request->route('token'),
         ]);
     }
 
@@ -39,6 +39,7 @@ class NewPasswordController extends Controller
             'min' => ':attribute minimal :min karakter',
             'exists' => ':attribute tidak terdaftar dalam sistem',
             'email' => ':attribute harus berupa email yang valid',
+            'regex' => ':attribute harus mengandung setidaknya satu huruf besar, satu huruf kecil, satu angka, dan satu karakter khusus',
         ];
 
         $request->validate([
@@ -61,7 +62,7 @@ class NewPasswordController extends Controller
             function ($user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
+                    // 'remember_token' => Str::random(60), --- IGNORE ---
                 ])->save();
 
                 event(new PasswordReset($user));
@@ -72,7 +73,7 @@ class NewPasswordController extends Controller
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
         if ($status == Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', __($status));
+            return redirect()->route('login')->with('alert-success', 'Password berhasil direset. Silakan login dengan password baru Anda.');
         }
 
         throw ValidationException::withMessages([

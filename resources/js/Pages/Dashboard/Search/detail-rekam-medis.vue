@@ -432,14 +432,13 @@
               <p class="mb-2"><strong>Catatan Khusus:</strong></p>
               <p class="mb-3" style="white-space: pre-wrap;">{{ record.catatan || '-' }}</p>
               <hr>
-              <p class="mb-0" v-if="record.invoice">Nomor Tagihan: <strong>{{ record.invoice.invoice_number }}</strong></p>
             </div>
 
-            <div class="mt-4">
+            <!-- <div class="mt-4">
               <button class="btn btn-info" @click="printRecord">
                 <i class="fa fa-print me-2"></i> Cetak Rekam Medis
               </button>
-            </div>
+            </div> -->
         </div>
       </div>
 
@@ -566,9 +565,9 @@ function getStatusBadgeClass(status) {
   return 'badge bg-secondary';
 }
 
-function printRecord() {
-   window.print();
-}
+// function printRecord() {
+//    window.print();
+// }
 
 // PREFILL DATA
 function startEdit(step) {

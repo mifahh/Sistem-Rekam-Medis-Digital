@@ -21,7 +21,6 @@ class Invoice extends Model
         'alamat',
         'nomor_telepon',
         'harga_jasa_dokter',
-        'rekam_medis_id',
         'jumlah_total',
         'status',
         'metode_pembayaran',
@@ -33,14 +32,6 @@ class Invoice extends Model
         'jumlah_total' => 'decimal:2',
         'harga_jasa_dokter' => 'decimal:2',
     ];
-
-    /**
-     * Get the rekam_medis for this invoice
-     */
-    public function rekamMedis(): BelongsTo
-    {
-        return $this->belongsTo(RekamMedis::class, 'rekam_medis_id');
-    }
 
     /**
      * Get the items for this invoice

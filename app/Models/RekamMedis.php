@@ -102,12 +102,4 @@ class RekamMedis extends Model
     {
         return $this->hasMany(RecordResep::class, 'rekam_medis_id');
     }
-
-    /**
-     * Get the invoice for this rekam_medis
-     */
-    public function invoice(): HasOne
-    {
-        return $this->hasOne(Invoice::class, 'rekam_medis_id');
-    }
 }

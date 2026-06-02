@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
         // account for testing
         User::factory()->create([
             'nama_lengkap' => 'Fahmi',
-            'email' => 'fahmi@gmail.com',
+            'email' => 'funmii77@gmail.com',
             'password'=> bcrypt('password'),
             'role' => 'staff',
             'nomor_telepon' => fake()->phoneNumber(),

@@ -9,11 +9,11 @@
 								<div class="numbers">
 									<p class="text-sm mb-0 text-uppercase font-weight-bold">Total Pasien</p>
 									<h5 class="font-weight-bolder">
-										156
+										{{ stats.totalPets ?? 0 }}
 									</h5>
 									<p class="mb-0">
-										<span class="text-success text-sm font-weight-bolder">+12</span>
-										pasien baru bulan ini
+										<span class="text-success text-sm font-weight-bolder">{{ stats.activePets ?? 0 }}</span>
+										jumlah pasien aktif
 									</p>
 								</div>
 							</div>
@@ -34,11 +34,11 @@
 								<div class="numbers">
 									<p class="text-sm mb-0 text-uppercase font-weight-bolder">Rekam Medis Aktif</p>
 									<h5 class="font-weight-bolder">
-										38
+										{{ stats.activeMedicalRecords ?? 0 }}
 									</h5>
 									<p class="mb-0">
-										<span class="text-warning text-sm font-weight-bolder">5</span>
-										menunggu follow-up
+										<span class="text-warning text-sm font-weight-bolder">{{ stats.draftMedicalRecords ?? 0 }}</span>
+										rekam medis draft aktif
 									</p>
 								</div>
 							</div>
@@ -59,10 +59,10 @@
 								<div class="numbers">
 									<p class="text-sm mb-0 text-uppercase font-weight-bolder">Total Pendapatan</p>
 									<h5 class="font-weight-bolder">
-										Rp 45.3M
+										Rp {{ formatCurrency(stats.totalRevenue) }}
 									</h5>
 									<p class="mb-0">
-										<span class="text-success text-sm font-weight-bolder">+8%</span> dari bulan lalu
+										Total pendapatan sudah dibayar
 									</p>
 								</div>
 							</div>
@@ -83,10 +83,10 @@
 								<div class="numbers">
 									<p class="text-sm mb-0 text-uppercase font-weight-bolder">Invoices Pending</p>
 									<h5 class="font-weight-bolder">
-										23
+										{{ stats.pendingInvoices ?? 0 }}
 									</h5>
 									<p class="mb-0">
-										Total: <span class="font-weight-bold">Rp 18.5M</span>
+										Total: <span class="font-weight-bold">Rp {{ formatCurrency(stats.pendingAmount) }}</span>
 									</p>
 								</div>
 							</div>
@@ -170,7 +170,7 @@
 				</div>
 			</div>
 
-			<div class="col-lg-4">
+			<!-- <div class="col-lg-4">
 				<div class="card">
 					<div class="card-header pb-0 p-3">
 						<h6 class="mb-0">Statistik Spesies</h6>
@@ -236,14 +236,19 @@
 						</ul>
 					</div>
 				</div>
-			</div>
+			</div> -->
 		</div>
 </template>
 
 <script setup>
 import Layout from '@/Layouts/Layout.vue'
+import { usePage } from '@inertiajs/vue3'
 defineOptions({ layout: Layout })
 import { ref, computed, onMounted } from 'vue';
+import { formatCurrency } from '@/helpers/stringHelper';
+
+const page = usePage()
+const stats = computed(() => page.props.stats || {})
 
 // ─── Lifecycle ───
 onMounted(() => {

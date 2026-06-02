@@ -593,7 +593,6 @@ class MedicalRecordController extends Controller
             'recordDiagnosa.diagnosa',
             'recordTindakan.tindakan',
             'recordResep.obat',
-            'invoice'
         ])->findOrFail($id);
 
         return Inertia::render('Dashboard/Search/detail-rekam-medis', [
