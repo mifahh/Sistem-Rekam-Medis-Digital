@@ -60,7 +60,7 @@ class PasswordResetLinkController extends Controller
         );
 
         if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+            return back()->with('alert-success', 'Link reset password berhasil dikirim ke email Anda.');
         }
 
         throw ValidationException::withMessages([

@@ -170,73 +170,31 @@
 				</div>
 			</div>
 
-			<!-- <div class="col-lg-4">
+			<div class="col-lg-4">
 				<div class="card">
 					<div class="card-header pb-0 p-3">
 						<h6 class="mb-0">Statistik Spesies</h6>
 					</div>
 					<div class="card-body p-3">
 						<ul class="list-group">
-							<li class="list-group-item border-0 d-flex justify-content-between ps-0 mb-3 border-radius-lg">
+							<li v-for="(item, index) in stats.speciesStats" :key="index" class="list-group-item border-0 d-flex justify-content-between ps-0 mb-3 border-radius-lg">
 								<div class="d-flex align-items-center">
-									<div class="icon icon-shape icon-sm me-3 bg-gradient-info shadow text-center rounded-circle">
+									<div :class="['icon icon-shape icon-sm me-3 shadow text-center rounded-circle', speciesBgClass(index)]">
 										<i class="fa fa-paw text-white opacity-10"></i>
 									</div>
 									<div class="d-flex flex-column">
-										<h6 class="mb-1 text-dark text-sm">Kucing</h6>
-										<span class="text-xs text-secondary">45 pasien</span>
+										<h6 class="mb-1 text-dark text-sm">{{ item.nama_jenis }}</h6>
+										<span class="text-xs text-secondary">{{ item.count }} pasien</span>
 									</div>
 								</div>
 								<div>
-									<span class="text-sm font-weight-bold">28.8%</span>
-								</div>
-							</li>
-							<li class="list-group-item border-0 d-flex justify-content-between ps-0 mb-3 border-radius-lg">
-								<div class="d-flex align-items-center">
-									<div class="icon icon-shape icon-sm me-3 bg-gradient-success shadow text-center rounded-circle">
-										<i class="fa fa-paw text-white opacity-10"></i>
-									</div>
-									<div class="d-flex flex-column">
-										<h6 class="mb-1 text-dark text-sm">Anjing</h6>
-										<span class="text-xs text-secondary">67 pasien</span>
-									</div>
-								</div>
-								<div>
-									<span class="text-sm font-weight-bold">42.9%</span>
-								</div>
-							</li>
-							<li class="list-group-item border-0 d-flex justify-content-between ps-0 mb-3 border-radius-lg">
-								<div class="d-flex align-items-center">
-									<div class="icon icon-shape icon-sm me-3 bg-gradient-warning shadow text-center rounded-circle">
-										<i class="fa fa-paw text-white opacity-10"></i>
-									</div>
-									<div class="d-flex flex-column">
-										<h6 class="mb-1 text-dark text-sm">Burung</h6>
-										<span class="text-xs text-secondary">32 pasien</span>
-									</div>
-								</div>
-								<div>
-									<span class="text-sm font-weight-bold">20.5%</span>
-								</div>
-							</li>
-							<li class="list-group-item border-0 d-flex justify-content-between ps-0 mb-3 border-radius-lg">
-								<div class="d-flex align-items-center">
-									<div class="icon icon-shape icon-sm me-3 bg-gradient-danger shadow text-center rounded-circle">
-										<i class="fa fa-paw text-white opacity-10"></i>
-									</div>
-									<div class="d-flex flex-column">
-										<h6 class="mb-1 text-dark text-sm">Reptil</h6>
-										<span class="text-xs text-secondary">12 pasien</span>
-									</div>
-								</div>
-								<div>
-									<span class="text-sm font-weight-bold">7.7%</span>
+									<span class="text-sm font-weight-bold">{{ item.percent }}%</span>
 								</div>
 							</li>
 						</ul>
 					</div>
 				</div>
-			</div> -->
+			</div>
 		</div>
 </template>
 
@@ -249,6 +207,8 @@ import { formatCurrency } from '@/helpers/stringHelper';
 
 const page = usePage()
 const stats = computed(() => page.props.stats || {})
+const bgClasses = ['bg-gradient-info', 'bg-gradient-success', 'bg-gradient-warning', 'bg-gradient-danger', 'bg-gradient-primary', 'bg-gradient-dark']
+const speciesBgClass = (index) => bgClasses[index % bgClasses.length]
 
 // ─── Lifecycle ───
 onMounted(() => {

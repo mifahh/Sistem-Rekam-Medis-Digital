@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Hewan;
 use App\Models\Invoice;
+use App\Models\MasterJenisHewan;
 use App\Models\RekamMedis;
 
 class DashboardController extends Controller
@@ -23,15 +25,31 @@ class DashboardController extends Controller
             return redirect()->intended(route('kelola-akun', absolute: false));
         }
 
+        $totalPets = Hewan::count();
+        $speciesCounts = Hewan::select('jenis_id', DB::raw('count(*) as total'))
+            ->groupBy('jenis_id')
+            ->pluck('total', 'jenis_id');
+
+        $speciesStats = MasterJenisHewan::get()->map(function ($jenis) use ($speciesCounts, $totalPets) {
+            $count = $speciesCounts->get($jenis->id, 0);
+            return [
+                'id' => $jenis->id,
+                'nama_jenis' => $jenis->nama_jenis,
+                'count' => $count,
+                'percent' => $totalPets > 0 ? round($count / $totalPets * 100, 1) : 0,
+            ];
+        });
+
         return Inertia::render('Dashboard/index', [
             'stats' => [
                 'activePets' => Hewan::where('is_active', true)->count(),
-                'totalPets' => Hewan::count(),
+                'totalPets' => $totalPets,
                 'draftMedicalRecords' => RekamMedis::where('status', 'draft')->count(),
                 'activeMedicalRecords' => RekamMedis::count(),
                 'totalRevenue' => Invoice::where('status', 'Sudah Bayar')->sum('jumlah_total'),
                 'pendingInvoices' => Invoice::where('status', 'Belum Bayar')->count(),
                 'pendingAmount' => Invoice::where('status', 'Belum Bayar')->sum('jumlah_total'),
+                'speciesStats' => $speciesStats,
             ],
         ]);
     }
