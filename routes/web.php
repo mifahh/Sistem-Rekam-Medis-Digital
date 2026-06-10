@@ -100,7 +100,7 @@ Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
 
     // get data invoice
     Route::middleware('throttle:50,1')->group(function () {
-        Route::get('invoice/getData', [InvoiceController::class, 'getAllData'])->name('invoice.getAllData');
+        Route::get('invoice/getAllData', [InvoiceController::class, 'getAllData'])->name('invoice.getAllData');
     });
 
     // Invoice CRUD

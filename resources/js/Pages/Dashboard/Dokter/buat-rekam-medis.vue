@@ -386,9 +386,9 @@ const hasAbnormalResults = computed(() => {
   return formStep2.pemeriksaan_fisik.some(item => item.hasil === 'Abnormal')
 })
 
-const shouldShowPemeriksaanPenunjang = computed(() => {
-  return hasAbnormalResults.value && currentStep.value >= 3
-})
+// const shouldShowPemeriksaanPenunjang = computed(() => {
+//   return hasAbnormalResults.value && currentStep.value >= 3
+// })
 
 function refreshMasterPemeriksaanFisik() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
@@ -612,12 +612,14 @@ function submitStep3() {
     formData.append(`pemeriksaan_penunjang[${index}][jumlah]`, item.jumlah)
     formData.append(`pemeriksaan_penunjang[${index}][keterangan]`, item.keterangan || '')
 
-    // Append files untuk item ini
     if (item.files && item.files.length > 0) {
       item.files.forEach((fileObj, fileIndex) => {
-        // Hanya append file yang belum disimpan (punya property 'file')
-        if (fileObj.file instanceof File) {
+        if (fileObj.file instanceof File && !fileObj.marked_for_delete) {
           formData.append(`pemeriksaan_penunjang[${index}][files][${fileIndex}]`, fileObj.file)
+        }
+
+        if (fileObj.id && fileObj.marked_for_delete) {
+          formData.append(`pemeriksaan_penunjang[${index}][files_to_delete][]`, fileObj.id)
         }
       })
     }

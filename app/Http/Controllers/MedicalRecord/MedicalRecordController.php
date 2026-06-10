@@ -292,6 +292,11 @@ class MedicalRecordController extends Controller
             ]);
         }
 
+        //if no abnormal delete pemeriksaan penunjang
+        if (!collect($items)->contains('hasil', 'Abnormal')) {
+            $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+        }
+
         $rekamMedis->update(['current_step' => 3]);
 
         return response()->json([
@@ -314,6 +319,9 @@ class MedicalRecordController extends Controller
             'array' => ':attribute harus berupa array',
             'numeric' => 'harus berupa angka',
             'min' => 'minimal :min',
+            'file' => 'harus berupa file',
+            'mimes' => 'format file tidak didukung (PDF, Word, Gambar saja)',
+            'max_file' => 'ukuran file maksimal 10MB',
         ];
 
         $validated = $request->validate([
@@ -322,26 +330,45 @@ class MedicalRecordController extends Controller
             'pemeriksaan_penunjang.*.pemeriksaan_penunjang_id' => 'required|exists:master_pemeriksaan_penunjang,id',
             'pemeriksaan_penunjang.*.jumlah' => 'required|numeric|min:1',
             'pemeriksaan_penunjang.*.keterangan' => 'nullable|string|max:500',
+            'pemeriksaan_penunjang.*.files' => 'nullable|array',
+            'pemeriksaan_penunjang.*.files.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,gif|max:10240',
+            'pemeriksaan_penunjang.*.files_to_delete' => 'nullable|array',
+            'pemeriksaan_penunjang.*.files_to_delete.*' => 'numeric|exists:files_penunjang,id',
         ], $message);
 
         $rekamMedis = RekamMedis::where('id', $validated['rekam_medis_id'])
             ->where('is_locked', false)
             ->firstOrFail();
 
-        // Delete existing records
-        $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+        $existingRecords = $rekamMedis->recordPemeriksaanPenunjang()->with('filesPenunjang')->get()->keyBy('pemeriksaan_penunjang_id');
+        $handledRecordIds = [];
 
         $items = $validated['pemeriksaan_penunjang'] ?? [];
         foreach ($items as $index => $item) {
-            // Create record pemeriksaan penunjang
-            $recordPenunjang = RecordPemeriksaanPenunjang::create([
-                'rekam_medis_id' => $rekamMedis->id,
-                'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
-                'jumlah' => $item['jumlah'],
-                'keterangan' => $item['keterangan'] ?? null,
-            ]);
+            $recordPenunjang = null;
+            if (isset($existingRecords[$item['pemeriksaan_penunjang_id']])) {
+                $recordPenunjang = $existingRecords[$item['pemeriksaan_penunjang_id']];
+                $recordPenunjang->update([
+                    'jumlah' => $item['jumlah'],
+                    'keterangan' => $item['keterangan'] ?? null,
+                ]);
+            } else {
+                $recordPenunjang = RecordPemeriksaanPenunjang::create([
+                    'rekam_medis_id' => $rekamMedis->id,
+                    'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
+                    'jumlah' => $item['jumlah'],
+                    'keterangan' => $item['keterangan'] ?? null,
+                ]);
+            }
 
-            // Handle file uploads if provided
+            $handledRecordIds[] = $recordPenunjang->id;
+
+            if (!empty($item['files_to_delete'])) {
+                foreach ($item['files_to_delete'] as $fileId) {
+                    $this->deleteFilePenunjang($fileId);
+                }
+            }
+
             if ($request->hasFile("pemeriksaan_penunjang.{$index}.files")) {
                 $files = $request->file("pemeriksaan_penunjang.{$index}.files");
                 if (!is_array($files)) {
@@ -354,6 +381,15 @@ class MedicalRecordController extends Controller
             }
         }
 
+        foreach ($existingRecords as $existingRecord) {
+            if (!in_array($existingRecord->id, $handledRecordIds)) {
+                foreach ($existingRecord->filesPenunjang as $file) {
+                    $this->deleteFilePenunjang($file->id);
+                }
+                $existingRecord->forceDelete();
+            }
+        }
+
         // Update current step - step 3 (penunjang) completes, move to step 4
         $rekamMedis->update(['current_step' => 4]);
 
@@ -362,6 +398,18 @@ class MedicalRecordController extends Controller
             'message' => 'Data pemeriksaan penunjang berhasil disimpan',
             'rekam_medis_id' => $rekamMedis->id,
         ]);
+    }
+
+    /**
+     * Delete a file for pemeriksaan penunjang
+     */
+    private function deleteFilePenunjang($fileId)
+    {
+        $fileRecord = \App\Models\FilesPenunjang::find($fileId);
+        if ($fileRecord) {
+            Storage::disk('public')->delete($fileRecord->path_file);
+            $fileRecord->delete();
+        }
     }
 
     /**
@@ -641,10 +689,11 @@ class MedicalRecordController extends Controller
                 // Create Tagihan / Invoice
                 $invoice = Invoice::create([
                     'invoice_number' => $this->generateInvoiceNumber(),
-                    'nama_penerima' => $rekamMedis->pemilik->nama_lengkap ?? 'Unknown',
-                    'nama_hewan' => $rekamMedis->hewan->nama_hewan ?? 'Unknown',
-                    'alamat' => $rekamMedis->pemilik->alamat ?? '-',
-                    'nomor_telepon' => $rekamMedis->pemilik->nomor_telepon ?? '-',
+                    'pemilik_id' => $rekamMedis->hewan->pemilik->id,
+                    'nama_penerima' => $rekamMedis->hewan->pemilik->nama_lengkap,
+                    'hewan_id' => $rekamMedis->hewan->id,
+                    'alamat' => $rekamMedis->hewan->pemilik->alamat,
+                    'nomor_telepon' => $rekamMedis->hewan->pemilik->nomor_telepon,
                     'rekam_medis_id' => $rekamMedis->id,
                     'jumlah_total' => $jumlahTotal,
                     'status' => 'Belum Bayar',

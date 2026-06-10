@@ -123,19 +123,21 @@
           <div v-if="item.files && item.files.length > 0" class="mt-3">
             <small class="text-secondary d-block mb-2"><strong>File yang Diunggah:</strong></small>
             <div class="list-group list-group-sm">
-              <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center">
-                <div class="text-sm w-50">
+              <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center" :class="{'text-decoration-line-through text-secondary': file.marked_for_delete}">
+                <div class="text-sm flex-grow-1">
                   <i :class="getFileIcon(file.extension)" class="me-2"></i>
                   <span>{{ file.nama_file_asli }}</span>
                   <small class="text-secondary ms-2">({{ formatFileSize(file.ukuran_file) }})</small>
+                  <span v-if="file.marked_for_delete" class="badge bg-danger ms-2">Akan dihapus</span>
+                  <span v-if="file.id && !file.file" class="badge bg-info ms-2">File tersimpan</span>
                 </div>
                 <button
-                  v-if="!file.id"
-                  class="btn btn-sm btn-outline-danger"
+                  class="btn btn-sm btn-outline-danger ms-2"
                   @click="removeFile(index, fileIndex)"
                   :disabled="isUploadingFile[index]"
+                  :title="file.marked_for_delete ? 'Batalkan penghapusan' : 'Hapus file'"
                 >
-                  <i class="fa fa-trash"></i>
+                  <i :class="file.marked_for_delete ? 'fa fa-undo' : 'fa fa-trash'"></i>
                 </button>
               </div>
             </div>
@@ -298,10 +300,21 @@ function handleFileSelected(event, index) {
 function removeFile(itemIndex, fileIndex) {
   const item = props.modelValue[itemIndex];
   if (item.files) {
-    item.files.splice(fileIndex, 1);
-    const list = [...props.modelValue];
-    list[itemIndex] = { ...item };
-    emit('update:modelValue', list);
+    const file = item.files[fileIndex];
+
+    // Jika file sudah tersimpan di database (punya id), mark sebagai deleted
+    if (file.id) {
+      file.marked_for_delete = !file.marked_for_delete;
+      const list = [...props.modelValue];
+      list[itemIndex] = { ...item };
+      emit('update:modelValue', list);
+    } else {
+      // Jika file baru (belum save), langsung hapus dari array
+      item.files.splice(fileIndex, 1);
+      const list = [...props.modelValue];
+      list[itemIndex] = { ...item };
+      emit('update:modelValue', list);
+    }
   }
 }
 
@@ -315,7 +328,7 @@ function getFileIcon(extension) {
     'png': 'fa fa-file-image text-success',
     'gif': 'fa fa-file-image text-success'
   };
-  return iconMap[extension] || 'fa fa-file text-secondary';
+  return iconMap[extension?.toLowerCase()] || 'fa fa-file text-secondary';
 }
 
 function formatFileSize(bytes) {

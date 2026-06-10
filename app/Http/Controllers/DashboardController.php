@@ -12,6 +12,7 @@ use App\Models\Hewan;
 use App\Models\Invoice;
 use App\Models\MasterJenisHewan;
 use App\Models\RekamMedis;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -40,6 +41,23 @@ class DashboardController extends Controller
             ];
         });
 
+        // Recent invoices
+        $recentInvoices = Invoice::with('hewan', 'pemilik')
+            ->orderBy('created_at', 'desc')
+            ->limit(4)
+            ->get()
+            ->map(function ($invoice) {
+                return [
+                    'id' => $invoice->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'recipient_name' => $invoice->nama_penerima,
+                    'pet_name' => $invoice->hewan?->nama_hewan ?? ' ',
+                    'amount' => $invoice->jumlah_total,
+                    'created_at' => $invoice->created_at,
+                    'status' => $invoice->status,
+                ];
+            });
+
         return Inertia::render('Dashboard/index', [
             'stats' => [
                 'activePets' => Hewan::where('is_active', true)->count(),
@@ -49,6 +67,25 @@ class DashboardController extends Controller
                 'totalRevenue' => Invoice::where('status', 'Sudah Bayar')->sum('jumlah_total'),
                 'pendingInvoices' => Invoice::where('status', 'Belum Bayar')->count(),
                 'pendingAmount' => Invoice::where('status', 'Belum Bayar')->sum('jumlah_total'),
+                'invoicesToday' => Invoice::whereDate('created_at', Carbon::today())->count(),
+                'invoicesTodayAmount' => Invoice::whereDate('created_at', Carbon::today())->sum('jumlah_total'),
+                'invoicesThisWeek' => Invoice::whereBetween('created_at', [
+                    Carbon::now()->startOfWeek(),
+                    Carbon::now()->endOfWeek()
+                ])->count(),
+                'invoicesThisWeekAmount' => Invoice::whereBetween('created_at', [
+                    Carbon::now()->startOfWeek(),
+                    Carbon::now()->endOfWeek()
+                ])->sum('jumlah_total'),
+                'invoicesThisMonth' => Invoice::whereBetween('created_at', [
+                    Carbon::now()->startOfMonth(),
+                    Carbon::now()->endOfMonth()
+                ])->count(),
+                'invoicesThisMonthAmount' => Invoice::whereBetween('created_at', [
+                    Carbon::now()->startOfMonth(),
+                    Carbon::now()->endOfMonth()
+                ])->sum('jumlah_total'),
+                'recentInvoices' => $recentInvoices,
                 'speciesStats' => $speciesStats,
             ],
         ]);

@@ -17,18 +17,27 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()
-            ->count(2)
-            ->state(fn () => [
-                'nama_lengkap' => 'Super Admin',
-                'email' => fake()->unique()->safeEmail(),
-                'password' => bcrypt('password'),
-                'role' => 'super_admin',
-                'nomor_telepon' => fake()->phoneNumber(),
-                'is_active' => 1,
-                'email_verified_at' => now(),
-            ])
-            ->create();
+        //super admin 1
+        User::factory()->create([
+            'nama_lengkap' => 'Fahmi Super Admin 1',
+            'email' => 'fahmigamer86@gmail.com',
+            'password'=> bcrypt('password'),
+            'role' => 'super_admin',
+            'nomor_telepon' => fake()->phoneNumber(),
+            'is_active' => 1,
+            'email_verified_at' => now(),
+        ]);
+
+        //super admin 2
+        User::factory()->create([
+            'nama_lengkap' => 'Fahmi Super Admin 2',
+            'email' => 'fahmirizkyanto3@gmail.com',
+            'password'=> bcrypt('password'),
+            'role' => 'super_admin',
+            'nomor_telepon' => fake()->phoneNumber(),
+            'is_active' => 1,
+            'email_verified_at' => now(),
+        ]);
 
         // account for testing
         User::factory()->create([

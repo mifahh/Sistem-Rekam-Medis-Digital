@@ -29,7 +29,7 @@ class InvoiceController extends Controller
      */
     public function getAllData(){
         try{
-            $invoices = Invoice::with(['rekamMedis', 'items', 'pemilik', 'hewan'])->get();
+            $invoices = Invoice::with(['items', 'pemilik', 'hewan'])->get();
 
             return response()->json([
                 'success' => true,

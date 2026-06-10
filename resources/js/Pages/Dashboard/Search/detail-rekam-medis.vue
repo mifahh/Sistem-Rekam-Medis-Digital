@@ -481,6 +481,7 @@
 import Layout from '@/Layouts/Layout.vue';
 import { ref, reactive, computed, onMounted, inject } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
+import axios from 'axios';
 import Modal from '@/Components/Modal.vue';
 import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
 import PemeriksaanFisik from '@/Components/Rekam Medis/PemeriksaanFisik.vue';
@@ -643,10 +644,14 @@ function saveStep(step) {
     isSubmitting.value = true;
     clearErrors(errors);
 
+    // Handle Step 3 dengan FormData untuk file uploads
+    if (step === 3) {
+        return saveStep3WithFiles();
+    }
+
     let payload = { rekam_medis_id: props.record.id };
     if (step === 1) payload = { ...payload, ...formStep1, hewan_id: props.record.hewan_id };
     if (step === 2) payload.pemeriksaan_fisik = formStep2.pemeriksaan_fisik;
-    if (step === 3) payload.pemeriksaan_penunjang = formStep3.pemeriksaan_penunjang;
     if (step === 4) payload.diagnosa = formStep4.diagnosa;
     if (step === 5) payload.tindakan = formStep5.tindakan;
     if (step === 6) payload.resep = formStep6.resep;
@@ -666,6 +671,60 @@ function saveStep(step) {
         })
         .catch(err => {
             addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
+        })
+        .finally(() => {
+            isSubmitting.value = false;
+        });
+}
+
+// Handle Step 3 with FormData for file uploads
+function saveStep3WithFiles() {
+    const formData = new FormData();
+    formData.append('rekam_medis_id', props.record.id);
+
+    // Append pemeriksaan penunjang data dengan files
+    formStep3.pemeriksaan_penunjang.forEach((item, index) => {
+        formData.append(`pemeriksaan_penunjang[${index}][pemeriksaan_penunjang_id]`, item.pemeriksaan_penunjang_id);
+        formData.append(`pemeriksaan_penunjang[${index}][jumlah]`, item.jumlah);
+        formData.append(`pemeriksaan_penunjang[${index}][keterangan]`, item.keterangan || '');
+
+        // Append files untuk item ini
+        if (item.files && item.files.length > 0) {
+            item.files.forEach((fileObj, fileIndex) => {
+                // Hanya append file yang belum disimpan (punya property 'file') dan tidak di-mark delete
+                if (fileObj.file instanceof File && !fileObj.marked_for_delete) {
+                    formData.append(`pemeriksaan_penunjang[${index}][files][${fileIndex}]`, fileObj.file);
+                }
+
+                if (fileObj.id && fileObj.marked_for_delete) {
+                  formData.append(`pemeriksaan_penunjang[${index}][files_to_delete][]`, fileObj.id)
+                }
+            });
+        }
+    });
+
+    // POST dengan FormData (axios otomatis set Content-Type multipart/form-data)
+    return axios.post(route('rekam-medis.storeStep', 3), formData)
+        .then(response => {
+            const data = response.data;
+            if (data.success) {
+                addNotification('success', data.message);
+                cancelEdit(3);
+                refreshData();
+            } else if (data.errors) {
+                Object.assign(errors, flattenErrors(data.errors));
+                addNotification('danger', 'Periksa kembali data pemeriksaan penunjang');
+            } else {
+                addNotification('danger', data.message || 'Gagal menyimpan');
+            }
+        })
+        .catch(error => {
+            if (error.response?.data?.errors) {
+                Object.assign(errors, flattenErrors(error.response.data.errors));
+                addNotification('danger', 'Periksa kembali data pemeriksaan penunjang');
+            } else {
+                addNotification('danger', error.response?.data?.message || 'Gagal menyimpan');
+            }
         })
         .finally(() => {
             isSubmitting.value = false;

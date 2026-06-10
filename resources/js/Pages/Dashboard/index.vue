@@ -2,7 +2,7 @@
 		<!-- Statistics Cards -->
 		<div class="row">
 			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-				<div class="card">
+				<div @click="navigateTo('data-pemilik-pasien')" class="card card-clickable">
 					<div class="card-body p-3">
 						<div class="row">
 							<div class="col-8">
@@ -27,7 +27,7 @@
 				</div>
 			</div>
 			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-				<div class="card">
+				<div @click="navigateTo('kelola-rekam-medis')" class="card card-clickable">
 					<div class="card-body p-3">
 						<div class="row">
 							<div class="col-8">
@@ -52,7 +52,7 @@
 				</div>
 			</div>
 			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-				<div class="card">
+				<div @click="navigateTo('daftar-pembayaran')" class="card card-clickable">
 					<div class="card-body p-3">
 						<div class="row">
 							<div class="col-8">
@@ -76,7 +76,7 @@
 				</div>
 			</div>
 			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-				<div class="card">
+				<div @click="navigateTo('daftar-pembayaran')" class="card card-clickable">
 					<div class="card-body p-3">
 						<div class="row">
 							<div class="col-8">
@@ -101,12 +101,10 @@
 			</div>
 		</div>
 
-		<!-- Additional Stats Row -->
-
-		<div class="row mt-4">
+		<!-- <div class="row mt-4">
 			<div class="col-lg-8 mb-lg-0 mb-4">
 				<div class="card">
-					<div
+          <div
 						class="position-relative bg-gradient-primary h-100 m-3 px-7 border-radius-lg d-flex flex-column justify-content-center overflow-hidden"
 						style="background-image: url('assets/images/about/K-one Animal Care Profile.jpg');
                                 background-size: cover; background-position: center;">
@@ -114,59 +112,85 @@
 						<img src="assets/images/about/K-One Animal Care Logo.png"
 							class="rounded-circle position-relative mx-auto my-5 w-50 h-auto" alt="logo">
 					</div>
-					<!-- <div class="card-header pb-0 p-3">
+        </div>
+      </div>
+    </div> -->
+
+		<!-- Invoice Statistics Row -->
+		<div class="row mt-4">
+			<div class="col-lg-12">
+				<div class="card">
+					<div class="card-header pb-0 p-3">
+						<h6 class="mb-0">📊 Statistik Invoice</h6>
+					</div>
+					<div class="card-body p-3">
+						<div class="row">
+							<div class="col-md-4">
+								<div class="d-flex align-items-center p-3 bg-light rounded">
+									<div class="flex-grow-1">
+										<p class="text-sm text-secondary mb-1">Hari Ini</p>
+										<h6 class="mb-0">{{ stats.invoicesToday ?? 0 }} Invoice</h6>
+										<small class="text-success">Rp {{ formatCurrency(stats.invoicesTodayAmount ?? 0) }}</small>
+									</div>
+									<i class="fa fa-calendar-day fa-2x opacity-10"></i>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center p-3 bg-light rounded">
+									<div class="flex-grow-1">
+										<p class="text-sm text-secondary mb-1">Minggu Ini</p>
+										<h6 class="mb-0">{{ stats.invoicesThisWeek ?? 0 }} Invoice</h6>
+										<small class="text-info">Rp {{ formatCurrency(stats.invoicesThisWeekAmount ?? 0) }}</small>
+									</div>
+									<i class="fa fa-calendar-week fa-2x opacity-10"></i>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="d-flex align-items-center p-3 bg-light rounded">
+									<div class="flex-grow-1">
+										<p class="text-sm text-secondary mb-1">Bulan Ini</p>
+										<h6 class="mb-0">{{ stats.invoicesThisMonth ?? 0 }} Invoice</h6>
+										<small class="text-warning">Rp {{ formatCurrency(stats.invoicesThisMonthAmount ?? 0) }}</small>
+									</div>
+									<i class="fa fa-calendar-alt fa-2x opacity-10"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Additional Stats Row -->
+
+		<div class="row mt-4">
+			<div class="col-lg-8 mb-lg-0 mb-4">
+				<div class="card">
+					<div class="card-header pb-0 p-3">
                 <div class="d-flex justify-content-between">
                   <h6 class="mb-2">Aktivitas Terbaru</h6>
-                  <router-link to="/search" class="btn btn-sm btn-primary">
+                  <button @click="navigateTo('daftar-pembayaran')" class="btn btn-sm btn-primary">
                     <i class="fa fa-search me-1"></i>Lihat Semua
-                  </router-link>
+                  </button>
                 </div>
               </div>
               <div class="card-body p-3">
                 <div class="timeline-simple mt-3 mb-3">
-                  <div class="timeline-block mb-3">
-                    <span class="timeline-step badge-success">
-                      <i class="ni ni-check-bold"></i>
-                    </span>
-                    <div class="timeline-content">
-                      <h6 class="text-dark text-sm font-weight-bold mb-0">Rekam Medis Selesai</h6>
-                      <p class="text-secondary text-xs mt-1 mb-0">Max (Anjing) - Perawatan luka - <strong>Dr.
-                          Siska</strong></p>
-                      <p class="text-secondary text-xs mt-1 mb-0">Hari ini, 14:30</p>
-                    </div>
-                  </div>
-                  <div class="timeline-block mb-3">
-                    <span class="timeline-step badge-warning">
-                      <i class="ni ni-bullet-list-67"></i>
+                  <div v-for="(invoice, index) in stats.recentInvoices" :key="index" class="timeline-block mb-3">
+                    <span :class="['timeline-step', getInvoiceStatusBadge(invoice.status)]">
+                      <i :class="getInvoiceStatusIcon(invoice.status)"></i>
                     </span>
                     <div class="timeline-content">
                       <h6 class="text-dark text-sm font-weight-bold mb-0">Invoice Terkirim</h6>
-                      <p class="text-secondary text-xs mt-1 mb-0">Budi Santoso - Rp 450.000 - Invoice #2024-127</p>
-                      <p class="text-secondary text-xs mt-1 mb-0">Hari ini, 12:15</p>
+                      <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.recipient_name }} - {{ invoice.pet_name }} - Rp {{ formatCurrency(invoice.amount) }} - Invoice #{{ invoice.invoice_number }}</p>
+                      <p class="text-secondary text-xs mt-1 mb-0">{{ formatDate(invoice.created_at) }}</p>
                     </div>
                   </div>
-                  <div class="timeline-block mb-3">
-                    <span class="timeline-step badge-info">
-                      <i class="ni ni-cloud-upload-96"></i>
-                    </span>
-                    <div class="timeline-content">
-                      <h6 class="text-dark text-sm font-weight-bold mb-0">Appointment Baru</h6>
-                      <p class="text-secondary text-xs mt-1 mb-0">Siti Rahayu - Tweety (Burung) - Konsultasi</p>
-                      <p class="text-secondary text-xs mt-1 mb-0">Besok, 10:00</p>
-                    </div>
-                  </div>
-                  <div class="timeline-block">
-                    <span class="timeline-step badge-danger">
-                      <i class="ni ni-fat-remove"></i>
-                    </span>
-                    <div class="timeline-content">
-                      <h6 class="text-dark text-sm font-weight-bold mb-0">Item Low Stock</h6>
-                      <p class="text-secondary text-xs mt-1 mb-0">Vitamin B - Stok: 2 botol (Minimum: 10)</p>
-                      <p class="text-secondary text-xs mt-1 mb-0">Kemarin, 16:45</p>
-                    </div>
+                  <div v-if="!stats.recentInvoices || stats.recentInvoices.length === 0" class="text-center text-secondary py-4">
+                    <p class="text-xs">Tidak ada invoice terbaru</p>
                   </div>
                 </div>
-              </div> -->
+              </div>
 				</div>
 			</div>
 
@@ -200,15 +224,86 @@
 
 <script setup>
 import Layout from '@/Layouts/Layout.vue'
-import { usePage } from '@inertiajs/vue3'
+import { usePage, router } from '@inertiajs/vue3'
 defineOptions({ layout: Layout })
 import { ref, computed, onMounted } from 'vue';
 import { formatCurrency } from '@/helpers/stringHelper';
 
 const page = usePage()
 const stats = computed(() => page.props.stats || {})
+const currentRole = computed(() => page.props.auth?.user?.role || 'staff')
 const bgClasses = ['bg-gradient-info', 'bg-gradient-success', 'bg-gradient-warning', 'bg-gradient-danger', 'bg-gradient-primary', 'bg-gradient-dark']
 const speciesBgClass = (index) => bgClasses[index % bgClasses.length]
+
+const routeRoleMap = {
+	'kelola-rekam-medis': 'dokter',
+	'data-pemilik-pasien': 'staff',
+	'daftar-pembayaran': 'staff',
+}
+
+const switchRoleAndNavigate = (routeName, targetRole) => {
+	router.put(`/dashboard/switch-role/${targetRole}`, {}, {
+		onSuccess: () => {
+			router.get(route(routeName))
+		}
+	})
+}
+
+const navigateTo = (routeName) => {
+	const requiredRole = routeRoleMap[routeName]
+	if (requiredRole && currentRole.value !== requiredRole) {
+		switchRoleAndNavigate(routeName, requiredRole)
+		return
+	}
+
+	router.get(route(routeName))
+}
+
+// Format date helper
+const formatDate = (dateString) => {
+	if (!dateString) return 'Unknown'
+
+	const date = new Date(dateString)
+	const today = new Date()
+	const yesterday = new Date(today)
+	yesterday.setDate(yesterday.getDate() - 1)
+
+	const isToday = date.toDateString() === today.toDateString()
+	const isYesterday = date.toDateString() === yesterday.toDateString()
+
+	const time = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+
+	if (isToday) return `Hari ini, ${time}`
+	if (isYesterday) return `Kemarin, ${time}`
+
+	return date.toLocaleDateString('id-ID', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit'
+	})
+}
+
+// Get invoice status badge class
+const getInvoiceStatusBadge = (status) => {
+	const badges = {
+		'Sudah Bayar': 'badge-success',
+		'Belum Bayar': 'badge-warning',
+		'Pembatalan': 'badge-danger',
+	}
+	return `timeline-step ${badges[status] || 'badge-info'}`
+}
+
+// Get invoice status icon
+const getInvoiceStatusIcon = (status) => {
+	const icons = {
+		'Sudah Bayar': 'ni ni-check-bold',
+		'Belum Bayar': 'ni ni-bullet-list-67',
+		'Pembatalan': 'ni ni-fat-remove',
+	}
+	return icons[status] || 'ni ni-credit-card'
+}
 
 // ─── Lifecycle ───
 onMounted(() => {
@@ -230,8 +325,7 @@ onMounted(() => {
 
 .timeline-step {
 	position: absolute;
-	left: 0;
-	top: 5px;
+	top: 15px;
 	width: 40px;
 	height: 40px;
 	display: flex;
@@ -269,6 +363,16 @@ onMounted(() => {
 .timeline-block:hover .timeline-content {
 	background-color: #f0f2f5;
 	border-left-color: #0066ff;
+}
+
+.card-clickable {
+	cursor: pointer;
+}
+
+.card-clickable:hover {
+  background-color: #f0f2f5;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.15);
+  transform: translateY(-2px);
 }
 
 .timeline-content h6 {
