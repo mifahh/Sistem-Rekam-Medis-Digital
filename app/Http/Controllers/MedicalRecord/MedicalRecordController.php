@@ -732,7 +732,7 @@ class MedicalRecordController extends Controller
                     $price = $penunjang->pemeriksaanPenunjang->harga_dasar;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
-                        'item_name' => 'pemeriksaan_' . $penunjang->pemeriksaanPenunjang->nama_pemeriksaan,
+                        'item_name' => 'pemeriksaan_' . $penunjang->pemeriksaanPenunjang->nama_pemeriksaan_penunjang,
                         'price_at_that_time' => $price,
                         'qty' => $penunjang->jumlah,
                         'subtotal' => $price * $penunjang->jumlah,
