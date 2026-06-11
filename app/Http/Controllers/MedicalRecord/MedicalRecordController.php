@@ -295,6 +295,7 @@ class MedicalRecordController extends Controller
         //if no abnormal delete pemeriksaan penunjang
         if (!collect($items)->contains('hasil', 'Abnormal')) {
             $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+            $rekamMedis->update(['current_step' => 4]);
         }
 
         $rekamMedis->update(['current_step' => 3]);
@@ -653,9 +654,22 @@ class MedicalRecordController extends Controller
      */
     public function finalize(Request $request, $id)
     {
+        $messages = [
+            'required' => ':attribute wajib diisi',
+            'max' => ':attribute tidak boleh lebih dari :max karakter',
+            'min' => ':attribute tidak boleh kurang dari :min karakter',
+            'string' => ':attribute harus berupa teks',
+            'regex' => ':attribute tidak valid',
+            'numeric' => ':attribute harus berupa angka',
+        ];
+
         $validated = $request->validate([
             'catatan' => 'required|string',
-        ]);
+            'harga_jasa_dokter' => 'required|numeric|min:0',
+            'nama_penerima' => 'required|string|max:255',
+            'alamat' => 'required|string|max:500',
+            'nomor_telepon' => 'required|string|max:20|regex:/^08[0-9]{8,11}$/',
+        ], $messages);
 
         try {
             return DB::transaction(function () use ($validated, $id) {
@@ -684,17 +698,17 @@ class MedicalRecordController extends Controller
                 $totalResep = $rekamMedis->recordResep->sum(function($item) {
                     return $item->subtotal ?? ($item->obat->harga_satuan * $item->jumlah);
                 });
-                $jumlahTotal = $totalTindakan + $totalPemeriksaanPenunjang + $totalResep;
+                $jumlahTotal = $totalTindakan + $totalPemeriksaanPenunjang + $totalResep + $validated['harga_jasa_dokter'];
 
                 // Create Tagihan / Invoice
                 $invoice = Invoice::create([
                     'invoice_number' => $this->generateInvoiceNumber(),
                     'pemilik_id' => $rekamMedis->hewan->pemilik->id,
-                    'nama_penerima' => $rekamMedis->hewan->pemilik->nama_lengkap,
+                    'nama_penerima' =>  $validated['nama_penerima'] ?? $rekamMedis->hewan->pemilik->nama_lengkap,
                     'hewan_id' => $rekamMedis->hewan->id,
-                    'alamat' => $rekamMedis->hewan->pemilik->alamat,
-                    'nomor_telepon' => $rekamMedis->hewan->pemilik->nomor_telepon,
-                    'rekam_medis_id' => $rekamMedis->id,
+                    'alamat' => $validated['alamat'] ?? $rekamMedis->hewan->pemilik->alamat,
+                    'nomor_telepon' => $validated['nomor_telepon'] ?? $rekamMedis->hewan->pemilik->nomor_telepon,
+                    'harga_jasa_dokter' => $validated['harga_jasa_dokter'],
                     'jumlah_total' => $jumlahTotal,
                     'status' => 'Belum Bayar',
                     'tanggal_pembayaran' => now(),

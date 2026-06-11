@@ -510,7 +510,7 @@ function onHewanSelected(val) {
 
 function onPemilikSelected(val) {
   if (val) {
-    const pemilik = masterPemilik.value.find(p => p.id === Number(val));
+    const pemilik = masterPemilik.value.find(p => p.nama_lengkap === val);
     if (pemilik) {
       formData.pemilik_id = pemilik.id;
       formData.nama_penerima = pemilik.nama_lengkap;

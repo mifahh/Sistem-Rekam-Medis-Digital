@@ -373,7 +373,7 @@
       </div>
 
       <!-- Total Keseluruhan -->
-      <div class="card mb-4 shadow-sm bg-light" v-if="record.record_tindakan?.length || record.record_resep?.length || record.record_pemeriksaan_penunjang?.length">
+      <div class="card mb-4 shadow-sm bg-light" v-if="!record.is_locked">
         <div class="card-body px-4 py-3">
           <div class="row">
             <div class="col-md-4">
@@ -391,9 +391,27 @@
           </div>
           <hr class="my-3">
           <div class="row">
-            <div class="col-12">
+            <div class="col-4">
               <p class="text-sm text-secondary mb-1">Total Keseluruhan</p>
               <h4 class="mb-0 text-primary">Rp{{ formatCurrency(getTotalKeseluruhan()) }}</h4>
+            </div>
+            <div class="col-6">
+              <div v-if="!record.is_locked">
+                <label class="form-label">Harga Jasa Dokter <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text">Rp</span>
+                    <input
+                      v-model.number="formFinalize.harga_jasa_dokter"
+                      type="number"
+                      class="form-control"
+                      :class="{ 'is-invalid': errors.harga_jasa_dokter }"
+                      placeholder="Contoh: 150000"
+                      min="0"
+                      :disabled="isSubmitting"
+                    >
+                  </div>
+                  <div v-if="errors.harga_jasa_dokter" class="invalid-feedback d-block mt-1">{{ errors.harga_jasa_dokter }}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -405,6 +423,43 @@
           <h5 class="mb-0 text-dark">Finalisasi Rekam Medis</h5>
         </div>
         <div class="card-body px-4 pb-4 bg-light">
+          <SearchableText
+            id="select-penerima"
+            v-model="formFinalize.nama_penerima"
+            :options="pemilikOptions"
+            label="Nama Penerima"
+            placeholder="Cari atau ketik nama penerima..."
+            @update:modelValue="onPemilikSelected"
+            required
+            :error="errors.nama_penerima"
+          />
+
+          <label class="form-label">Alamat <span class="text-danger">*</span></label>
+          <textarea
+            v-model="formFinalize.alamat"
+            class="form-control"
+            :class="{ 'is-invalid': errors.alamat }"
+            rows="2"
+            placeholder="Alamat penerima"
+          ></textarea>
+          <div v-if="errors.alamat" class="invalid-feedback d-block mt-1">{{ errors.alamat }}</div>
+
+          <label class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
+          <input
+            v-model="formFinalize.nomor_telepon"
+            type="text"
+            class="form-control"
+            :class="{ 'is-invalid': errors.nomor_telepon }"
+            placeholder="Nomor telepon penerima"
+          >
+          <div v-if="errors.nomor_telepon" class="invalid-feedback d-block mt-1">{{ errors.nomor_telepon }}</div>
+          <!-- <div class="row">
+            <div class="col-md-6">
+            </div>
+            <div class="col-md-6">
+              </div>
+          </div> -->
+
           <label class="form-label">Catatan / Kesimpulan Tambahan <span class="text-danger">*</span></label>
           <textarea v-model="formFinalize.catatan" class="form-control mb-2" rows="4"
                     placeholder="Masukkan catatan akhir untuk pasien"
@@ -494,6 +549,7 @@ import { formatDate } from '@/helpers/dateHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 import ArrowNav from '@/Components/ArrowNav.vue';
 import PemeriksaanUmum from '@/Components/Rekam Medis/PemeriksaanUmum.vue';
+import SearchableText from '@/Components/SearchableText.vue';
 
 defineOptions({ layout: Layout })
 
@@ -545,6 +601,7 @@ const masterPemeriksaanPenunjang = ref([])
 const masterDiagnosa = ref([])
 const masterTindakan = ref([])
 const masterObat = ref([])
+const masterPemilik = ref([])
 
 onMounted(() => {
   document.title = 'Detail Rekam Medis - K-One Animal Care'
@@ -553,6 +610,24 @@ onMounted(() => {
     loadMasterData()
   }
 })
+
+const pemilikOptions = computed(() => {
+  return masterPemilik.value.map(p => ({
+    id: p.id,
+    label: p.nama_lengkap
+  }));
+});
+
+function onPemilikSelected(val) {
+  if (val) {
+    const pemilik = masterPemilik.value.find(p => p.nama_lengkap === val);
+    if (pemilik) {
+      formFinalize.nama_penerima = pemilik.nama_lengkap;
+      formFinalize.nomor_telepon = pemilik.nomor_telepon;
+      formFinalize.alamat = pemilik.alamat;
+    }
+  }
+}
 
 // Helper fetch fresh data
 function refreshData() {
@@ -737,7 +812,12 @@ function submitFinalize() {
     clearErrors(errors);
 
     apiRequest(route('rekam-medis.finalize', props.record.id), 'POST', {
-       catatan: formFinalize.catatan
+        pemilik_id: formFinalize.pemilik_id,
+        catatan: formFinalize.catatan,
+        harga_jasa_dokter: formFinalize.harga_jasa_dokter,
+        nama_penerima: formFinalize.nama_penerima,
+        alamat: formFinalize.alamat,
+        nomor_telepon: formFinalize.nomor_telepon,
     }).then(data => {
        isSubmitting.value = false;
        showFinalizeModal.value = false;
@@ -784,6 +864,7 @@ function loadMasterData() {
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
   fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
   fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
+  fetch(route('pemilik.getAllData')).then(r => r.json()).then(d => { masterPemilik.value = d; });
 }
 
 function refreshMasterPemeriksaanFisik() {
@@ -843,8 +924,12 @@ function getTotalPemeriksaanPenunjang() {
   return props.record.record_pemeriksaan_penunjang?.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0) || 0;
 }
 
+function getTotalJasaDokter() {
+  return formFinalize.harga_jasa_dokter || 0;
+}
+
 function getTotalKeseluruhan() {
-  return getTotalTindakan() + getTotalObat() + getTotalPemeriksaanPenunjang();
+  return getTotalTindakan() + getTotalObat() + getTotalPemeriksaanPenunjang() + (formFinalize.harga_jasa_dokter || 0);
 }
 
 </script>
@@ -855,6 +940,26 @@ function getTotalKeseluruhan() {
 }
 .list-group-item {
   border-width: 0 0 1px 0 !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+  border: 1px solid #d2d6de;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.input-group-text {
+  background-color: #f8f9fa;
+  color: #495057;
+  border-right: 0;
+  padding: 0.625rem 0.875rem;
+}
+
+.input-group .form-control {
+  border-left: 0;
+  height: calc(1.5em + 1.5rem + 2px);
 }
 
 @media screen and (max-width: 768px) {

@@ -5,21 +5,29 @@
       <span v-if="required" class="text-danger">*</span>
     </label>
     <div class="searchable-text-container">
-      <input
-        :id="id"
-        v-model="inputValue"
-        type="text"
-        class="form-control searchable-text-input"
-        :class="{ 'is-invalid': error }"
-        :placeholder="placeholder || 'Ketik teks atau pilih dari saran...'"
-        @focus="handleFocus"
-        @blur="handleBlur"
-        @keydown.escape="isOpen = false"
-        @keydown.arrow-down.prevent="highlightNext"
-        @keydown.arrow-up.prevent="highlightPrev"
-        @keydown.enter.prevent="selectHighlighted"
-        @input="handleInput"
-        autocomplete="off" />
+      <div class="input-group">
+        <input
+          :id="id"
+          v-model="inputValue"
+          type="text"
+          class="form-control searchable-text-input"
+          :class="{ 'is-invalid': error }"
+          :placeholder="placeholder || 'Ketik teks atau pilih dari saran...'"
+          @focus="handleFocus"
+          @blur="handleBlur"
+          @keydown.escape="isOpen = false"
+          @keydown.arrow-down.prevent="highlightNext"
+          @keydown.arrow-up.prevent="highlightPrev"
+          @keydown.enter.prevent="selectHighlighted"
+          @input="handleInput"
+          autocomplete="off" />
+          <button v-if="modelValue"
+            type="button"
+            class="btn btn-sm btn-link m-0"
+            @click="emit('update:modelValue', null); searchQuery = ''; isOpen = false; highlightedIndex = 0;">
+              <i class="fa fa-times"></i>
+          </button>
+      </div>
       <!-- Dropdown Suggestions -->
       <div v-if="isOpen && filteredOptions.length > 0" class="searchable-text-dropdown">
         <div
