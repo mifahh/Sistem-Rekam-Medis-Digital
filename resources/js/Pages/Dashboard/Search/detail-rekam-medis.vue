@@ -97,6 +97,7 @@
             <PemeriksaanUmum
               v-model="formStep1"
               :errors="errors"
+              :dokter="dokter"
             />
           </div>
         </div>
@@ -434,7 +435,7 @@
             :error="errors.nama_penerima"
           />
 
-          <label class="form-label">Alamat <span class="text-danger">*</span></label>
+          <label class="form-label">Alamat</label>
           <textarea
             v-model="formFinalize.alamat"
             class="form-control"
@@ -444,7 +445,7 @@
           ></textarea>
           <div v-if="errors.alamat" class="invalid-feedback d-block mt-1">{{ errors.alamat }}</div>
 
-          <label class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
+          <label class="form-label">Nomor Telepon</label>
           <input
             v-model="formFinalize.nomor_telepon"
             type="text"
@@ -603,11 +604,14 @@ const masterTindakan = ref([])
 const masterObat = ref([])
 const masterPemilik = ref([])
 
+// user/dokter
+const dokter = ref([])
+
 onMounted(() => {
   document.title = 'Detail Rekam Medis - K-One Animal Care'
   // console.log('Mounted with record:', props.record)
   if (!props.record.is_locked) {
-    loadMasterData()
+    loadData()
   }
 })
 
@@ -858,13 +862,14 @@ function submitDelete() {
 }
 
 // --- Master Data Setup ---
-function loadMasterData() {
+function loadData() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
   fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
   fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
   fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
-  fetch(route('pemilik.getAllData')).then(r => r.json()).then(d => { masterPemilik.value = d; });
+  fetch(route('pemilik.getAllData')).then(r => r.json()).then(d => { masterPemilik.value = d; })
+  fetch(route('user.getDokterData')).then(r => r.json()).then(d => { dokter.value = d });
 }
 
 function refreshMasterPemeriksaanFisik() {

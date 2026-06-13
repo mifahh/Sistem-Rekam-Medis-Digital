@@ -24,19 +24,19 @@ Route::middleware('guest')->group(function () {
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');
 
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-        ->name('password.reset');
-
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.store');
-
-    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        // ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
     Route::get('verify-email', EmailVerificationPromptController::class)
-        ->name('verification.notice');
+    ->name('verification.notice');
 });
+
+Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+    ->name('password.reset');
+
+Route::post('reset-password', [NewPasswordController::class, 'store'])
+    ->name('password.store');
+
+Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+    // ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 Route::middleware(['auth', 'status'])->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])

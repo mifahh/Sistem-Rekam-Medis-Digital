@@ -67,8 +67,8 @@ class InvoiceController extends Controller
             $validated = $request->validate([
                 'hewan_id' => 'nullable|exists:hewan,id',
                 'nama_penerima' => 'required|string|max:255|regex:/^[A-Za-z\s]+$/',
-                'nomor_telepon' => 'required|string|max:20|regex:/^08[0-9]{8,11}$/',
-                'alamat' => 'required|string',
+                'nomor_telepon' => 'nullable|string|max:20|regex:/^08[0-9]{8,11}$/',
+                'alamat' => 'nullable|string',
                 'harga_jasa_dokter' => 'nullable|numeric|min:0',
                 'jumlah_total' => 'required|numeric|min:0',
                 'items' => 'required|array',

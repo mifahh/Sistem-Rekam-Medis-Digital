@@ -51,3 +51,29 @@ export function formatDateTime(dateString) {
     minute: '2-digit'
   }).format(date);
 }
+
+// Format date helper
+export function formatDateWithWord (dateString) {
+	if (!dateString) return 'Unknown'
+
+	const date = new Date(dateString)
+	const today = new Date()
+	const yesterday = new Date(today)
+	yesterday.setDate(yesterday.getDate() - 1)
+
+	const isToday = date.toDateString() === today.toDateString()
+	const isYesterday = date.toDateString() === yesterday.toDateString()
+
+	const time = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+
+	if (isToday) return `Hari ini, ${time}`
+	if (isYesterday) return `Kemarin, ${time}`
+
+	return date.toLocaleDateString('id-ID', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit'
+	})
+}

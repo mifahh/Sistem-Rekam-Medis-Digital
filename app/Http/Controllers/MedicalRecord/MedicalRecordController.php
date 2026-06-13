@@ -667,8 +667,8 @@ class MedicalRecordController extends Controller
             'catatan' => 'required|string',
             'harga_jasa_dokter' => 'required|numeric|min:0',
             'nama_penerima' => 'required|string|max:255',
-            'alamat' => 'required|string|max:500',
-            'nomor_telepon' => 'required|string|max:20|regex:/^08[0-9]{8,11}$/',
+            'alamat' => 'nullable|string|max:500',
+            'nomor_telepon' => 'nullable|string|max:20|regex:/^08[0-9]{8,11}$/',
         ], $messages);
 
         try {

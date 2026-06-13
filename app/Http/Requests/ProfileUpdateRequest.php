@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama_lengkap' => ['string', 'max:255', 'regex:/^[A-Za-z\s]+$/'],
+            'nama_lengkap' => ['string', 'max:255', 'regex:/^[A-Za-z\s\.\,\-]+$/'],
             'email' => [
                 'string',
                 'lowercase',

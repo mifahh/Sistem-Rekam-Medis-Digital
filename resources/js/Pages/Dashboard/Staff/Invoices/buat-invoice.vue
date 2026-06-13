@@ -45,7 +45,7 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
+              <label class="form-label">Nomor Telepon</label>
               <input
                 v-model="formData.nomor_telepon"
                 type="text"
@@ -70,7 +70,7 @@
           </div>
 
           <div>
-            <label class="form-label">Alamat <span class="text-danger">*</span></label>
+            <label class="form-label">Alamat</label>
             <textarea
               v-model="formData.alamat"
               class="form-control"

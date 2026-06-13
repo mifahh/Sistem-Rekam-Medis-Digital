@@ -183,7 +183,7 @@
                     <div class="timeline-content">
                       <h6 class="text-dark text-sm font-weight-bold mb-0">Invoice Terkirim</h6>
                       <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.recipient_name }} - {{ invoice.pet_name }} - Rp {{ formatCurrency(invoice.amount) }} - Invoice #{{ invoice.invoice_number }}</p>
-                      <p class="text-secondary text-xs mt-1 mb-0">{{ formatDate(invoice.created_at) }}</p>
+                      <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.tanggal_pembayaran }}</p>
                     </div>
                   </div>
                   <div v-if="!stats.recentInvoices || stats.recentInvoices.length === 0" class="text-center text-secondary py-4">
@@ -257,32 +257,6 @@ const navigateTo = (routeName) => {
 	}
 
 	router.get(route(routeName))
-}
-
-// Format date helper
-const formatDate = (dateString) => {
-	if (!dateString) return 'Unknown'
-
-	const date = new Date(dateString)
-	const today = new Date()
-	const yesterday = new Date(today)
-	yesterday.setDate(yesterday.getDate() - 1)
-
-	const isToday = date.toDateString() === today.toDateString()
-	const isYesterday = date.toDateString() === yesterday.toDateString()
-
-	const time = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-
-	if (isToday) return `Hari ini, ${time}`
-	if (isYesterday) return `Kemarin, ${time}`
-
-	return date.toLocaleDateString('id-ID', {
-		day: 'numeric',
-		month: 'short',
-		year: 'numeric',
-		hour: '2-digit',
-		minute: '2-digit'
-	})
 }
 
 // Get invoice status badge class

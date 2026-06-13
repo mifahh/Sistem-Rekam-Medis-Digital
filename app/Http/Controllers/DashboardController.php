@@ -53,7 +53,7 @@ class DashboardController extends Controller
                     'recipient_name' => $invoice->nama_penerima,
                     'pet_name' => $invoice->hewan?->nama_hewan ?? ' ',
                     'amount' => $invoice->jumlah_total,
-                    'created_at' => $invoice->created_at,
+                    'tanggal_pembayaran' => $invoice->tanggal_pembayaran ? Carbon::parse($invoice->tanggal_pembayaran)->format('d M Y') : null,
                     'status' => $invoice->status,
                 ];
             });
