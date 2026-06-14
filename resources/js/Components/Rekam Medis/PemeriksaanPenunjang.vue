@@ -123,21 +123,19 @@
           <div v-if="item.files && item.files.length > 0" class="mt-3">
             <small class="text-secondary d-block mb-2"><strong>File yang Diunggah:</strong></small>
             <div class="list-group list-group-sm">
-              <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center" :class="{'text-decoration-line-through text-secondary': file.marked_for_delete}">
+              <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center">
                 <div class="text-sm flex-grow-1">
                   <i :class="getFileIcon(file.extension)" class="me-2"></i>
                   <span>{{ file.nama_file_asli }}</span>
                   <small class="text-secondary ms-2">({{ formatFileSize(file.ukuran_file) }})</small>
-                  <span v-if="file.marked_for_delete" class="badge bg-danger ms-2">Akan dihapus</span>
                   <span v-if="file.id && !file.file" class="badge bg-info ms-2">File tersimpan</span>
                 </div>
                 <button
                   class="btn btn-sm btn-outline-danger ms-2"
                   @click="removeFile(index, fileIndex)"
                   :disabled="isUploadingFile[index]"
-                  :title="file.marked_for_delete ? 'Batalkan penghapusan' : 'Hapus file'"
                 >
-                  <i :class="file.marked_for_delete ? 'fa fa-undo' : 'fa fa-trash'"></i>
+                  <i :class="'fa fa-trash'"></i>
                 </button>
               </div>
             </div>
@@ -155,9 +153,9 @@
 
 <script setup>
 import { ref, computed, inject } from 'vue';
+import axios from 'axios';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
-import { apiRequest } from '@/helpers/fetchHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
 import { calculateHargaItem, calculateSubtotalItem, calculateTotalItems, createNewPemeriksaanPenunjangApi } from '@/helpers/rekamMedisHelper';
 
@@ -302,12 +300,26 @@ function removeFile(itemIndex, fileIndex) {
   if (item.files) {
     const file = item.files[fileIndex];
 
-    // Jika file sudah tersimpan di database (punya id), mark sebagai deleted
+
+    // Jika file sudah tersimpan di database (punya id), lakukan request ke server untuk hapus
     if (file.id) {
-      file.marked_for_delete = !file.marked_for_delete;
-      const list = [...props.modelValue];
-      list[itemIndex] = { ...item };
-      emit('update:modelValue', list);
+      return axios.delete(route('pemeriksaan-penunjang.deleteFilePenunjang', file.id))
+      .then(response => {
+        const data = response.data
+        if (data.success) {
+          item.files.splice(fileIndex, 1);
+          const list = [...props.modelValue];
+          list[itemIndex] = { ...item };
+          emit('update:modelValue', list);
+          addNotification('success', data.message)
+        } else {
+          addNotification('danger', data.message || 'Gagal menyimpan')
+        }
+      })
+      .catch(error => {
+          console.log(error.response?.data);
+          addNotification('danger', error.response?.data?.message || 'Gagal menyimpan')
+      })
     } else {
       // Jika file baru (belum save), langsung hapus dari array
       item.files.splice(fileIndex, 1);

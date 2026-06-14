@@ -454,12 +454,6 @@
             placeholder="Nomor telepon penerima"
           >
           <div v-if="errors.nomor_telepon" class="invalid-feedback d-block mt-1">{{ errors.nomor_telepon }}</div>
-          <!-- <div class="row">
-            <div class="col-md-6">
-            </div>
-            <div class="col-md-6">
-              </div>
-          </div> -->
 
           <label class="form-label">Catatan / Kesimpulan Tambahan <span class="text-danger">*</span></label>
           <textarea v-model="formFinalize.catatan" class="form-control mb-2" rows="4"
@@ -771,12 +765,8 @@ function saveStep3WithFiles() {
         if (item.files && item.files.length > 0) {
             item.files.forEach((fileObj, fileIndex) => {
                 // Hanya append file yang belum disimpan (punya property 'file') dan tidak di-mark delete
-                if (fileObj.file instanceof File && !fileObj.marked_for_delete) {
+                if (fileObj.file instanceof File) {
                     formData.append(`pemeriksaan_penunjang[${index}][files][${fileIndex}]`, fileObj.file);
-                }
-
-                if (fileObj.id && fileObj.marked_for_delete) {
-                  formData.append(`pemeriksaan_penunjang[${index}][files_to_delete][]`, fileObj.id)
                 }
             });
         }

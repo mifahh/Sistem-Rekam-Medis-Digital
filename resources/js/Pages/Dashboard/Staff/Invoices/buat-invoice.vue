@@ -122,7 +122,7 @@
             @click="addPenitipan"
             class="btn btn-sm btn-info mb-0"
           >
-            <i class="fa fa-plus me-1"></i> Tambah Penitipan
+            <i class="fa fa-plus me-1"></i><span class="d-none d-md-inline">Tambah Penitipan</span>
           </button>
         </div>
         <div class="card-body px-4 pb-4">
@@ -205,7 +205,7 @@
             @click="addRawatInap"
             class="btn btn-sm btn-info mb-0"
           >
-            <i class="fa fa-plus me-1"></i> Tambah Rawat Inap
+            <i class="fa fa-plus me-1"></i> <span class="d-none d-md-inline">Tambah Rawat Inap</span>
           </button>
         </div>
         <div class="card-body px-4 pb-4">
@@ -297,7 +297,7 @@
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Kategori Lain-lain</h5>
           <button @click="addLainnya" class="btn btn-sm btn-info mb-0">
-            <i class="fa fa-plus me-1"></i> Tambah Item
+            <i class="fa fa-plus me-1"></i><span class="d-none d-md-inline">Tambah Item</span>
           </button>
         </div>
         <div class="card-body px-4 pb-4">

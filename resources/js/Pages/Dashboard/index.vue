@@ -357,4 +357,10 @@ onMounted(() => {
 .timeline-content p {
 	margin-bottom: 3px;
 }
+
+@media screen and (max-width: 768px) {
+  .timeline-step{
+    left: 25px;
+  }
+}
 </style>

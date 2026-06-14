@@ -364,12 +364,6 @@ class MedicalRecordController extends Controller
 
             $handledRecordIds[] = $recordPenunjang->id;
 
-            if (!empty($item['files_to_delete'])) {
-                foreach ($item['files_to_delete'] as $fileId) {
-                    $this->deleteFilePenunjang($fileId);
-                }
-            }
-
             if ($request->hasFile("pemeriksaan_penunjang.{$index}.files")) {
                 $files = $request->file("pemeriksaan_penunjang.{$index}.files");
                 if (!is_array($files)) {
@@ -379,15 +373,6 @@ class MedicalRecordController extends Controller
                 foreach ($files as $file) {
                     $this->storeFilePenunjang($recordPenunjang->id, $file);
                 }
-            }
-        }
-
-        foreach ($existingRecords as $existingRecord) {
-            if (!in_array($existingRecord->id, $handledRecordIds)) {
-                foreach ($existingRecord->filesPenunjang as $file) {
-                    $this->deleteFilePenunjang($file->id);
-                }
-                $existingRecord->forceDelete();
             }
         }
 
@@ -404,12 +389,34 @@ class MedicalRecordController extends Controller
     /**
      * Delete a file for pemeriksaan penunjang
      */
-    private function deleteFilePenunjang($fileId)
+    public function deleteFilePenunjang($fileId)
     {
-        $fileRecord = \App\Models\FilesPenunjang::find($fileId);
-        if ($fileRecord) {
-            Storage::disk('public')->delete($fileRecord->path_file);
-            $fileRecord->delete();
+        try{
+            $fileRecord = \App\Models\FilesPenunjang::findOrFail($fileId);
+
+            if ($fileRecord) {
+                Storage::disk('public')->delete($fileRecord->path_file);
+                $fileRecord->delete();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'File pemeriksaan penunjang berhasil dihapus',
+            ]);
+        } catch(\Exception $e){
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        } catch(\Throwable $e){
+            // \Log::error($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ], 500);
         }
     }
 

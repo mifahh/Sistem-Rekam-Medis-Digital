@@ -150,6 +150,7 @@ Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
             ->where('step', '1|2|3|4|5|6');
     });
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
+    Route::delete('pemeriksaan-penunjang/file/{id}', [MedicalRecordController::class, 'deleteFilePenunjang'])->name('pemeriksaan-penunjang.deleteFilePenunjang');
 
     Route::middleware('throttle:25,1')->group(function () {
         // get detail rekam medis by id

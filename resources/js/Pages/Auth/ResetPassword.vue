@@ -51,28 +51,40 @@
                   <input type="hidden" v-model="form.email" />
 
                   <div class="mb-3">
-                    <input
-                      v-model="form.password"
-                      type="password"
-                      class="form-control"
-                      :class="{ 'is-invalid': errors.password }"
-                      placeholder="Password baru"
-                      aria-label="Password"
-                      autocomplete="new-password">
+                    <div class="input-group">
+                      <input
+                        id="password"
+                        v-model="form.password"
+                        type="password"
+                        class="form-control"
+                        :class="{ 'is-invalid': errors.password }"
+                        placeholder="Password baru"
+                        aria-label="Password"
+                        autocomplete="new-password">
+                        <button @click="togglePasswordVisibility" class="btn btn-outline-secondary" type="button" id="togglePassword">
+                          <i class="fa fa-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
                     <div v-if="errors.password" class="invalid-feedback d-block">
                       {{ errors.password }}
                     </div>
                   </div>
 
                   <div class="mb-3">
-                    <input
-                      v-model="form.password_confirmation"
-                      type="password"
-                      class="form-control"
-                      :class="{ 'is-invalid': errors.password_confirmation }"
-                      placeholder="Konfirmasi password"
-                      aria-label="Confirm Password"
-                      autocomplete="new-password">
+                    <div class="input-group">
+                      <input
+                        id="confirmPassword"
+                        v-model="form.password_confirmation"
+                        type="password"
+                        class="form-control"
+                        :class="{ 'is-invalid': errors.password_confirmation }"
+                        placeholder="Konfirmasi password"
+                        aria-label="Confirm Password"
+                        autocomplete="new-password">
+                        <button @click="toggleConfirmPasswordVisibility" class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                          <i class="fa fa-eye" id="toggleConfirmIcon"></i>
+                        </button>
+                    </div>
                     <div v-if="errors.password_confirmation" class="invalid-feedback d-block">
                       {{ errors.password_confirmation }}
                     </div>
@@ -131,10 +143,42 @@ const handleSubmit = () => {
   });
 };
 
+const togglePasswordVisibility = () => {
+  const passwordInput = document.getElementById('password');
+  const toggleIcon = document.getElementById('toggleIcon');
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    toggleIcon.classList.remove('fa-eye');
+    toggleIcon.classList.add('fa-eye-slash');
+  } else {
+    passwordInput.type = 'password';
+    toggleIcon.classList.remove('fa-eye-slash');
+    toggleIcon.classList.add('fa-eye');
+  }
+};
+
+const toggleConfirmPasswordVisibility = () => {
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+  const toggleConfirmIcon = document.getElementById('toggleConfirmIcon');
+  if (confirmPasswordInput.type === 'password') {
+    confirmPasswordInput.type = 'text';
+    toggleConfirmIcon.classList.remove('fa-eye');
+    toggleConfirmIcon.classList.add('fa-eye-slash');
+  } else {
+    confirmPasswordInput.type = 'password';
+    toggleConfirmIcon.classList.remove('fa-eye-slash');
+    toggleConfirmIcon.classList.add('fa-eye');
+  }
+};
+
 onMounted(() => {
   document.title = 'Reset Password - K-One Animal Care';
 });
 </script>
 
 <style scoped>
+.input-group .form-control {
+  border-left: 0;
+  height: calc(1.5em + 1.2rem + 2px);
+}
 </style>

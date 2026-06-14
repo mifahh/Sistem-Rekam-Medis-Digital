@@ -614,12 +614,8 @@ function submitStep3() {
 
     if (item.files && item.files.length > 0) {
       item.files.forEach((fileObj, fileIndex) => {
-        if (fileObj.file instanceof File && !fileObj.marked_for_delete) {
+        if (fileObj.file instanceof File) {
           formData.append(`pemeriksaan_penunjang[${index}][files][${fileIndex}]`, fileObj.file)
-        }
-
-        if (fileObj.id && fileObj.marked_for_delete) {
-          formData.append(`pemeriksaan_penunjang[${index}][files_to_delete][]`, fileObj.id)
         }
       })
     }
