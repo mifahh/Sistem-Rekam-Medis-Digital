@@ -124,9 +124,11 @@
             <small class="text-secondary d-block mb-2"><strong>File yang Diunggah:</strong></small>
             <div class="list-group list-group-sm">
               <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center">
-                <div class="text-sm flex-grow-1">
+                <div class="text-sm flex-grow-1 text-truncate" style="max-width: 70%;">
                   <i :class="getFileIcon(file.extension)" class="me-2"></i>
-                  <span>{{ file.nama_file_asli }}</span>
+                  <span>
+                    {{ file.nama_file_asli }}
+                  </span>
                   <small class="text-secondary ms-2">({{ formatFileSize(file.ukuran_file) }})</small>
                   <span v-if="file.id && !file.file" class="badge bg-info ms-2">File tersimpan</span>
                 </div>
@@ -351,3 +353,9 @@ function formatFileSize(bytes) {
   return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
 }
 </script>
+
+<style scoped>
+.text-truncate {
+  white-space: wrap;
+}
+</style>
