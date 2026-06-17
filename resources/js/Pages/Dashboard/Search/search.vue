@@ -5,7 +5,7 @@
       <div class="card">
         <div class="card-header pb-0">
           <h6>Global Search</h6>
-          <p class="text-sm text-secondary">Cari Nama Hewan, Spesies, Pemilik, Tanggal, Dokter Hewan, atau Nomor Ambulator</p>
+          <p class="text-sm text-secondary">Cari Nama Hewan, Spesies, Pemilik, Alamat, Nomor Telepon, Tanggal, Dokter Hewan, atau Nomor Ambulator</p>
         </div>
         <div class="card-body">
           <div class="input-group input-group-lg">

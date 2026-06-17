@@ -60,6 +60,8 @@ class SearchController extends Controller
                   // Search through relationships
                   ->orWhere('hewan.nama_hewan', 'LIKE', "%{$query}%")
                   ->orWhere('pemilik.nama_lengkap', 'LIKE', "%{$query}%")
+                  ->orWhere('pemilik.alamat', 'LIKE', "%{$query}%")
+                  ->orWhere('pemilik.nomor_telepon', 'LIKE', "%{$query}%")
                   ->orWhereHas('hewan.jenis', function ($subSubQ) use ($query) {
                         $subSubQ->where('nama_jenis', 'LIKE', "%{$query}%");
                   });
