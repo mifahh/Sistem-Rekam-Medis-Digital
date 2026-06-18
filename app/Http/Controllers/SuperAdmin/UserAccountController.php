@@ -136,13 +136,15 @@ class UserAccountController extends Controller
             ];
 
             $validated = $request->validate([
-                'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+                'email' => 'nullable|string|email|max:255|unique:users,email,' . $user->id,
             ], $messages);
 
-            $user->update([
-                'email' => $validated['email'],
-                'email_verified_at' => null,
-            ]);
+            if($validated['email']){
+                $user->update([
+                    'email' => $validated['email'],
+                    'email_verified_at' => null,
+                ]);
+            }
 
             // Send email verification notification
             $user->sendEmailVerificationNotification();
