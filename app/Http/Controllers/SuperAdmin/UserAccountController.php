@@ -159,7 +159,7 @@ class UserAccountController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Email berhasil diperbarui. Link verifikasi telah dikirim ke email baru.',
+                'message' => 'Link verifikasi telah dikirim ke email',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([

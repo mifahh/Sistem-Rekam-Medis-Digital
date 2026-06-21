@@ -39,18 +39,18 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // // account for testing
-        // User::factory()->create([
-        //     'nama_lengkap' => 'Fahmi',
-        //     'email' => 'funmii77@gmail.com',
-        //     'password'=> bcrypt('password'),
-        //     'role' => 'staff',
-        //     'nomor_telepon' => fake()->phoneNumber(),
-        //     'is_active' => 1,
-        //     'email_verified_at' => now(),
-        // ]);
+        // account for testing
+        User::factory()->create([
+            'nama_lengkap' => 'Fahmi',
+            'email' => 'funmii77@gmail.com',
+            'password'=> bcrypt('password'),
+            'role' => 'staff',
+            'nomor_telepon' => fake()->phoneNumber(),
+            'is_active' => 1,
+            'email_verified_at' => now(),
+        ]);
 
-        // Pemilik::factory()->count(10)->create();
+        Pemilik::factory()->count(10)->create();
 
         $this->call(MasterJenisHewanSeeder::class);
         $this->call(MasterPemeriksaanFisikSeeder::class);

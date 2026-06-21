@@ -484,11 +484,11 @@
               <hr>
             </div>
 
-            <!-- <div class="mt-4">
+            <div class="mt-4">
               <button class="btn btn-info" @click="printRecord">
                 <i class="fa fa-print me-2"></i> Cetak Rekam Medis
               </button>
-            </div> -->
+            </div>
         </div>
       </div>
 
@@ -639,9 +639,9 @@ function getStatusBadgeClass(status) {
   return 'badge bg-secondary';
 }
 
-// function printRecord() {
-//    window.print();
-// }
+function printRecord() {
+  router.get(route('rekam-medis.print', props.record.id));
+}
 
 // PREFILL DATA
 function startEdit(step) {

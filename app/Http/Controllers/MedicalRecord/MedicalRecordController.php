@@ -656,6 +656,25 @@ class MedicalRecordController extends Controller
         ]);
     }
 
+    public function print($id): Response
+    {
+        $rekamMedis = RekamMedis::with([
+            'dokter',
+            'hewan.pemilik',
+            'hewan.jenis',
+            'recordPemeriksaanFisik.pemeriksaanFisik',
+            'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
+            'recordPemeriksaanPenunjang.filesPenunjang',
+            'recordDiagnosa.diagnosa',
+            'recordTindakan.tindakan',
+            'recordResep.obat',
+        ])->findOrFail($id);
+
+        return Inertia::render('Dashboard/Print/PrintDetailRekamMedis', [
+            'record' => $rekamMedis,
+        ]);
+    }
+
     /**
      * Finalize the medical record and generate an invoice.
      */

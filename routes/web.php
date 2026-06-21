@@ -155,6 +155,7 @@ Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
     Route::middleware('throttle:25,1')->group(function () {
         // get detail rekam medis by id
         Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
+        Route::get('cetak-rekam-medis/{id}', [MedicalRecordController::class, 'print'])->name('rekam-medis.print');
         // get rekam medis by hewan(histori)
         Route::get('rekam-medis/hewan/{id}', [MedicalRecordController::class, 'getRecordsByHewan'])->name('rekam-medis.hewan');
     });
