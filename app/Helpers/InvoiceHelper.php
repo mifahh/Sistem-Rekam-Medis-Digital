@@ -2,7 +2,7 @@
 
 namespace App\Helpers;
 
-use app\http\Models\Invoice;
+use App\Models\Invoice;
 
 class InvoiceHelper{
 
@@ -10,7 +10,7 @@ class InvoiceHelper{
      * Generate a unique invoice number.
      * format : YYYYMMDD + urutan 3 digit
      */
-    private function generateInvoiceNumber(): int
+    public static function generateInvoiceNumber(): int
     {
         $today = date('Ymd');
 

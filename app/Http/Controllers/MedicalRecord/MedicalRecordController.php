@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use app\Helpers\InvoiceHelper;
 
 class MedicalRecordController extends Controller
 {
@@ -728,7 +729,7 @@ class MedicalRecordController extends Controller
 
                 // Create Tagihan / Invoice
                 $invoice = Invoice::create([
-                    'invoice_number' => $this->generateInvoiceNumber(),
+                    'invoice_number' => InvoiceHelper::generateInvoiceNumber(),
                     'pemilik_id' => $rekamMedis->hewan->pemilik->id,
                     'nama_penerima' =>  $validated['nama_penerima'] ?? $rekamMedis->hewan->pemilik->nama_lengkap,
                     'hewan_id' => $rekamMedis->hewan->id,
@@ -788,27 +789,5 @@ class MedicalRecordController extends Controller
                 'message' => 'Gagal memfinalisasi rekam medis: ' . $e->getMessage(),
             ], 500);
         }
-    }
-
-    /**
-     * Generate a unique invoice number.
-     * format : YYYYMMDD + urutan 3 digit
-     */
-    private function generateInvoiceNumber(): int
-    {
-        $today = date('Ymd');
-
-        $lastInvoice = Invoice::where('invoice_number', 'like', $today . '%')
-            ->orderBy('invoice_number', 'desc')
-            ->first();
-
-        if ($lastInvoice) {
-            $lastNumber = (int) substr($lastInvoice->invoice_number, -3);
-            $nextNumber = $lastNumber + 1;
-        } else {
-            $nextNumber = 1;
-        }
-
-        return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
     }
 }

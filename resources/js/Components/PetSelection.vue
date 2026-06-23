@@ -32,7 +32,7 @@
     <div class="card-body pt-3">
       <div class="row">
         <!-- Loop Pet Cards -->
-        <div v-for="pet in filteredPets" :key="pet.id" class="col-md-6 col-lg-4 mb-3">
+        <div v-for="pet in paginatedPets" :key="pet.id" class="col-md-6 col-lg-4 mb-3">
           <div class="pet-card card h-100 cursor-pointer" @click="$emit('select', pet)">
             <div class="card-body text-center">
               <div class="pet-icon mb-3">
@@ -56,12 +56,37 @@
           <p v-else>Belum ada data hewan yang tersedia.</p>
         </div>
       </div>
+
+      <!-- Pagination -->
+      <div v-if="totalPages > 1" class="d-flex justify-content-between align-items-center mt-3">
+        <p class="text-xs text-secondary mb-0">
+          Menampilkan {{ (currentPage - 1) * perPage + 1 }}–{{ Math.min(currentPage * perPage, filteredPets.length) }} dari {{ filteredPets.length }} hewan
+        </p>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" :class="{ disabled: currentPage === 1 }">
+              <a class="page-link" href="#" @click.prevent="currentPage = currentPage - 1">&laquo;</a>
+            </li>
+            <li
+              v-for="page in totalPages"
+              :key="page"
+              class="page-item"
+              :class="{ active: page === currentPage }"
+            >
+              <a class="page-link" href="#" @click.prevent="currentPage = page">{{ page }}</a>
+            </li>
+            <li class="page-item" :class="{ disabled: currentPage === totalPages }">
+              <a class="page-link" href="#" @click.prevent="currentPage = currentPage + 1">&raquo;</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   pets: {
@@ -105,6 +130,22 @@ const filteredPets = computed(() => {
   }
 
   return result;
+});
+
+// Pagination
+const perPage = 12;
+const currentPage = ref(1);
+
+const totalPages = computed(() => Math.ceil(filteredPets.value.length / perPage));
+
+const paginatedPets = computed(() => {
+  const start = (currentPage.value - 1) * perPage;
+  return filteredPets.value.slice(start, start + perPage);
+});
+
+// Reset page when filters change
+watch([searchQuery, filterJenis], () => {
+  currentPage.value = 1;
 });
 </script>
 

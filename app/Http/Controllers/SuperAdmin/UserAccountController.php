@@ -79,8 +79,8 @@ class UserAccountController extends Controller
             ];
 
             $validated = $request->validate([
-                'nama_lengkap' => 'required|string|max:255',
-                'email' => 'required|string|email|max:255|unique:users,email',
+                'nama_lengkap' => 'required|string|max:255|regex:/^[A-Za-z\s\.\,\-]+$/',
+                'email' => 'required|string|email|max:255|unique:users,email|regex:/^[\w\.-]+@[\w\.-]+\.\w{2,4}$/',
                 'nomor_telepon' => 'required|string|max:20|unique:users,nomor_telepon|regex:/^08[0-9]{8,11}$/',
                 'role' => 'required|in:staff,dokter',
                 'password' => ['required', 'confirmed', Rules\Password::defaults()],

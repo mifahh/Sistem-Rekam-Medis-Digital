@@ -13,6 +13,7 @@ use App\Models\Pemilik;
 use Carbon\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Helpers\InvoiceHelper;
 
 class InvoiceController extends Controller
 {
@@ -80,7 +81,7 @@ class InvoiceController extends Controller
             ]);
 
             $invoice = Invoice::create([
-                'invoice_number' => $this->generateInvoiceNumber(),
+                'invoice_number' => InvoiceHelper::generateInvoiceNumber(),
                 'hewan_id' => $validated['hewan_id'],
                 'nama_penerima' => $validated['nama_penerima'],
                 'nomor_telepon' => $validated['nomor_telepon'],
@@ -275,22 +276,5 @@ class InvoiceController extends Controller
                 'message' => 'Gagal mengkonfirmasi pembayaran: ' . $e->getMessage(),
             ], 500);
         }
-    }
-    private function generateInvoiceNumber(): int
-    {
-        $today = date('Ymd');
-
-        $lastInvoice = Invoice::where('invoice_number', 'like', $today . '%')
-            ->orderBy('invoice_number', 'desc')
-            ->first();
-
-        if ($lastInvoice) {
-            $lastNumber = (int) substr($lastInvoice->invoice_number, -3);
-            $nextNumber = $lastNumber + 1;
-        } else {
-            $nextNumber = 1;
-        }
-
-        return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
     }
 }
