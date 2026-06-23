@@ -30,10 +30,7 @@ Route::get('/', function () {
     return redirect('/login');
 });
 
-Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
-    //dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::put('/dashboard/switch-role/{role}', [DashboardController::class, 'switchRole'])->name('dashboard.switchRole');
+Route::middleware(['auth', 'status'])->group(function () {
     //profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -41,6 +38,12 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
         Route::post('forgot-password-authenticated', [PasswordResetLinkController::class, 'store'])->name('password.email.authenticated');
     });
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
+    //dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::put('/dashboard/switch-role/{role}', [DashboardController::class, 'switchRole'])->name('dashboard.switchRole');
 
     //get data
     Route::middleware('throttle:50,1')->group(function () {
