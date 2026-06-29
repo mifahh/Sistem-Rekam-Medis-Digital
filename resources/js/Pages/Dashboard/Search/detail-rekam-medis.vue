@@ -374,7 +374,7 @@
       </div>
 
       <!-- Total Keseluruhan -->
-      <div class="card mb-4 shadow-sm bg-light" v-if="!record.is_locked">
+      <div class="card mb-4 shadow-sm bg-light" v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
         <div class="card-body px-4 py-3">
           <div class="row">
             <div class="col-md-4">
@@ -397,7 +397,7 @@
               <h4 class="mb-0 text-primary">Rp{{ formatCurrency(getTotalKeseluruhan()) }}</h4>
             </div>
             <div class="col-6">
-              <div v-if="!record.is_locked">
+              <div>
                 <label class="form-label">Harga Jasa Dokter <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text">Rp</span>
@@ -419,7 +419,7 @@
       </div>
 
       <!-- Action Finalisasi -->
-      <div class="card mb-4 shadow-sm" v-if="!record.is_locked">
+      <div class="card mb-4 shadow-sm" v-if="!record.is_locked && page.props.auth.user.role === 'dokter'" >
         <div class="card-header pb-3 pt-4 px-4 bg-light">
           <h5 class="mb-0 text-dark">Finalisasi Rekam Medis</h5>
         </div>
@@ -530,7 +530,7 @@
 <script setup>
 import Layout from '@/Layouts/Layout.vue';
 import { ref, reactive, computed, onMounted, inject } from 'vue';
-import { router, Link } from '@inertiajs/vue3';
+import { router, usePage} from '@inertiajs/vue3';
 import axios from 'axios';
 import Modal from '@/Components/Modal.vue';
 import Diagnosa from '@/Components/Rekam Medis/Diagnosa.vue';
@@ -555,6 +555,7 @@ const props = defineProps({
   }
 })
 
+const page = usePage();
 const addNotification = inject('addNotification');
 
 // Modals

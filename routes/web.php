@@ -83,6 +83,11 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     // get data rekam medis by search
     Route::middleware('throttle:25,1')->group(function () {
         Route::get('/rekam-medis/search', [SearchController::class, 'search'])->name('rekam-medis.search');
+        // get detail rekam medis by id
+        Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
+        Route::get('cetak-rekam-medis/{id}', [MedicalRecordController::class, 'print'])->name('rekam-medis.print');
+        // get rekam medis by hewan(histori)
+        Route::get('rekam-medis/hewan/{id}', [MedicalRecordController::class, 'getRecordsByHewan'])->name('rekam-medis.hewan');
     });
 });
 
@@ -154,14 +159,6 @@ Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
     });
     Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
     Route::delete('pemeriksaan-penunjang/file/{id}', [MedicalRecordController::class, 'deleteFilePenunjang'])->name('pemeriksaan-penunjang.deleteFilePenunjang');
-
-    Route::middleware('throttle:25,1')->group(function () {
-        // get detail rekam medis by id
-        Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
-        Route::get('cetak-rekam-medis/{id}', [MedicalRecordController::class, 'print'])->name('rekam-medis.print');
-        // get rekam medis by hewan(histori)
-        Route::get('rekam-medis/hewan/{id}', [MedicalRecordController::class, 'getRecordsByHewan'])->name('rekam-medis.hewan');
-    });
 
     Route::post('rekam-medis/{id}/finalize', [MedicalRecordController::class, 'finalize'])->name('rekam-medis.finalize');
 });

@@ -101,7 +101,7 @@
                       <strong>Spesies:</strong> {{ result.hewan?.jenis?.nama_jenis || 'Unknown' }}
                     </p>
                     <p class="text-xs text-secondary mb-1">
-                      <strong>Dokter:</strong> {{ result.nama_dokter_hewan }}
+                      <strong>Dokter:</strong> {{ result.dokter?.nama_lengkap || 'Unknown' }}
                     </p>
                     <p class="text-xs text-secondary mb-0">
                       <strong>Nomor Ambulator:</strong> {{ result.nomor_ambulator || '-' }}
@@ -120,7 +120,7 @@
                       <i class="fa fa-calendar me-1"></i>
                       {{ formatDate(result.tanggal) }}
                     </small>
-                    <Link v-if="page.props.auth.user.role === 'dokter'" :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
+                    <Link :href="route('rekam-medis.show', result.id)" class="btn btn-sm btn-info mb-0">
                       <i class="fa fa-eye"></i>
                       <span class="d-none d-md-inline m-1">Detail</span>
                     </Link>
