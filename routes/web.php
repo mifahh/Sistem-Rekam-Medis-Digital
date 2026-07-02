@@ -60,6 +60,7 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
         Route::get('user/getDokterData', [UserAccountController::class, 'getDokterData'])->name('user.getDokterData');
         Route::get('pemilik/getData', [AnimalOwnerController::class, 'getData'])->name('pemilik.getData');
         Route::get('hewan/getData', [AnimalController::class, 'getData'])->name('hewan.getData');
+        Route::get('hewan/get-by-period', [AnimalController::class, 'getDataByPeriod'])->name('hewan.getByPeriod');
         Route::get('obat/getData', [DrugsController::class, 'getData'])->name('obat.getData');
         Route::get('tindakan/getData', [TreatmentController::class, 'getData'])->name('tindakan.getData');
         Route::get('pemeriksaan-fisik/getData', function () {

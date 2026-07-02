@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DataManagement;
 use App\Http\Controllers\Controller;
 use App\Models\Hewan;
 use App\Models\MasterJenisHewan;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -112,6 +113,54 @@ class AnimalController extends Controller
     {
         try {
             return Hewan::with('pemilik', 'jenis')->where('id', $id)->first();
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get animals data filtered by rekam medis period (updated_at)
+     */
+    public function getDataByPeriod(Request $request)
+    {
+        try {
+            $period = $request->query('period', 'all');
+            $scope = $request->query('scope', 'active');
+
+            $query = Hewan::with('pemilik', 'jenis');
+
+            // Scope: active only or all
+            if ($scope === 'active') {
+                $query->where('is_active', true);
+            }
+
+            if ($period !== 'all') {
+                $query->whereHas('rekamMedis', function ($q) use ($period) {
+                    switch ($period) {
+                        case 'today':
+                            $q->whereDate('updated_at', Carbon::today());
+                            break;
+                        case 'yesterday':
+                            $q->whereDate('updated_at', Carbon::yesterday());
+                            break;
+                        case 'this_week':
+                            $q->whereBetween('updated_at', [
+                                Carbon::now()->startOfWeek(),
+                                Carbon::now()->endOfWeek(),
+                            ]);
+                            break;
+                        case 'this_month':
+                            $q->whereMonth('updated_at', Carbon::now()->month)
+                              ->whereYear('updated_at', Carbon::now()->year);
+                            break;
+                    }
+                });
+            }
+
+            return $query->get();
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

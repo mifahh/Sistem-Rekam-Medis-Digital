@@ -28,6 +28,23 @@
           </select>
         </div>
       </div>
+
+      <!-- Period Filter -->
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button
+          v-for="option in periodOptions"
+          :key="option.value"
+          class="btn btn-sm mb-0"
+          :class="activePeriod === option.value ? 'btn-primary' : 'btn-outline-primary'"
+          :disabled="isLoadingPeriod"
+          @click="changePeriod(option.value)"
+        >
+          <i :class="option.icon" class="me-1"></i>{{ option.label }}
+        </button>
+        <span v-if="isLoadingPeriod" class="align-self-center ms-2">
+          <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+        </span>
+      </div>
     </div>
     <div class="card-body pt-3">
       <div class="row">
@@ -53,6 +70,7 @@
         <div v-if="filteredPets.length === 0" class="col-12 text-center text-secondary py-4">
           <i class="fa fa-search mb-2" style="font-size: 2rem;"></i>
           <p v-if="pets.length > 0">Tidak ada pasien yang cocok dengan pencarian / filter.</p>
+          <p v-else-if="activePeriod !== 'all'">Tidak ada pasien yang dilayani pada periode ini.</p>
           <p v-else>Belum ada data hewan yang tersedia.</p>
         </div>
       </div>
@@ -93,13 +111,33 @@ const props = defineProps({
     type: Array,
     required: true,
     default: () => []
+  },
+  isLoadingPeriod: {
+    type: Boolean,
+    default: false
   }
 });
 
-defineEmits(['select']);
+const emit = defineEmits(['select', 'periodChange']);
 
 const searchQuery = ref('');
 const filterJenis = ref('');
+const activePeriod = ref('all');
+
+// Period filter options
+const periodOptions = [
+  { value: 'all', label: 'Semua', icon: 'fa fa-list' },
+  { value: 'today', label: 'Hari Ini', icon: 'fa fa-calendar-check-o' },
+  { value: 'yesterday', label: 'Kemarin', icon: 'fa fa-calendar-minus-o' },
+  { value: 'this_week', label: 'Minggu Ini', icon: 'fa fa-calendar' },
+  { value: 'this_month', label: 'Bulan Ini', icon: 'fa fa-calendar-o' },
+];
+
+function changePeriod(period) {
+  activePeriod.value = period;
+  currentPage.value = 1;
+  emit('periodChange', period);
+}
 
 // Extract unique species categories for filter dropdown
 const jenisOptions = computed(() => {

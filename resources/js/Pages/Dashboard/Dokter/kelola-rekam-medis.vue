@@ -2,7 +2,7 @@
   <!-- Pet Selection -->
   <div class="row mb-4" v-if="!selectedPet">
     <div class="col-lg-10 mx-auto">
-      <PetSelection :pets="pets" @select="selectPet" />
+      <PetSelection :pets="pets" :isLoadingPeriod="isLoadingPeriod" @select="selectPet" @periodChange="handlePeriodChange" />
     </div>
   </div>
 
@@ -185,6 +185,7 @@ const selectedPet = ref(null)
 const pets = ref([])
 const medicalRecords = ref([])
 const isLoadingRecords = ref(false)
+const isLoadingPeriod = ref(false)
 
 // Lifecycle
 onMounted(() => {
@@ -195,11 +196,20 @@ onMounted(() => {
 })
 
 // Methods
-function loadPets() {
-  fetch(route('hewan.getAllData'))
+function loadPets(period = 'all') {
+  fetch(route('hewan.getByPeriod', { period, scope: 'all' }))
     .then(res => res.json())
     .then(data => { pets.value = data })
     .catch(err => addNotification('danger', err.message))
+}
+
+function handlePeriodChange(period) {
+  isLoadingPeriod.value = true
+  fetch(route('hewan.getByPeriod', { period, scope: 'all' }))
+    .then(res => res.json())
+    .then(data => { pets.value = data })
+    .catch(err => addNotification('danger', err.message))
+    .finally(() => { isLoadingPeriod.value = false })
 }
 
 function selectPet(pet) {

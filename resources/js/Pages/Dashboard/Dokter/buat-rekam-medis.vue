@@ -26,7 +26,7 @@
   <!-- Pet Selection -->
   <div class="row mb-4" v-if="!selectedPet && currentStep === 0">
     <div class="col-lg-10 mx-auto">
-      <PetSelection :pets="pets" @select="selectPet" />
+      <PetSelection :pets="pets" :isLoadingPeriod="isLoadingPeriod" @select="selectPet" @periodChange="handlePeriodChange" />
     </div>
   </div>
 
@@ -291,6 +291,7 @@ const currentStep = ref(0) // 0 = pet selection
 const rekamMedisId = ref(null)
 const selectedPet = ref(null)
 const isSubmitting = ref(false)
+const isLoadingPeriod = ref(false)
 
 const showDraftModal = ref(false)
 const draftData = ref(null)
@@ -358,11 +359,20 @@ function findDokter(id) {
   return dokter.value.find(d => d.id === id)
 }
 
-function loadPets() {
-  fetch(route('hewan.getData'))
+function loadPets(period = 'all') {
+  fetch(route('hewan.getByPeriod', { period, scope: 'active' }))
     .then(res => res.json())
     .then(data => { pets.value = data })
-    .catch(err => addnotification('danger', 'Gagal memuat data hewan'))
+    .catch(err => addNotification('danger', 'Gagal memuat data hewan'))
+}
+
+function handlePeriodChange(period) {
+  isLoadingPeriod.value = true
+  fetch(route('hewan.getByPeriod', { period, scope: 'active' }))
+    .then(res => res.json())
+    .then(data => { pets.value = data })
+    .catch(err => addNotification('danger', 'Gagal memuat data hewan'))
+    .finally(() => { isLoadingPeriod.value = false })
 }
 
 function loadMasterData() {
