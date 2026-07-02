@@ -288,11 +288,11 @@ class MedicalRecordController extends Controller
             ]);
         }
 
-        //if no abnormal delete pemeriksaan penunjang
-        if (!collect($items)->contains('hasil', 'Abnormal')) {
-            $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
-            $rekamMedis->update(['current_step' => 4]);
-        }
+        // //if no abnormal delete pemeriksaan penunjang
+        // if (!collect($items)->contains('hasil', 'Abnormal')) {
+        //     $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+        //     $rekamMedis->update(['current_step' => 4]);
+        // }
 
         $rekamMedis->update(['current_step' => 3]);
 

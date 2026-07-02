@@ -118,7 +118,7 @@
       </div>
 
       <!-- Step 3: Pemeriksaan Penunjang (Optional) -->
-      <div class="card mb-4" v-if="currentStep === 3 && hasAbnormalResults">
+      <div class="card mb-4" v-if="currentStep === 3">
         <div class="card-header pb-0">
           <h6>
             <span class="badge bg-warning me-2">3</span>
@@ -391,13 +391,9 @@ function refreshSelectedPet(id) {
   fetch(route('hewan.getById', id)).then(r => r.json()).then(d => { selectedPet.value = d })
 }
 
-// ─── Computed Properties ───
-const hasAbnormalResults = computed(() => {
-  return formStep2.pemeriksaan_fisik.some(item => item.hasil === 'Abnormal')
-})
-
-// const shouldShowPemeriksaanPenunjang = computed(() => {
-//   return hasAbnormalResults.value && currentStep.value >= 3
+// // ─── Computed Properties ───
+// const hasAbnormalResults = computed(() => {
+//   return formStep2.pemeriksaan_fisik.some(item => item.hasil === 'Abnormal')
 // })
 
 function refreshMasterPemeriksaanFisik() {
@@ -508,10 +504,10 @@ async function previousStep() {
   await submitCurrentStep()
   if (currentStep.value > 1) {
     let prevStep = currentStep.value - 1
-    // Skip step 3 (Pemeriksaan Penunjang) if there are no abnormal results
-    if (prevStep === 3 && !hasAbnormalResults.value) {
-      prevStep = 2
-    }
+    // // Skip step 3 (Pemeriksaan Penunjang) if there are no abnormal results
+    // if (prevStep === 3 && !hasAbnormalResults.value) {
+    //   prevStep = 2
+    // }
     currentStep.value = prevStep
   }
 }
@@ -521,13 +517,13 @@ async function nextStep() {
   if (!isSubmitError.value) {
     let nextStep = currentStep.value + 1
     // Determine actual next step: if at step 2 and has abnormal results, go to 3
-    if (currentStep.value === 2 && hasAbnormalResults.value) {
+    if (currentStep.value === 2) {
       nextStep = 3
     }
-    // Skip step 3 if there are no abnormal results
-    if (nextStep === 3 && !hasAbnormalResults.value) {
-      nextStep = 4
-    }
+    // // Skip step 3 if there are no abnormal results
+    // if (nextStep === 3 && !hasAbnormalResults.value) {
+    //   nextStep = 4
+    // }
     // Cap at step 7 (Selesai)
     if (nextStep <= 7) {
       currentStep.value = nextStep
@@ -740,16 +736,16 @@ function getStepLabel(step) {
 
 function getProgressPercentage() {
   // Calculate based on whether step 3 is skippable
-  const totalVisibleSteps = hasAbnormalResults.value ? 6 : 5
+  const totalVisibleSteps = 6
   const stepsToCount = {
     1: 1,
     2: 2,
-    3: hasAbnormalResults.value ? 3 : 2, // Skip if no abnormal results
-    4: hasAbnormalResults.value ? 4 : 3,
-    5: hasAbnormalResults.value ? 5 : 4,
-    6: hasAbnormalResults.value ? 6 : 5,
-    7: hasAbnormalResults.value ? 7 : 6,
-    8: hasAbnormalResults.value ? 7 : 6,
+    3: 3,
+    4: 4,
+    5: 5,
+    6: 6,
+    7: 7,
+    8: 7,
   }
 
   const currentStepCount = stepsToCount[currentStep.value] || 1

@@ -146,8 +146,8 @@
         </div>
       </div>
 
-      <!-- Step 3: Pemeriksaan Penunjang (Optional, displayed when hasAbnormalResults) -->
-      <div v-if="hasAbnormalResults" class="card mb-4 shadow-sm">
+      <!-- Step 3: Pemeriksaan Penunjang (Optional, displayed when yh) -->
+      <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <div>
             <h5 class="mb-0 mr-1">Pemeriksaan Penunjang <span class="badge bg-secondary ms-2">Opsional</span></h5>
@@ -577,10 +577,10 @@ const isAnyEditing = computed(() => {
    return editingStep1.value || editingStep2.value || editingStep3.value || editingStep4.value || editingStep5.value || editingStep6.value;
 })
 
-// Computed property to check if there are abnormal results in pemeriksaan fisik
-const hasAbnormalResults = computed(() => {
-  return props.record.record_pemeriksaan_fisik?.some(item => item.hasil === 'Abnormal') ?? false
-})
+// // Computed property to check if there are abnormal results in pemeriksaan fisik
+// const hasAbnormalResults = computed(() => {
+//   return props.record.record_pemeriksaan_fisik?.some(item => item.hasil === 'Abnormal') ?? false
+// })
 
 // Form Data Step
 const formStep1 = reactive({ user_id: props.record.user_id?.value || null, tanggal: '', tujuan: '', anamnesis: '', suhu: '', berat_badan: '', usia: props.record.usia?.value || null, ciri_fisik: props.record.ciri_fisik?.value || '' })
