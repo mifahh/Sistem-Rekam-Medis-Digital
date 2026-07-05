@@ -39,7 +39,6 @@ class SearchController extends Controller
             $records = \App\Models\RekamMedis::with([
                 'hewan.pemilik',
                 'hewan.jenis',
-                'pemilik',
                 'dokter',
                 'recordPemeriksaanFisik.pemeriksaanFisik',
                 'recordDiagnosa.diagnosa',

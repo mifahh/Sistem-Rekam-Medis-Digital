@@ -95,7 +95,7 @@
                   <div>
                     <h6 class="mb-1">{{ result.hewan?.nama_hewan || 'Tanpa Nama' }}</h6>
                     <p class="text-xs text-secondary mb-1">
-                      <strong>Pemilik:</strong> {{ result.pemilik?.nama_lengkap || 'Unknown' }}
+                      <strong>Pemilik:</strong> {{ result.hewan?.pemilik?.nama_lengkap || 'Unknown' }}
                     </p>
                     <p class="text-xs text-secondary mb-1">
                       <strong>Spesies:</strong> {{ result.hewan?.jenis?.nama_jenis || 'Unknown' }}

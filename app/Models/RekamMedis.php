@@ -56,14 +56,6 @@ class RekamMedis extends Model
     }
 
     /**
-     * Get the pemilik for this rekam_medis
-     */
-    public function pemilik(): BelongsTo
-    {
-        return $this->belongsTo(Pemilik::class, 'pemilik_id');
-    }
-
-    /**
      * Get all record_pemeriksaan_fisik for this rekam_medis
      */
     public function recordPemeriksaanFisik(): HasMany

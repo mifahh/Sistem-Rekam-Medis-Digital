@@ -44,7 +44,7 @@
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Pemeriksaan Umum</h5>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep1" @click="startEdit(1)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(1)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
@@ -107,7 +107,7 @@
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Pemeriksaan Fisik</h5>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep2" @click="startEdit(2)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(2)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
@@ -156,7 +156,7 @@
               Lampiran terpisah dari dokumen Rekam Medis
             </p>
           </div>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep3" @click="startEdit(3)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(3)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
@@ -237,7 +237,7 @@
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Diagnosa</h5>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep4" @click="startEdit(4)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(4)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
@@ -271,7 +271,7 @@
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Tindakan / Terapi</h5>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep5" @click="startEdit(5)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(5)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>
@@ -324,7 +324,7 @@
       <div class="card mb-4 shadow-sm">
         <div class="card-header pb-3 pt-4 px-4 d-flex justify-content-between align-items-center">
           <h5 class="mb-0 mr-1">Obat / Resep</h5>
-          <div v-if="!record.is_locked">
+          <div v-if="!record.is_locked && page.props.auth.user.role === 'dokter'">
             <button v-if="!editingStep6" @click="startEdit(6)" class="btn btn-sm btn-info mb-0">Edit</button>
             <div v-else class="btn-group btn-group-sm mb-0">
                <button @click="saveStep(6)" class="btn btn-success" :disabled="isSubmitting">Simpan</button>

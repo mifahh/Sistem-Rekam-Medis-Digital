@@ -176,7 +176,7 @@
               </div>
               <div class="card-body p-3">
                 <div class="timeline-simple mt-3 mb-3">
-                  <div v-for="(invoice, index) in stats.recentInvoices" :key="index" class="timeline-block mb-3">
+                  <div v-for="(invoice, index) in stats.recentInvoices" :key="invoice.id || index" class="timeline-block mb-3 cursor-pointer" @click="navigateTo('invoice.show', invoice.id)">
                     <span :class="['timeline-step', getInvoiceStatusBadge(invoice.status)]">
                       <i :class="getInvoiceStatusIcon(invoice.status)"></i>
                     </span>
@@ -239,24 +239,33 @@ const routeRoleMap = {
 	'kelola-rekam-medis': 'dokter',
 	'data-pemilik-pasien': 'staff',
 	'daftar-pembayaran': 'staff',
+  'invoice.show': 'staff',
 }
 
-const switchRoleAndNavigate = (routeName, targetRole) => {
+const switchRoleAndNavigate = (routeName, targetRole, params = null) => {
 	router.put(`/dashboard/switch-role/${targetRole}`, {}, {
 		onSuccess: () => {
-			router.get(route(routeName))
+			if (params !== null) {
+				router.get(route(routeName, params))
+			} else {
+				router.get(route(routeName))
+			}
 		}
 	})
 }
 
-const navigateTo = (routeName) => {
+const navigateTo = (routeName, params = null) => {
 	const requiredRole = routeRoleMap[routeName]
 	if (requiredRole && currentRole.value !== requiredRole) {
-		switchRoleAndNavigate(routeName, requiredRole)
+		switchRoleAndNavigate(routeName, requiredRole, params)
 		return
 	}
 
-	router.get(route(routeName))
+	if (params !== null) {
+		router.get(route(routeName, params))
+	} else {
+		router.get(route(routeName))
+	}
 }
 
 // Get invoice status badge class
