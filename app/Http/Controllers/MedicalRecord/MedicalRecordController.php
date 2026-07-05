@@ -609,7 +609,7 @@ class MedicalRecordController extends Controller
     /**
      * Generate a unique nomor ambulator.
      */
-    private function generateNomorAmbulator(): int
+    private function generateNomorAmbulator(): string
     {
         $today = date('Ymd'); // contoh: 20260313
 
@@ -626,8 +626,8 @@ class MedicalRecordController extends Controller
             $nextNumber = 1;
         }
 
-        // Gabungkan jadi integer: YYYYMMDD + urutan 3 digit
-        return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
+        // Gabungkan jadi string: YYYYMMDD + urutan 3 digit
+        return (string) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
     }
 
     /**

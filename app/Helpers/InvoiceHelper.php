@@ -10,7 +10,7 @@ class InvoiceHelper{
      * Generate a unique invoice number.
      * format : YYYYMMDD + urutan 3 digit
      */
-    public static function generateInvoiceNumber(): int
+    public static function generateInvoiceNumber(): string
     {
         $today = date('Ymd');
 
@@ -25,6 +25,6 @@ class InvoiceHelper{
             $nextNumber = 1;
         }
 
-        return (int) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
+        return (string) ($today . str_pad($nextNumber, 3, '0', STR_PAD_LEFT));
     }
 }

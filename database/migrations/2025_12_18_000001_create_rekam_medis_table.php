@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('rekam_medis', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('nomor_ambulator')->unique();
+            $table->string('nomor_ambulator')->unique();
             $table->unsignedBigInteger('hewan_id');
             $table->unsignedTinyInteger('usia')->nullable();
             $table->string('ciri_fisik')->nullable();

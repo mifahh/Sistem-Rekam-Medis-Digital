@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('tagihan', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('invoice_number')->unique();
+            $table->string('invoice_number')->unique();
             $table->unsignedBigInteger('pemilik_id')->nullable();
             $table->string('nama_penerima');
             $table->unsignedBigInteger('hewan_id')->nullable();

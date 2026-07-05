@@ -33,6 +33,7 @@ class RekamMedis extends Model
     ];
 
     protected $casts = [
+        'nomor_ambulator' => 'string',
         'tanggal' => 'date',
         'suhu' => 'integer',
         'berat_badan' => 'decimal:2',
