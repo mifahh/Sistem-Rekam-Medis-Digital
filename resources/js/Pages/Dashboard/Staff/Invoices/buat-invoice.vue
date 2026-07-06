@@ -159,6 +159,7 @@
                         type="date"
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': errors[`penitipan.${index}.tanggal_mulai`] }"
+                        :max="item.tanggal_selesai || ''"
                         @change="calculatePenitipan(index)"
                       >
                       <small v-if="errors[`penitipan.${index}.tanggal_mulai`]" class="text-danger d-block mt-1">{{ errors[`penitipan.${index}.tanggal_mulai`] }}</small>
@@ -169,6 +170,7 @@
                         type="date"
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': errors[`penitipan.${index}.tanggal_selesai`] }"
+                        :min="item.tanggal_mulai || ''"
                         @change="calculatePenitipan(index)"
                       >
                       <small v-if="errors[`penitipan.${index}.tanggal_selesai`]" class="text-danger d-block mt-1">{{ errors[`penitipan.${index}.tanggal_selesai`] }}</small>
@@ -255,6 +257,7 @@
                         type="date"
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': errors[`rawatInap.${index}.tanggal_mulai`] }"
+                        :max="item.tanggal_selesai || ''"
                         @change="calculateRawatInap(index)"
                       >
                       <small v-if="errors[`rawatInap.${index}.tanggal_mulai`]" class="text-danger d-block mt-1">{{ errors[`rawatInap.${index}.tanggal_mulai`] }}</small>
@@ -265,6 +268,7 @@
                         type="date"
                         class="form-control form-control-sm"
                         :class="{ 'is-invalid': errors[`rawatInap.${index}.tanggal_selesai`] }"
+                        :min="item.tanggal_mulai || ''"
                         @change="calculateRawatInap(index)"
                       >
                       <small v-if="errors[`rawatInap.${index}.tanggal_selesai`]" class="text-danger d-block mt-1">{{ errors[`rawatInap.${index}.tanggal_selesai`] }}</small>
@@ -536,13 +540,25 @@ function removePenitipan(index) {
 
 function calculatePenitipan(index) {
   const item = formData.items.penitipan[index];
-  if (item.tanggal_mulai && item.tanggal_selesai) {
-    const start = new Date(item.tanggal_mulai);
-    const end = new Date(item.tanggal_selesai);
-    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
-    item.jumlah_hari = Math.max(1, days);
-    item.subtotal = item.harga_per_hari * item.jumlah_hari;
+
+  if (!item.tanggal_mulai || !item.tanggal_selesai) {
+    item.jumlah_hari = 0;
+    item.subtotal = 0;
+    return;
   }
+
+  const start = new Date(item.tanggal_mulai);
+  const end = new Date(item.tanggal_selesai);
+
+  if (end < start) {
+    item.jumlah_hari = 0;
+    item.subtotal = 0;
+    return;
+  }
+
+  const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+  item.jumlah_hari = Math.max(1, days);
+  item.subtotal = item.harga_per_hari * item.jumlah_hari;
 }
 
 function addRawatInap() {
@@ -562,13 +578,25 @@ function removeRawatInap(index) {
 
 function calculateRawatInap(index) {
   const item = formData.items.rawatInap[index];
-  if (item.tanggal_mulai && item.tanggal_selesai) {
-    const start = new Date(item.tanggal_mulai);
-    const end = new Date(item.tanggal_selesai);
-    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
-    item.jumlah_hari = Math.max(1, days);
-    item.subtotal = item.harga_per_hari * item.jumlah_hari;
+
+  if (!item.tanggal_mulai || !item.tanggal_selesai) {
+    item.jumlah_hari = 0;
+    item.subtotal = 0;
+    return;
   }
+
+  const start = new Date(item.tanggal_mulai);
+  const end = new Date(item.tanggal_selesai);
+
+  if (end < start) {
+    item.jumlah_hari = 0;
+    item.subtotal = 0;
+    return;
+  }
+
+  const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+  item.jumlah_hari = Math.max(1, days);
+  item.subtotal = item.harga_per_hari * item.jumlah_hari;
 }
 
 function addLainnya() {
