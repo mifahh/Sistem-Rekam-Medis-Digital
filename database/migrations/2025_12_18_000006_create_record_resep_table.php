@@ -17,7 +17,6 @@ return new class extends Migration
             $table->unsignedBigInteger('obat_id');
             $table->integer('jumlah')->default(1)->unsigned();
             $table->timestamps();
-            $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
             $table->foreign('obat_id')->references('id')->on('master_obat')->restrictOnDelete();

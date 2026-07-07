@@ -51,12 +51,12 @@
             </div>
             <div class="col-md-6">
               <p class="text-sm text-secondary mb-1">Nomor Telepon</p>
-              <h6 class="mb-3">{{ invoice.nomor_telepon }}</h6>
+              <h6 class="mb-3">{{ invoice.nomor_telepon || '-' }}</h6>
             </div>
           </div>
           <div>
             <p class="text-sm text-secondary mb-1">Alamat</p>
-            <p class="mb-0" style="white-space: pre-wrap;">{{ invoice.alamat }}</p>
+            <p class="mb-0" style="white-space: pre-wrap;">{{ invoice.alamat || '-' }}</p>
           </div>
         </div>
       </div>

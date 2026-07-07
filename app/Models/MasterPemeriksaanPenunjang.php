@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MasterPemeriksaanPenunjang extends Model
 {
@@ -23,4 +24,12 @@ class MasterPemeriksaanPenunjang extends Model
         'harga_dasar' => 'decimal:2',
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Get all record_pemeriksaan_penunjang for this pemeriksaan_penunjang
+     */
+    public function recordPemeriksaanPenunjang(): HasMany
+    {
+        return $this->hasMany(RecordPemeriksaanPenunjang::class, 'pemeriksaan_penunjang_id');
+    }
 }

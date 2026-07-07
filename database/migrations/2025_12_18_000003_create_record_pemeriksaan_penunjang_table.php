@@ -18,7 +18,6 @@ return new class extends Migration
             $table->integer('jumlah')->default(1)->unsigned();
             $table->string('keterangan')->nullable();
             $table->timestamps();
-            $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
             $table->foreign('pemeriksaan_penunjang_id')->references('id')->on('master_pemeriksaan_penunjang')->restrictOnDelete();

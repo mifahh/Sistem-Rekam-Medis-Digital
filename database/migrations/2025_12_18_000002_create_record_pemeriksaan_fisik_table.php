@@ -20,7 +20,6 @@ return new class extends Migration
             $table->enum('hasil', ['Normal', 'Abnormal'])->nullable(); // bisa belum diisi
             $table->text('keterangan')->nullable();                    // detail temuan
             $table->timestamps();
-            $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
             $table->foreign('pemeriksaan_fisik_id')->references('id')->on('master_pemeriksaan_fisik')->restrictOnDelete();

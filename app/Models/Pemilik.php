@@ -31,12 +31,4 @@ class Pemilik extends Model
     {
         return $this->hasMany(Hewan::class, 'pemilik_id');
     }
-
-    /**
-     * Get all rekam_medis for this pemilik
-     */
-    public function rekamMedis(): HasMany
-    {
-        return $this->hasMany(RekamMedis::class, 'pemilik_id');
-    }
 }

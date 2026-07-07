@@ -2,11 +2,13 @@
   <div class="g-sidenavbar-show bg-gray-100">
     <div class="min-height-300 bg-primary position-absolute w-100"></div>
 
-    <AdminSideNav v-if="showAside" :showAside="showAside" @close-aside="showAside = false" />
+    <transition name="slide-sidebar">
+      <AdminSideNav v-show="showAside" :showAside="showAside" @close-aside="closeSidebar" />
+    </transition>
 
     <main class="main-content position-relative border-radius-lg">
       <!-- sidestbar -->
-      <AdminTopNav :showAside="showAside" @toggle-aside="showAside = $event" />
+      <AdminTopNav :showAside="showAside" @toggle-aside="toggleSidebar" />
       <!-- End sidestbar -->
       <div class="container-fluid py-4">
         <!-- Alert Notification Container -->
@@ -46,6 +48,14 @@ const showAside = ref(typeof window !== 'undefined' ? window.innerWidth >= 992 :
 
 const notifications = ref([]);
 
+const toggleSidebar = (value) => {
+  showAside.value = value;
+};
+
+const closeSidebar = () => {
+  showAside.value = false;
+};
+
 const handleResize = () => {
   showAside.value = window.innerWidth >= 992;
 };
@@ -78,6 +88,23 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.slide-sidebar-enter-active,
+.slide-sidebar-leave-active {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.slide-sidebar-enter-from,
+.slide-sidebar-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+.slide-sidebar-enter-to,
+.slide-sidebar-leave-from {
+  transform: translateX(0);
+  opacity: 1;
+}
+
 .alert-notification-container {
   position: fixed;
   top: 37px;

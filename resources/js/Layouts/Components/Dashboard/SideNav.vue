@@ -1,6 +1,12 @@
 <template>
   <aside
-    class="sidenavbar bg-white sidestbar sidestbar-vertical sidestbar-expand-xs border-0 border-radius-xl my-3 fixed-start ms-4">
+    class="sidenavbar bg-white sidestbar sidestbar-vertical sidestbar-expand-xs border-0 border-radius-xl my-3 fixed-start ms-4"
+    :style="asideStyle"
+    style="touch-action: none;"
+    @touchstart="handleTouchStart"
+    @touchmove="handleTouchMove"
+    @touchend="handleTouchEnd"
+    @touchcancel="resetTouch">
     <!-- <div style="margin: 10px;">
             <router-link class="sidestbar-brand m-0" to="/">
                 <span class="ms-1 font-weight-bold"> <i class="fa fa-home"></i> Home</span>
@@ -235,9 +241,27 @@ const expandedMenus = ref({
   dataManagement: false,
   medicalRecord: false
 });
+const touchStartX = ref(null);
+const touchStartY = ref(null);
+const dragOffset = ref(0);
+const isDragging = ref(false);
+
+const asideStyle = computed(() => ({
+  transform: `translateX(${dragOffset.value}px)`,
+  transition: isDragging.value ? 'none' : 'transform 0.25s ease, opacity 0.25s ease',
+  willChange: 'transform'
+}));
 
 // Gunakan computed property untuk selalu sync dengan server-side data
 const currentRole = computed(() => page.props.auth.user.role);
+
+watch(() => props.showAside, (isOpen) => {
+  if (isOpen) {
+    dragOffset.value = 0;
+    isDragging.value = false;
+  }
+  resetTouch();
+});
 
 function toggleMenu(menuName) {
   expandedMenus.value[menuName] = !expandedMenus.value[menuName];
@@ -255,7 +279,56 @@ function switchRole(role) {
 }
 
 // Optional: close aside when needed, e.g. on menu click
+function handleTouchStart(event) {
+  if (!props.showAside) return;
+
+  const touch = event.touches[0];
+  touchStartX.value = touch.clientX;
+  touchStartY.value = touch.clientY;
+  dragOffset.value = 0;
+  isDragging.value = true;
+}
+
+function handleTouchMove(event) {
+  if (touchStartX.value === null || touchStartY.value === null) return;
+
+  const touch = event.touches[0];
+  const deltaX = touch.clientX - touchStartX.value;
+  const deltaY = touch.clientY - touchStartY.value;
+
+  if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 5) {
+    event.preventDefault();
+    dragOffset.value = Math.max(Math.min(deltaX, 0), -320);
+  }
+}
+
+function handleTouchEnd(event) {
+  if (touchStartX.value === null || touchStartY.value === null) return;
+
+  const touch = event.changedTouches[0];
+  const deltaX = touch.clientX - touchStartX.value;
+  const deltaY = touch.clientY - touchStartY.value;
+  const isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 70;
+
+  if (isHorizontalSwipe && deltaX < 0) {
+    closeAside();
+  } else {
+    dragOffset.value = 0;
+  }
+
+  resetTouch();
+}
+
+function resetTouch() {
+  touchStartX.value = null;
+  touchStartY.value = null;
+  isDragging.value = false;
+}
+
 function closeAside() {
+  dragOffset.value = 0;
+  isDragging.value = false;
+  resetTouch();
   emit('close-aside');
 }
 </script>

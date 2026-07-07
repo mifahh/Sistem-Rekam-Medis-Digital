@@ -17,7 +17,6 @@ return new class extends Migration
             $table->unsignedBigInteger('diagnosa_id');
             $table->string('keterangan')->nullable();
             $table->timestamps();
-            $table->softDeletes();
 
             $table->foreign('rekam_medis_id')->references('id')->on('rekam_medis')->cascadeOnDelete();
             $table->foreign('diagnosa_id')->references('id')->on('master_diagnosa')->restrictOnDelete();

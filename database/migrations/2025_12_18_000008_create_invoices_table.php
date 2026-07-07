@@ -17,8 +17,8 @@ return new class extends Migration
             $table->unsignedBigInteger('pemilik_id')->nullable();
             $table->string('nama_penerima');
             $table->unsignedBigInteger('hewan_id')->nullable();
-            $table->text('alamat');
-            $table->string('nomor_telepon');
+            $table->text('alamat')->nullable();
+            $table->string('nomor_telepon')->nullable();
             $table->unsignedBigInteger('harga_jasa_dokter')->unsigned()->default(0)->nullable();
             // $table->unsignedBigInteger('rekam_medis_id')->nullable();
             $table->decimal('jumlah_total', 10, 2)->unsigned()->default(0); // format rupiah

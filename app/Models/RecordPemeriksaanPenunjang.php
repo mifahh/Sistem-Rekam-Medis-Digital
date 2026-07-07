@@ -3,12 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RecordPemeriksaanPenunjang extends Model
 {
-    use SoftDeletes;
-
     protected $table = 'record_pemeriksaan_penunjang';
 
     protected $fillable = [
