@@ -2,12 +2,12 @@
   <body class="">
     <main class="main-content  mt-0">
       <div class="page-header align-items-start min-vh-50 pt-5 pb-11 m-3 border-radius-lg"
-        style="background-image: url('assets/images/doctor/img1.jpg'); background-position: top;">
+        style="background-image: url('/assets/images/doctor/img1.jpg'); background-position: top;">
         <span class="mask bg-gradient-dark opacity-6"></span>
         <div class="container">
           <div class="row justify-content-center">
             <div class="col-lg-5 text-center mx-auto">
-              <img src="assets/images/about/K-One Animal Care Logo.png" class="rounded-circle w-40 h-auto" alt="logo">
+              <img src="/assets/images/about/K-One Animal Care Logo.png" class="rounded-circle w-40 h-auto" alt="logo">
             </div>
           </div>
         </div>

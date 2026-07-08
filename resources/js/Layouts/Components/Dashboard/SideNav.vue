@@ -129,6 +129,29 @@
             </Link>
           </li>
 
+          <!-- Rekam Medis (Doctor) -->
+          <li class="nav-item has-treeview">
+            <a class="nav-link" href="#" @click.prevent="toggleMenu('medicalRecord')" style="cursor: pointer;">
+              <div
+                class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                <i class="fa fa-file-text text-danger text-sm opacity-10"></i>
+              </div>
+              <span class="nav-link-text ms-1">Rekam Medis</span>
+              <i class="fa" :class="expandedMenus.medicalRecord ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
+            </a>
+            <ul class="nav nav-treeview" v-show="expandedMenus.medicalRecord || page.url === '/buat-rekam-medis' || page.url === '/kelola-rekam-medis'">
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('kelola-rekam-medis')" :class="{ active: page.url === '/kelola-rekam-medis' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-danger text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Kelola Rekam Medis</span>
+                </Link>
+              </li>
+            </ul>
+          </li>
+
           <!-- Invoice / Pembayaran (Staff) -->
           <li class="nav-item">
             <Link class="nav-link" :href="route('daftar-pembayaran')" :class="{ active: page.url === '/daftar-pembayaran' || page.url === '/billing' }">

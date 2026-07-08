@@ -1,10 +1,8 @@
 <template>
-  <div class="g-sidenavbar-show bg-gray-100">
+  <div class="g-sidenavbar-show bg-gray-100" :class="{ 'sidenav-closed': !showAside }">
     <div class="min-height-300 bg-primary position-absolute w-100"></div>
 
-    <transition name="slide-sidebar">
-      <AdminSideNav v-show="showAside" :showAside="showAside" @close-aside="closeSidebar" />
-    </transition>
+    <AdminSideNav v-show="showAside" :showAside="showAside" @close-aside="closeSidebar" />
 
     <main class="main-content position-relative border-radius-lg">
       <!-- sidestbar -->
@@ -88,23 +86,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.slide-sidebar-enter-active,
-.slide-sidebar-leave-active {
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.slide-sidebar-enter-from,
-.slide-sidebar-leave-to {
-  transform: translateX(-100%);
-  opacity: 0;
-}
-
-.slide-sidebar-enter-to,
-.slide-sidebar-leave-from {
-  transform: translateX(0);
-  opacity: 1;
-}
-
 .alert-notification-container {
   position: fixed;
   top: 37px;
@@ -122,6 +103,11 @@ onUnmounted(() => {
 
 /* Desktop (≥1200px) - Alert di atas kanan */
 @media (min-width: 1200px) {
+  /* Ensure main-content doesn't keep left margin when sidebar is closed */
+  .sidenav-closed .main-content {
+    margin-left: 0 !important;
+  }
+
   .alert-notification-container {
     right: 1rem;
     left: auto;

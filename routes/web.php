@@ -83,6 +83,7 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     Route::get('/search', [SearchController::class, 'index'])->name('search');
     // get data rekam medis by search
     Route::middleware('throttle:25,1')->group(function () {
+        Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
         Route::get('/rekam-medis/search', [SearchController::class, 'search'])->name('rekam-medis.search');
         // get detail rekam medis by id
         Route::get('rekam-medis/{id}', [MedicalRecordController::class, 'show'])->name('rekam-medis.show');
@@ -148,7 +149,6 @@ Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
 Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
     // Dokter-specific routes
     // page route
-    Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
     Route::get('buat-rekam-medis', [MedicalRecordController::class, 'create'])->name('buat-rekam-medis');
 
     // Medical Record Management (CRUD)
