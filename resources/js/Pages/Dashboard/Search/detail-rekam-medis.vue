@@ -855,11 +855,11 @@ function submitDelete() {
 // --- Master Data Setup ---
 function loadData() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
-  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
+  fetch(route('pemeriksaan-penunjang.getAllData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
-  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
-  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
-  fetch(route('pemilik.getAllData')).then(r => r.json()).then(d => { masterPemilik.value = d; })
+  fetch(route('tindakan.getAllData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+  fetch(route('obat.getAllData')).then(r => r.json()).then(d => { masterObat.value = d })
+  fetch(route('pemilik.getData')).then(r => r.json()).then(d => { masterPemilik.value = d; })
   fetch(route('user.getDokterData')).then(r => r.json()).then(d => { dokter.value = d });
 }
 
@@ -867,16 +867,16 @@ function refreshMasterPemeriksaanFisik() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
 }
 function refreshMasterPemeriksaanPenunjang() {
-  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
+  fetch(route('pemeriksaan-penunjang.getAllData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
 }
 function refreshMasterDiagnosa() {
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
 }
 function refreshMasterTindakan() {
-  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+  fetch(route('tindakan.getAllData')).then(r => r.json()).then(d => { masterTindakan.value = d })
 }
 function refreshMasterObat() {
-  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
+  fetch(route('obat.getAllData')).then(r => r.json()).then(d => { masterObat.value = d })
 }
 
 function goBack() {

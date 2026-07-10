@@ -43,12 +43,14 @@ class MedicalRecordController extends Controller
     /**
      * Get draft rekam medis for current dokter.
      */
-    public function getDraft()
+    public function getDraft(Request $request)
     {
         try {
             $user = Auth::user();
+            $perPage = max(1, (int) $request->query('per_page', 5));
+            $page = max(1, (int) $request->query('page', 1));
 
-            $draft = RekamMedis::where('user_id', $user->id)
+            $draftQuery = RekamMedis::where('user_id', $user->id)
                 ->where('status', 'draft')
                 ->where('is_locked', false)
                 ->where('current_step', '<', 7)
@@ -63,11 +65,22 @@ class MedicalRecordController extends Controller
                     'recordTindakan.tindakan',
                     'recordResep.obat',
                 ])
-                ->first();
+                ->orderBy('updated_at', 'desc');
+
+            $drafts = $draftQuery->paginate($perPage, ['*'], 'page', $page);
 
             return response()->json([
                 'success' => true,
-                'draft' => $draft,
+                'draft' => $drafts->first(),
+                'drafts' => [
+                    'data' => $drafts->items(),
+                    'current_page' => $drafts->currentPage(),
+                    'last_page' => $drafts->lastPage(),
+                    'per_page' => $drafts->perPage(),
+                    'total' => $drafts->total(),
+                    'from' => $drafts->firstItem(),
+                    'to' => $drafts->lastItem(),
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -338,25 +351,30 @@ class MedicalRecordController extends Controller
             ->firstOrFail();
 
         $existingRecords = $rekamMedis->recordPemeriksaanPenunjang()->with('filesPenunjang')->get()->keyBy('pemeriksaan_penunjang_id');
-        $handledRecordIds = [];
+
+        $existingRecords->each(function ($record) {
+            $record->filesPenunjang->each(function ($file) {
+                Storage::disk('public')->delete($file->path_file);
+                $file->delete();
+            });
+
+            $record->delete();
+        });
+
+        // Soft-delete existing records, then re-create
+        $rekamMedis->recordPemeriksaanPenunjang()->forceDelete();
+
 
         $items = $validated['pemeriksaan_penunjang'] ?? [];
         foreach ($items as $index => $item) {
             $recordPenunjang = null;
-            if (isset($existingRecords[$item['pemeriksaan_penunjang_id']])) {
-                $recordPenunjang = $existingRecords[$item['pemeriksaan_penunjang_id']];
-                $recordPenunjang->update([
-                    'jumlah' => $item['jumlah'],
-                    'keterangan' => $item['keterangan'] ?? null,
-                ]);
-            } else {
-                $recordPenunjang = RecordPemeriksaanPenunjang::create([
-                    'rekam_medis_id' => $rekamMedis->id,
-                    'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
-                    'jumlah' => $item['jumlah'],
-                    'keterangan' => $item['keterangan'] ?? null,
-                ]);
-            }
+
+            $recordPenunjang = RecordPemeriksaanPenunjang::create([
+                'rekam_medis_id' => $rekamMedis->id,
+                'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
+                'jumlah' => $item['jumlah'],
+                'keterangan' => $item['keterangan'] ?? null,
+            ]);
 
             $handledRecordIds[] = $recordPenunjang->id;
 

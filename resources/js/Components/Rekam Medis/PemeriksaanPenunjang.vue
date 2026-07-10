@@ -160,6 +160,7 @@ import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { formatCurrency } from '@/helpers/stringHelper';
 import { calculateHargaItem, calculateSubtotalItem, calculateTotalItems, createNewPemeriksaanPenunjangApi } from '@/helpers/rekamMedisHelper';
+import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -179,7 +180,7 @@ const isUploadingFile = ref({});
 
 const availableData = computed(() => {
   const usedIds = props.modelValue.map(i => i.pemeriksaan_penunjang_id);
-  return props.masterData.filter(d => !usedIds.includes(d.id));
+  return props.masterData.filter(d => d.is_active && !hasUsedId(usedIds, d.id));
 });
 
 const pemPenunjangOptions = computed(() => {
@@ -189,7 +190,7 @@ const pemPenunjangOptions = computed(() => {
 });
 
 function getPemPenunjangName(id) {
-  const item = props.masterData.find(p => p.id === id);
+  const item = findMasterItem(props.masterData, id);
   return item ? item.nama_pemeriksaan_penunjang : 'Unknown';
 }
 
@@ -207,11 +208,11 @@ function getTotal() {
 
 function onPemPenunjangSelected(val) {
   if (val && val !== 'lainnya') {
-    const master = props.masterData.find(p => p.id === Number(val));
+    const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];
       list.push({
-        pemeriksaan_penunjang_id: Number(val),
+        pemeriksaan_penunjang_id: normalizeId(master.id),
         jumlah: 1,
         keterangan: '',
         files: [],
@@ -240,7 +241,7 @@ function createNew() {
         const item = data.pemeriksaan_penunjang;
         const list = [...props.modelValue];
         list.push({
-          pemeriksaan_penunjang_id: item.id,
+          pemeriksaan_penunjang_id: normalizeId(item.id),
           jumlah: 1,
           keterangan: '',
           files: [],

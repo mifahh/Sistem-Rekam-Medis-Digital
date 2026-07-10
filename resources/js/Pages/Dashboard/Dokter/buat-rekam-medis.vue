@@ -13,13 +13,57 @@
     <div class="text-center mb-3">
       <i class="fa fa-file-medical text-warning" style="font-size: 3rem;"></i>
     </div>
-    <p class="text-center">
+    <p class="text-center mb-3">
       Anda memiliki draft rekam medis yang belum selesai.
-      <br>
-      <strong v-if="draftData">{{ draftData.hewan?.nama_hewan }} — {{ draftData.hewan?.pemilik?.nama_lengkap }}</strong>
     </p>
-    <p class="text-center text-secondary text-sm">
-      Langkah terakhir: <strong>{{ getStepLabel(draftData?.current_step || 1) }}</strong>
+
+    <div v-if="draftOptions.length > 1" class="list-group mb-3">
+      <button
+        v-for="draft in draftOptions"
+        :key="draft.id"
+        type="button"
+        class="list-group-item list-group-item-action text-start"
+        :class="{ active: selectedDraftId === draft.id }"
+        @click="selectDraft(draft.id)"
+      >
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-bold">{{ draft.hewan?.nama_hewan }}</div>
+            <div class="small text-secondary">{{ draft.hewan?.pemilik?.nama_lengkap }}</div>
+          </div>
+          <span class="badge bg-light text-dark">{{ getStepLabel(draft.current_step || 1) }}</span>
+        </div>
+      </button>
+    </div>
+
+    <div v-if="draftPagination.last_page > 1" class="d-flex justify-content-between align-items-center mt-2">
+      <small class="text-secondary">
+        Menampilkan {{ draftPagination.from || 0 }}-{{ draftPagination.to || 0 }} dari {{ draftPagination.total || 0 }} draft
+      </small>
+      <div class="btn-group btn-group-sm">
+        <button class="btn btn-outline-secondary" :disabled="draftPagination.current_page <= 1 || isLoadingDrafts" @click="loadDrafts(draftPagination.current_page - 1)">
+          <
+        </button>
+        <button
+          v-for="page in visiblePages"
+          :key="page"
+          class="btn"
+          :class="page === draftPagination.current_page ? 'btn-primary' : 'btn-outline-secondary'"
+          :disabled="isLoadingDrafts"
+          @click="loadDrafts(page)"
+        >
+          {{ page }}
+        </button>
+        <button class="btn btn-outline-secondary" :disabled="draftPagination.current_page >= draftPagination.last_page || isLoadingDrafts" @click="loadDrafts(draftPagination.current_page + 1)">
+          >
+        </button>
+      </div>
+    </div>
+
+    <p v-else-if="draftData" class="text-center">
+      <strong>{{ draftData.hewan?.nama_hewan }} — {{ draftData.hewan?.pemilik?.nama_lengkap }}</strong>
+      <br>
+      <span class="text-secondary text-sm">Langkah terakhir: <strong>{{ getStepLabel(draftData?.current_step || 1) }}</strong></span>
     </p>
   </Modal>
 
@@ -294,8 +338,38 @@ const isSubmitting = ref(false)
 const isLoadingPeriod = ref(false)
 
 const showDraftModal = ref(false)
-const draftData = ref(null)
+const draftOptions = ref([])
+const selectedDraftId = ref(null)
 const isSubmitError = ref(false)
+const isLoadingDrafts = ref(false)
+const draftPagination = ref({
+  current_page: 1,
+  last_page: 1,
+  per_page: 5,
+  total: 0,
+  from: 0,
+  to: 0,
+})
+
+const visiblePages = computed(() => {
+  const pages = [];
+  const startPage = Math.max(1, draftPagination.value.current_page);
+  const endPage = Math.min(draftPagination.value.last_page, startPage);
+
+  // Adjust startPage if we are near the end
+  const adjustedStart = Math.max(1, endPage);
+
+  for (let i = adjustedStart; i <= endPage; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
+
+const draftData = computed(() => {
+  if (!draftOptions.value.length) return null
+  return draftOptions.value.find(draft => draft.id === selectedDraftId.value) || draftOptions.value[0]
+})
 
 // Dokter Data
 const dokter = ref([])
@@ -413,15 +487,45 @@ function refreshMasterObat() {
 }
 
 // ─── Draft Management ───
-function checkDraft() {
-  apiRequest(route('rekam-medis.draft'), 'GET')
+function loadDrafts(page = 1) {
+  isLoadingDrafts.value = true
+  const url = `${route('rekam-medis.draft')}?page=${page}&per_page=${draftPagination.value.per_page}`
+
+  apiRequest(url, 'GET')
     .then(data => {
-      if (data.success && data.draft && data.draft.current_step < 6) {
-        draftData.value = data.draft
+      const draftList = Array.isArray(data.drafts?.data) ? data.drafts.data : (data.draft ? [data.draft] : [])
+      const activeDrafts = draftList.filter(draft => draft && draft.current_step < 6)
+
+      if (data.success && activeDrafts.length) {
+        draftOptions.value = activeDrafts
+        selectedDraftId.value = activeDrafts[0]?.id || null
+        draftPagination.value = {
+          current_page: data.drafts?.current_page || 1,
+          last_page: data.drafts?.last_page || 1,
+          per_page: data.drafts?.per_page || draftPagination.value.per_page,
+          total: data.drafts?.total || 0,
+          from: data.drafts?.from || 0,
+          to: data.drafts?.to || 0,
+        }
         showDraftModal.value = true
+      } else {
+        showDraftModal.value = false
+        draftOptions.value = []
+        selectedDraftId.value = null
       }
     })
-    .catch(() => {})
+    .catch(() => {
+      showDraftModal.value = false
+      draftOptions.value = []
+      selectedDraftId.value = null
+    })
+    .finally(() => {
+      isLoadingDrafts.value = false
+    })
+}
+
+function checkDraft() {
+  loadDrafts(1)
 }
 
 function resumeDraft() {
@@ -488,9 +592,22 @@ function resumeDraft() {
   currentStep.value = Math.min(draft.current_step || 1, 6)
 }
 
+function selectDraft(id) {
+  selectedDraftId.value = id
+}
+
 function closeDraftModal() {
   showDraftModal.value = false
-  draftData.value = null
+  draftOptions.value = []
+  selectedDraftId.value = null
+  draftPagination.value = {
+    current_page: 1,
+    last_page: 1,
+    per_page: 5,
+    total: 0,
+    from: 0,
+    to: 0,
+  }
 }
 
 // ─── Pet Selection ───
@@ -774,6 +891,17 @@ function resetAndStartNew() {
   formStep4.diagnosa = []
   formStep5.tindakan = []
   formStep6.resep = []
+
+  draftOptions.value = []
+  selectedDraftId.value = null
+  draftPagination.value = {
+    current_page: 1,
+    last_page: 1,
+    per_page: 5,
+    total: 0,
+    from: 0,
+    to: 0,
+  }
 
   Object.keys(errors).forEach(key => delete errors[key])
 }

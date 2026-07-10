@@ -61,6 +61,7 @@
 <script setup>
 import { computed, inject } from 'vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
+import { normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -69,6 +70,6 @@ const props = defineProps({
 });
 
 const userOptions = computed(() => {
-  return props.dokter.map(u => ({ id: u.id, label: `${u.nama_lengkap}` }));
+  return props.dokter.map(u => ({ id: normalizeId(u.id), label: `${u.nama_lengkap}` }));
 });
 </script>

@@ -67,8 +67,9 @@
       <div class="card">
         <div class="card-header pb-0">
           <h6>
-            Hasil Pencarian
-            <span v-if="searchQuery" class="badge bg-primary ms-2">{{ searchResults.length }} hasil</span>
+            Menampilkan hasil pencarian
+            <strong>{{ fromResult }} - {{ toResult }}</strong> dari
+            <span v-if="searchQuery" class="badge bg-primary ms-2">{{ totalResults }} hasil</span>
           </h6>
         </div>
         <div class="card-body pb-0">
@@ -177,6 +178,10 @@ const searchResults = useRemember([], 'search-SearchResults');
 const isLoading = ref(false);
 const currentPage = useRemember(1, 'search-CurrentPage');
 const lastPage = useRemember(1, 'search-LastPage');
+const totalResults = useRemember(0, 'search-TotalResults');
+const fromResult = useRemember(0, 'search-FromResult');
+const toResult = useRemember(0, 'search-ToResult');
+
 let searchTimeout = null;
 
 // Computed: Pages to show in pagination (max 5 buttons)
@@ -230,6 +235,9 @@ function performSearch(page = 1) {
         searchResults.value = data.data;
         currentPage.value = data.pagination.current_page;
         lastPage.value = data.pagination.last_page;
+        totalResults.value = data.pagination.total;
+        fromResult.value = data.pagination.from;
+        toResult.value = data.pagination.to;
       } else {
         addNotification('danger', data.message);
       }

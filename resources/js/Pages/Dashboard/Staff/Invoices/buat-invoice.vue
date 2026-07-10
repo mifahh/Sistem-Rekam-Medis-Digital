@@ -485,8 +485,8 @@ onMounted(() => {
 });
 
 function loadMasterData() {
-  fetch(route('hewan.getAllData')).then(r => r.json()).then(d => { masterHewan.value = d; });
-  fetch(route('pemilik.getAllData')).then(r => r.json()).then(d => { masterPemilik.value = d; });
+  fetch(route('hewan.getData')).then(r => r.json()).then(d => { masterHewan.value = d; });
+  fetch(route('pemilik.getData')).then(r => r.json()).then(d => { masterPemilik.value = d; });
   fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d; });
   fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d; });
 }

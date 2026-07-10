@@ -1,4 +1,5 @@
 import { apiRequest } from '@/helpers/fetchHelper';
+import { findMasterItem } from '@/helpers/idHelper';
 
 export async function createNewPemeriksaanFisikApi(name, deskripsi) {
     return apiRequest(route('pemeriksaan-fisik.store'), 'POST', {
@@ -45,7 +46,7 @@ export function calculateHargaItem(item, masterData, idField, priceField) {
   if (item.harga_saat_ini !== undefined && item.harga_saat_ini !== null && !isNaN(parseFloat(item.harga_saat_ini))) {
     return parseFloat(item.harga_saat_ini);
   }
-  const master = masterData.find(d => d.id === item[idField]);
+  const master = findMasterItem(masterData, item?.[idField], 'id');
   return master ? parseFloat(master[priceField] || 0) : 0;
 }
 

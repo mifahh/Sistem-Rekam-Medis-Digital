@@ -39,7 +39,7 @@
           v-for="(option, index) in filteredOptions"
           :key="option.id"
           class="searchable-select-option"
-          :class="{ highlighted: index === highlightedIndex, selected: option.id === modelValue }"
+          :class="{ highlighted: index === highlightedIndex, selected: isOptionSelected(option) }"
           @click="selectOption(option)"
           @mouseover="highlightedIndex = index">
           {{ option.label }}
@@ -52,10 +52,11 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   id: {
-    type: String,
+    type: Number,
     required: true
   },
   modelValue: {
@@ -104,10 +105,14 @@ const filteredOptions = computed(() => {
 });
 
 const selectedLabel = computed(() => {
-  if (!props.modelValue) return '';
-  const selected = props.options.find(opt => opt.id === props.modelValue);
+  if (props.modelValue === null || props.modelValue === undefined || props.modelValue === '') return '';
+  const selected = props.options.find(opt => normalizeId(opt.id) === normalizeId(props.modelValue));
   return selected ? selected.label : '';
 });
+
+function isOptionSelected(option) {
+  return normalizeId(option.id) === normalizeId(props.modelValue);
+}
 
 function handleFocus() {
   isOpen.value = true;
@@ -116,7 +121,7 @@ function handleFocus() {
 }
 
 function selectOption(option) {
-  emit('update:modelValue', option.id);
+  emit('update:modelValue', normalizeId(option.id));
   searchQuery.value = '';
   isOpen.value = false;
   highlightedIndex.value = 0;

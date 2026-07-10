@@ -62,6 +62,7 @@ import { ref, computed, inject } from 'vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { createNewDiagnosaApi } from '@/helpers/rekamMedisHelper';
+import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -79,7 +80,7 @@ const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
   const usedIds = props.modelValue.map(i => i.diagnosa_id);
-  return props.masterData.filter(d => !usedIds.includes(d.id));
+  return props.masterData.filter(d => !hasUsedId(usedIds, d.id));
 });
 
 const diagnosaOptions = computed(() => {
@@ -89,14 +90,14 @@ const diagnosaOptions = computed(() => {
 });
 
 function getDiagnosaName(id) {
-  const item = props.masterData.find(d => d.id === id)
-  return item ? item.nama_diagnosa : 'Unknown'
+  const item = findMasterItem(props.masterData, id);
+  return item ? item.nama_diagnosa : 'Unknown';
 }
 
 function onDiagnosaSelected(val) {
   if (val && val !== 'lainnya') {
     const list = [...props.modelValue];
-    list.push({ diagnosa_id: Number(val), keterangan: '' });
+    list.push({ diagnosa_id: normalizeId(val), keterangan: '' });
     emit('update:modelValue', list);
     selectedDiagnosa.value = '';
   }
@@ -117,7 +118,7 @@ function createNew() {
       emit('refreshMaster');
       if (data.diagnosa) {
         const list = [...props.modelValue];
-        list.push({ diagnosa_id: data.diagnosa.id, keterangan: '' });
+        list.push({ diagnosa_id: normalizeId(data.diagnosa.id), keterangan: '' });
         emit('update:modelValue', list);
       }
       newDiagnosaName.value = '';

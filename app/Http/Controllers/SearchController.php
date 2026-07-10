@@ -81,7 +81,7 @@ class SearchController extends Controller
                         ->orderBy('rekam_medis.id', 'desc'); // fallback tie-breaker
             }
 
-            $paginated = $records->paginate(10);
+            $paginated = $records->paginate(5);
 
             return response()->json([
                 'success' => true,
@@ -90,6 +90,9 @@ class SearchController extends Controller
                     'current_page' => $paginated->currentPage(),
                     'last_page' => $paginated->lastPage(),
                     'has_more' => $paginated->hasMorePages(),
+                    'total' => $paginated->total(),
+                    'from' => $paginated->firstItem(),
+                    'to' => $paginated->lastItem(),
                 ]
             ]);
         } catch (\Exception $e) {

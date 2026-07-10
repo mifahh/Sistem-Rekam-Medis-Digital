@@ -50,7 +50,7 @@ import { ref, computed, watch } from 'vue';
 
 const props = defineProps({
   id: {
-    type: String,
+    type: Number,
     required: true
   },
   modelValue: {

@@ -40,6 +40,24 @@ Route::middleware(['auth', 'status'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
+    // Dokter-specific routes
+    // page route
+    Route::get('buat-rekam-medis', [MedicalRecordController::class, 'create'])->name('buat-rekam-medis');
+
+    // Medical Record Management (CRUD)
+    Route::middleware(['pet.status', 'owner.status'])->group(function () {
+        Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
+        // Wizard step routes
+        Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep')
+            ->where('step', '1|2|3|4|5|6');
+    });
+    Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
+    Route::delete('pemeriksaan-penunjang/file/{id}', [MedicalRecordController::class, 'deleteFilePenunjang'])->name('pemeriksaan-penunjang.deleteFilePenunjang');
+
+    Route::post('rekam-medis/{id}/finalize', [MedicalRecordController::class, 'finalize'])->name('rekam-medis.finalize');
+});
+
 Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     //dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -82,7 +100,7 @@ Route::middleware(['auth', 'status', 'role:staff,dokter'])->group(function () {
     //search
     Route::get('/search', [SearchController::class, 'index'])->name('search');
     // get data rekam medis by search
-    Route::middleware('throttle:25,1')->group(function () {
+    Route::middleware('throttle:50,1')->group(function () {
         Route::get('kelola-rekam-medis', [MedicalRecordController::class, 'index'])->name('kelola-rekam-medis');
         Route::get('/rekam-medis/search', [SearchController::class, 'search'])->name('rekam-medis.search');
         // get detail rekam medis by id
@@ -144,24 +162,6 @@ Route::middleware(['auth', 'status', 'role:staff'])->group(function () {
     // Pemeriksaan Penunjang CRUD Routes
     Route::put('pemeriksaan-penunjang/{pemeriksaanPenunjang}', [PemeriksaanPenunjangController::class, 'update'])->name('pemeriksaan-penunjang.update');
     Route::put('pemeriksaan-penunjang/{pemeriksaanPenunjang}/toggle-active', [PemeriksaanPenunjangController::class, 'toggleActive'])->name('pemeriksaan-penunjang.toggleActive');
-});
-
-Route::middleware(['auth', 'status', 'role:dokter'])->group(function () {
-    // Dokter-specific routes
-    // page route
-    Route::get('buat-rekam-medis', [MedicalRecordController::class, 'create'])->name('buat-rekam-medis');
-
-    // Medical Record Management (CRUD)
-    Route::middleware(['pet.status', 'owner.status'])->group(function () {
-        // Wizard step routes
-        Route::get('rekam-medis/draft', [MedicalRecordController::class, 'getDraft'])->name('rekam-medis.draft');
-        Route::post('rekam-medis/step/{step}', [MedicalRecordController::class, 'storeStep'])->name('rekam-medis.storeStep')
-            ->where('step', '1|2|3|4|5|6');
-    });
-    Route::delete('rekam-medis/draft/{id}', [MedicalRecordController::class, 'deleteDraft'])->name('rekam-medis.deleteDraft');
-    Route::delete('pemeriksaan-penunjang/file/{id}', [MedicalRecordController::class, 'deleteFilePenunjang'])->name('pemeriksaan-penunjang.deleteFilePenunjang');
-
-    Route::post('rekam-medis/{id}/finalize', [MedicalRecordController::class, 'finalize'])->name('rekam-medis.finalize');
 });
 
 Route::middleware(['auth', 'status', 'role:super_admin'])->group(function () {

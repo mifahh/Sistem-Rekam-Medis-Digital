@@ -111,6 +111,7 @@ import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { createNewObatApi, calculateHargaItem, calculateSubtotalItem, calculateTotalItems } from '@/helpers/rekamMedisHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
+import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -131,7 +132,7 @@ const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
   const usedIds = props.modelValue.map(i => i.obat_id);
-  return props.masterData.filter(d => !usedIds.includes(d.id));
+  return props.masterData.filter(d => d.is_active && !hasUsedId(usedIds, d.id));
 });
 
 const obatOptions = computed(() => {
@@ -153,16 +154,16 @@ function getTotal() {
 }
 
 function getObatName(id) {
-  const item = props.masterData.find(o => o.id === id)
-  return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown'
+  const item = findMasterItem(props.masterData, id);
+  return item ? `${item.nama_obat} (${item.satuan})` : 'Unknown';
 }
 
 function onObatSelected(val) {
   if (val && val !== 'lainnya') {
-    const master = props.masterData.find(o => o.id === Number(val));
+    const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];
-      list.push({ obat_id: master.id, jumlah: 1 });
+      list.push({ obat_id: normalizeId(master.id), jumlah: 1 });
       emit('update:modelValue', list);
     }
     selectedObat.value = '';
@@ -185,7 +186,7 @@ function createNew() {
       const item = data.drug || data.obat; // Handle varying backend keys
       if (item) {
         const list = [...props.modelValue];
-        list.push({ obat_id: item.id, jumlah: 1 });
+        list.push({ obat_id: normalizeId(item.id), jumlah: 1 });
         emit('update:modelValue', list);
       }
       newObatNama.value = '';

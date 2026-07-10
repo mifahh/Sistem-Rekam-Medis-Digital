@@ -72,6 +72,7 @@ import { ref, computed, inject } from 'vue';
 import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { createNewPemeriksaanFisikApi } from '@/helpers/rekamMedisHelper';
+import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -89,7 +90,7 @@ const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
   const usedIds = props.modelValue.map(i => i.pemeriksaan_fisik_id);
-  return props.masterData.filter(d => !usedIds.includes(d.id));
+  return props.masterData.filter(d => !hasUsedId(usedIds, d.id));
 });
 
 const pemFisOptions = computed(() => {
@@ -99,14 +100,14 @@ const pemFisOptions = computed(() => {
 });
 
 function getPemFisName(id) {
-  const item = props.masterData.find(pf => pf.id === id)
-  return item ? item.nama_pemeriksaan_fisik : 'Unknown'
+  const item = findMasterItem(props.masterData, id);
+  return item ? item.nama_pemeriksaan_fisik : 'Unknown';
 }
 
 function onPemFisSelected(val) {
   if (val && val !== 'lainnya') {
     const list = [...props.modelValue];
-    list.push({ pemeriksaan_fisik_id: Number(val), hasil: 'Normal', keterangan: '' });
+    list.push({ pemeriksaan_fisik_id: normalizeId(val), hasil: 'Normal', keterangan: '' });
     emit('update:modelValue', list);
     selectedPemFis.value = '';
   }
@@ -127,7 +128,7 @@ function createNew() {
       emit('refreshMaster');
       if (data.pemeriksaan_fisik) {
         const list = [...props.modelValue];
-        list.push({ pemeriksaan_fisik_id: data.pemeriksaan_fisik.id, hasil: 'Normal', keterangan: '' });
+        list.push({ pemeriksaan_fisik_id: normalizeId(data.pemeriksaan_fisik.id), hasil: 'Normal', keterangan: '' });
         emit('update:modelValue', list);
       }
       newPemFisName.value = '';

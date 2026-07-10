@@ -84,6 +84,7 @@ import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { createNewTindakanApi, calculateHargaItem, calculateSubtotalItem, calculateTotalItems } from '@/helpers/rekamMedisHelper';
 import { formatCurrency } from '@/helpers/stringHelper';
+import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -102,7 +103,7 @@ const isSubmittingInline = ref(false);
 
 const availableData = computed(() => {
   const usedIds = props.modelValue.map(i => i.tindakan_id);
-  return props.masterData.filter(d => !usedIds.includes(d.id));
+  return props.masterData.filter(d => d.is_active && !hasUsedId(usedIds, d.id));
 });
 
 const tindakanOptions = computed(() => {
@@ -124,16 +125,16 @@ function getTotal() {
 }
 
 function getTindakanName(id) {
-  const item = props.masterData.find(t => t.id === id)
-  return item ? item.nama_tindakan : 'Unknown'
+  const item = findMasterItem(props.masterData, id);
+  return item ? item.nama_tindakan : 'Unknown';
 }
 
 function onTindakanSelected(val) {
   if (val && val !== 'lainnya') {
-    const master = props.masterData.find(t => t.id === Number(val));
+    const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];
-      list.push({ tindakan_id: master.id, jumlah: 1 });
+      list.push({ tindakan_id: normalizeId(master.id), jumlah: 1 });
       emit('update:modelValue', list);
     }
     selectedTindakan.value = '';
@@ -156,7 +157,7 @@ function createNew() {
       const item = data.treatment || data.tindakan; // Handle varying backend keys
       if (item) {
         const list = [...props.modelValue];
-        list.push({ tindakan_id: item.id, jumlah: 1 });
+        list.push({ tindakan_id: normalizeId(item.id), jumlah: 1 });
         emit('update:modelValue', list);
       }
       newTindakanNama.value = '';
