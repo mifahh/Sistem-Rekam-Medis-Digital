@@ -78,7 +78,7 @@
                 class="col-6 d-lg-flex d-none h-100 my-auto pe-0 position-absolute top-0 end-0 text-center justify-content-center flex-column">
                 <div
                   class="position-relative bg-gradient-primary h-100 m-3 px-7 border-radius-lg d-flex flex-column justify-content-center overflow-hidden"
-                  style="background-image: url('assets/images/about/K-one_Animal_Care_Profile.jpg');
+                  style="background-image: url('assets/images/about/K-One_Animal_Care_Profile.jpg');
                   background-size: cover; background-position: center;">
                   <span class="mask bg-gradient-primary opacity-6"></span>
                   <img src="assets/images/about/K-One Animal Care Logo.png" class="rounded-circle position-relative mx-auto w-50 h-auto" alt="logo">
