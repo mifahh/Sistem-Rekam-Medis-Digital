@@ -44,6 +44,17 @@ class DatabaseSeeder extends Seeder
             'nama_lengkap' => 'Fahmi',
             'email' => 'funmii77@gmail.com',
             'password'=> bcrypt('password'),
+            'role' => 'dokter',
+            'nomor_telepon' => fake()->phoneNumber(),
+            'is_active' => 1,
+            'email_verified_at' => now(),
+        ]);
+
+                // account for testing
+        User::factory()->create([
+            'nama_lengkap' => 'Fahmi staff',
+            'email' => 'fahmir@student.telkomuniversity.ac.id',
+            'password'=> bcrypt('password'),
             'role' => 'staff',
             'nomor_telepon' => fake()->phoneNumber(),
             'is_active' => 1,

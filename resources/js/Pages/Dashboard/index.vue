@@ -1,6 +1,108 @@
 <template>
 		<!-- Statistics Cards -->
-		<div class="row">
+    <div v-if="currentRole === 'dokter'" class="row">
+			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+				<div @click="navigateTo('kelola-rekam-medis')" class="card card-clickable">
+					<div class="card-body p-3">
+						<div class="row">
+							<div class="col-8">
+								<div class="numbers">
+									<p class="text-sm mb-0 text-uppercase font-weight-bold">Total Pasien</p>
+									<h5 class="font-weight-bolder">
+										{{ stats.totalDoctorPets ?? 0 }}
+									</h5>
+									<p class="mb-0">
+										<span class="text-success text-sm font-weight-bolder">{{ stats.totalDoctorActivePets ?? 0 }}</span>
+										jumlah pasien aktif
+									</p>
+								</div>
+							</div>
+							<div class="col-4 text-end">
+								<div class="icon icon-shape bg-gradient-primary shadow-primary text-center rounded-circle">
+									<i class="fa fa-paw text-lg opacity-10" aria-hidden="true"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+      <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+				<div @click="navigateTo('kelola-rekam-medis')" class="card card-clickable">
+					<div class="card-body p-3">
+						<div class="row">
+							<div class="col-8">
+								<div class="numbers">
+									<p class="text-sm mb-0 text-uppercase font-weight-bold">Pasien Pending</p>
+									<h5 class="font-weight-bolder">
+										{{ stats.pendingPets ?? 0 }}
+									</h5>
+									<p class="mb-0">
+										<span class="text-success text-sm font-weight-bolder">{{ stats.pendingActivePets ?? 0 }}</span>
+										jumlah pasien pending aktif
+									</p>
+								</div>
+							</div>
+							<div class="col-4 text-end">
+								<div class="icon icon-shape bg-gradient-warning shadow-warning text-center rounded-circle">
+									<i class="fa fa-paw text-lg opacity-10" aria-hidden="true"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+				<div @click="navigateTo('buat-rekam-medis')" class="card card-clickable">
+					<div class="card-body p-3">
+						<div class="row">
+							<div class="col-8">
+								<div class="numbers">
+									<p class="text-sm mb-0 text-uppercase font-weight-bolder">Rekam Medis Draft</p>
+									<h5 class="font-weight-bolder">
+										{{ stats.totalDoctorDraftMedicalRecords ?? 0 }}
+									</h5>
+									<p class="mb-0">
+										perlu follow-up
+									</p>
+								</div>
+							</div>
+							<div class="col-4 text-end">
+								<div class="icon icon-shape bg-gradient-danger shadow-danger text-center rounded-circle">
+									<i class="fa fa-file-text text-lg opacity-10" aria-hidden="true"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+      <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+				<div @click="navigateTo('kelola-rekam-medis')" class="card card-clickable">
+					<div class="card-body p-3">
+						<div class="row">
+							<div class="col-8">
+								<div class="numbers">
+									<p class="text-sm mb-0 text-uppercase font-weight-bolder">Rekam Medis Final</p>
+									<h5 class="font-weight-bolder">
+										{{ stats.totalDoctorFinalMedicalRecords ?? 0 }}
+									</h5>
+									<p class="mb-0">
+                    <span class="text-warning text-sm font-weight-bolder">{{ stats.totalDoctorMedicalRecords ?? 0 }}</span>
+										total rekam medis
+									</p>
+								</div>
+							</div>
+							<div class="col-4 text-end">
+								<div class="icon icon-shape bg-gradient-success shadow-success text-center rounded-circle">
+									<i class="fa fa-file-text text-lg opacity-10" aria-hidden="true"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+		<div v-if="currentRole === 'staff'" class="row">
 			<div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
 				<div @click="navigateTo('data-pemilik-pasien')" class="card card-clickable">
 					<div class="card-body p-3">
@@ -101,23 +203,8 @@
 			</div>
 		</div>
 
-		<!-- <div class="row mt-4">
-			<div class="col-lg-8 mb-lg-0 mb-4">
-				<div class="card">
-          <div
-						class="position-relative bg-gradient-primary h-100 m-3 px-7 border-radius-lg d-flex flex-column justify-content-center overflow-hidden"
-						style="background-image: url('assets/images/about/K-one Animal Care Profile.jpg');
-                                background-size: cover; background-position: center;">
-						<span class="mask bg-gradient-primary opacity-6"></span>
-						<img src="assets/images/about/K-One Animal Care Logo.png"
-							class="rounded-circle position-relative mx-auto my-5 w-50 h-auto" alt="logo">
-					</div>
-        </div>
-      </div>
-    </div> -->
-
 		<!-- Invoice Statistics Row -->
-		<div class="row mt-4">
+		<div v-if="currentRole === 'staff'" class="row mt-4">
 			<div class="col-lg-12">
 				<div class="card">
 					<div class="card-header pb-0 p-3">
@@ -164,33 +251,46 @@
 		<!-- Additional Stats Row -->
 
 		<div class="row mt-4">
-			<div class="col-lg-8 mb-lg-0 mb-4">
+      <div v-if="currentRole === 'dokter'" class="col-lg-8 mb-lg-0 mb-4">
+        <div class="card">
+          <div
+            class="position-relative bg-gradient-primary h-100 m-3 px-7 border-radius-lg d-flex flex-column justify-content-center overflow-hidden"
+            style="background-image: url('assets/images/about/K-One_Animal_Care_Profile.jpg');
+                                background-size: cover; background-position: center;">
+            <span class="mask bg-gradient-primary opacity-6"></span>
+            <img src="assets/images/about/K-One Animal Care Logo.png"
+              class="rounded-circle position-relative mx-auto my-5 w-50 h-auto" alt="logo">
+          </div>
+        </div>
+      </div>
+
+			<div v-if="currentRole === 'staff'" class="col-lg-8 mb-lg-0 mb-4">
 				<div class="card">
 					<div class="card-header pb-0 p-3">
-                <div class="d-flex justify-content-between">
-                  <h6 class="mb-2">Aktivitas Terbaru</h6>
-                  <button @click="navigateTo('daftar-pembayaran')" class="btn btn-sm btn-primary">
-                    <i class="fa fa-search me-1"></i>Lihat Semua
-                  </button>
+            <div class="d-flex justify-content-between">
+              <h6 class="mb-2">Aktivitas Terbaru</h6>
+              <button @click="navigateTo('daftar-pembayaran')" class="btn btn-sm btn-primary">
+                <i class="fa fa-search me-1"></i>Lihat Semua
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-3">
+            <div class="timeline-simple mt-3 mb-3">
+              <div v-for="(invoice, index) in stats.recentInvoices" :key="invoice.id || index" class="timeline-block mb-3 cursor-pointer" @click="navigateTo('invoice.show', invoice.id)">
+                <span :class="['timeline-step', getInvoiceStatusBadge(invoice.status)]">
+                  <i :class="getInvoiceStatusIcon(invoice.status)"></i>
+                </span>
+                <div class="timeline-content">
+                  <h6 class="text-dark text-sm font-weight-bold mb-0">Invoice Terkirim</h6>
+                  <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.recipient_name }} - {{ invoice.pet_name }} - Rp {{ formatCurrency(invoice.amount) }} - Invoice #{{ invoice.invoice_number }}</p>
+                  <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.tanggal_pembayaran }}</p>
                 </div>
               </div>
-              <div class="card-body p-3">
-                <div class="timeline-simple mt-3 mb-3">
-                  <div v-for="(invoice, index) in stats.recentInvoices" :key="invoice.id || index" class="timeline-block mb-3 cursor-pointer" @click="navigateTo('invoice.show', invoice.id)">
-                    <span :class="['timeline-step', getInvoiceStatusBadge(invoice.status)]">
-                      <i :class="getInvoiceStatusIcon(invoice.status)"></i>
-                    </span>
-                    <div class="timeline-content">
-                      <h6 class="text-dark text-sm font-weight-bold mb-0">Invoice Terkirim</h6>
-                      <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.recipient_name }} - {{ invoice.pet_name }} - Rp {{ formatCurrency(invoice.amount) }} - Invoice #{{ invoice.invoice_number }}</p>
-                      <p class="text-secondary text-xs mt-1 mb-0">{{ invoice.tanggal_pembayaran }}</p>
-                    </div>
-                  </div>
-                  <div v-if="!stats.recentInvoices || stats.recentInvoices.length === 0" class="text-center text-secondary py-4">
-                    <p class="text-xs">Tidak ada invoice terbaru</p>
-                  </div>
-                </div>
+              <div v-if="!stats.recentInvoices || stats.recentInvoices.length === 0" class="text-center text-secondary py-4">
+                <p class="text-xs">Tidak ada invoice terbaru</p>
               </div>
+            </div>
+          </div>
 				</div>
 			</div>
 
@@ -236,37 +336,28 @@ const bgClasses = ['bg-gradient-info', 'bg-gradient-success', 'bg-gradient-warni
 const speciesBgClass = (index) => bgClasses[index % bgClasses.length]
 
 const routeRoleMap = {
-	'kelola-rekam-medis': 'dokter',
-	'data-pemilik-pasien': 'staff',
-	'daftar-pembayaran': 'staff',
-  'invoice.show': 'staff',
-}
-
-const switchRoleAndNavigate = (routeName, targetRole, params = null) => {
-	router.put(`/dashboard/switch-role/${targetRole}`, {}, {
-		onSuccess: () => {
-			if (params !== null) {
-				router.get(route(routeName, params))
-			} else {
-				router.get(route(routeName))
-			}
-		}
-	})
-}
+  'buat-rekam-medis': ['dokter'],
+  'kelola-rekam-medis': ['dokter', 'staff'],
+  'data-pemilik-pasien': ['staff'],
+  'daftar-pembayaran': ['staff'],
+  'invoice.show': ['staff'],
+};
 
 const navigateTo = (routeName, params = null) => {
-	const requiredRole = routeRoleMap[routeName]
-	if (requiredRole && currentRole.value !== requiredRole) {
-		switchRoleAndNavigate(routeName, requiredRole, params)
-		return
-	}
+  const requiredRoles = routeRoleMap[routeName];
 
-	if (params !== null) {
-		router.get(route(routeName, params))
-	} else {
-		router.get(route(routeName))
-	}
-}
+  // Jika ada role yang dibutuhkan dan role user tidak termasuk di dalamnya
+  if (requiredRoles && !requiredRoles.includes(currentRole.value)) {
+    return; // blok akses
+  }
+
+  if (params !== null) {
+    router.get(route(routeName, params));
+  } else {
+    router.get(route(routeName));
+  }
+};
+
 
 // Get invoice status badge class
 const getInvoiceStatusBadge = (status) => {

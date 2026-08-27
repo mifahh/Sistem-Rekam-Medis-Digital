@@ -251,7 +251,7 @@ const page = usePage();
 
 const currentStep = ref(1);
 
-const animalTypes = ref(page.props.animalTypes || []);
+const animalTypes = ref([]);
 const owners = ref([]);
 
 const ownerOptions = computed(() => {
@@ -333,6 +333,12 @@ function loadData() {
       owners.value = data
     })
     .catch(err => console.error('Error loading owners:', err))
+  fetch(route('jenis-hewan.getData'))
+    .then(res => res.json())
+    .then(data => {
+      animalTypes.value = data
+    })
+    .catch(err => console.error('Error loading animal types:', err))
 }
 
 function submitOwner() {

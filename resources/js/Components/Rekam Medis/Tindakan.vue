@@ -7,34 +7,8 @@
       label="Tambah Tindakan"
       placeholder="Cari tindakan..."
       @update:modelValue="onTindakanSelected"
-      :disabled="selectedTindakan === 'lainnya'"
     />
   </div>
-
-  <InlineAdd
-    v-if="selectedTindakan === 'lainnya'"
-    title="Tindakan Baru"
-    :is-submitting="isSubmittingInline"
-    :disable-save="!newTindakanNama.trim()"
-    @cancel="selectedTindakan = ''; newTindakanNama = ''; newTindakanHarga = 0; newTindakanDeskripsi = ''"
-    @save="createNew"
-  >
-    <div class="row">
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Nama Tindakan Baru <span class="text-danger">*</span></label>
-        <input v-model="newTindakanNama" type="text" class="form-control" placeholder="Contoh: Operasi Minor" :disabled="isSubmittingInline">
-      </div>
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Harga Dasar (Rp)</label>
-        <input v-model.number="newTindakanHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
-      </div>
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Deskripsi</label>
-        <textarea v-model="newTindakanDeskripsi" class="form-control" rows="2" placeholder="Deskripsi tindakan(Opsional)" :class="{ 'is-invalid': errors.deskripsi }" :disabled="isSubmittingInline"></textarea>
-        <small v-if="errors.deskripsi" class="text-danger d-block mt-1">{{ errors.deskripsi }}</small>
-      </div>
-    </div>
-  </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
     <div class="table-responsive">
@@ -108,7 +82,6 @@ const availableData = computed(() => {
 
 const tindakanOptions = computed(() => {
   const opts = availableData.value.map(d => ({ id: d.id, label: `${d.nama_tindakan} — Rp${formatCurrency(d.harga_dasar)}` }));
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' });
   return opts;
 });
 
@@ -130,7 +103,7 @@ function getTindakanName(id) {
 }
 
 function onTindakanSelected(val) {
-  if (val && val !== 'lainnya') {
+  if (val) {
     const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];

@@ -15,6 +15,11 @@ class MasterJenisHewan extends Model
 
     protected $fillable = [
         'nama_jenis',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     /**

@@ -172,21 +172,17 @@
                 <thead>
                   <tr class="border-bottom">
                     <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Pemeriksaan</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Subtotal</th>
+                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(item, index) in record.record_pemeriksaan_penunjang" :key="index" class="border-bottom">
                     <td class="text-sm font-weight-bold">{{ item.pemeriksaan_penunjang?.nama_pemeriksaan_penunjang || 'Unknown' }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.pemeriksaan_penunjang?.harga_dasar || 0) }}</td>
-                    <td class="text-sm">{{ item.jumlah }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah) }}</td>
+                    <td class="text-sm text-center">Rp {{ formatCurrency(item.pemeriksaan_penunjang?.harga_dasar || 0) }}</td>
                   </tr>
                   <tr>
-                    <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td><strong>Rp{{ formatCurrency(record.record_pemeriksaan_penunjang.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
+                    <td class="text-end"><strong>Total</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(record.record_pemeriksaan_penunjang.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -402,7 +398,7 @@
                   <div class="input-group">
                     <span class="input-group-text">Rp</span>
                     <input
-                      v-model.number="formFinalize.harga_jasa_dokter"
+                      v-model.number="formGenerateInvoice.harga_jasa_dokter"
                       type="number"
                       class="form-control"
                       :class="{ 'is-invalid': errors.harga_jasa_dokter }"
@@ -418,15 +414,15 @@
         </div>
       </div>
 
-      <!-- Action Finalisasi -->
+      <!-- Generate Invoice -->
       <div class="card mb-4 shadow-sm" v-if="!record.is_locked && page.props.auth.user.role === 'dokter'" >
         <div class="card-header pb-3 pt-4 px-4 bg-light">
-          <h5 class="mb-0 text-dark">Finalisasi Rekam Medis</h5>
+          <h5 class="mb-0 text-dark">Generate Invoice</h5>
         </div>
         <div class="card-body px-4 pb-4 bg-light">
           <SearchableText
-            id="select-penerima"
-            v-model="formFinalize.nama_penerima"
+            id="select-penerima-invoice"
+            v-model="formGenerateInvoice.nama_penerima"
             :options="pemilikOptions"
             label="Nama Penerima"
             placeholder="Cari atau ketik nama penerima..."
@@ -437,7 +433,7 @@
 
           <label class="form-label">Alamat</label>
           <textarea
-            v-model="formFinalize.alamat"
+            v-model="formGenerateInvoice.alamat"
             class="form-control"
             :class="{ 'is-invalid': errors.alamat }"
             rows="2"
@@ -447,7 +443,7 @@
 
           <label class="form-label">Nomor Telepon</label>
           <input
-            v-model="formFinalize.nomor_telepon"
+            v-model="formGenerateInvoice.nomor_telepon"
             type="text"
             class="form-control"
             :class="{ 'is-invalid': errors.nomor_telepon }"
@@ -455,6 +451,18 @@
           >
           <div v-if="errors.nomor_telepon" class="invalid-feedback d-block mt-1">{{ errors.nomor_telepon }}</div>
 
+          <button class="btn btn-warning w-100 mt-3" @click="submitGenerateInvoice" :disabled="isSubmitting || isAnyEditing">
+            <i class="fa fa-file-invoice-dollar me-2"></i> Buat Tagihan
+          </button>
+        </div>
+      </div>
+
+      <!-- Finalisasi Rekam Medis -->
+      <div class="card mb-4 shadow-sm" v-if="!record.is_locked && page.props.auth.user.role === 'dokter'" >
+        <div class="card-header pb-3 pt-4 px-4 bg-light">
+          <h5 class="mb-0 text-dark">Finalisasi Rekam Medis</h5>
+        </div>
+        <div class="card-body px-4 pb-4 bg-light">
           <label class="form-label">Catatan / Kesimpulan Tambahan <span class="text-danger">*</span></label>
           <textarea v-model="formFinalize.catatan" class="form-control mb-2" rows="4"
                     placeholder="Masukkan catatan akhir untuk pasien"
@@ -462,7 +470,7 @@
           <div class="invalid-feedback d-block mb-3" v-if="errors.catatan">{{ errors.catatan }}</div>
 
           <button class="btn btn-primary w-100 mb-1" @click="showFinalizeModal = true" :disabled="isSubmitting || isAnyEditing">
-            <i class="fa fa-lock me-2"></i> Finalisasi & Buat Tagihan
+            <i class="fa fa-lock me-2"></i> Finalisasi
           </button>
           <button class="btn btn-danger w-100 mb-0" @click="showDeleteModal = true" :disabled="isSubmitting">
             <i class="fa fa-trash me-2"></i> Hapus Rekam Medis
@@ -510,11 +518,11 @@
       </div>
       <p class="text-center">
           Apakah Anda yakin ingin memfinalisasi rekam medis ini?<br><br>
-          <strong>Rekam medis yang sudah difinalisasi tidak dapat diubah lagi dan tagihan akan otomatis terbuat.</strong>
+          <strong>Rekam medis yang sudah difinalisasi tidak dapat diubah lagi.</strong>
       </p>
   </Modal>
 
-  <!-- Modal Hapus -->
+
   <Modal
       :show="showDeleteModal"
       title="Hapus Rekam Medis"
@@ -590,6 +598,13 @@ const formStep4 = reactive({ diagnosa: [] })
 const formStep5 = reactive({ tindakan: [] })
 const formStep6 = reactive({ resep: [] })
 const formFinalize = reactive({ catatan: props.record.catatan || '' })
+const formGenerateInvoice = reactive({
+  pemilik_id: props.record.hewan?.pemilik?.id || null,
+  nama_penerima: props.record.hewan?.pemilik?.nama_lengkap || '',
+  alamat: props.record.hewan?.pemilik?.alamat || '',
+  nomor_telepon: props.record.hewan?.pemilik?.nomor_telepon || '',
+  harga_jasa_dokter: 0,
+})
 
 // Master data
 const masterPemeriksaanFisik = ref([])
@@ -621,9 +636,10 @@ function onPemilikSelected(val) {
   if (val) {
     const pemilik = masterPemilik.value.find(p => p.nama_lengkap === val);
     if (pemilik) {
-      formFinalize.nama_penerima = pemilik.nama_lengkap;
-      formFinalize.nomor_telepon = pemilik.nomor_telepon;
-      formFinalize.alamat = pemilik.alamat;
+      formGenerateInvoice.nama_penerima = pemilik.nama_lengkap;
+      formGenerateInvoice.nomor_telepon = pemilik.nomor_telepon;
+      formGenerateInvoice.alamat = pemilik.alamat;
+      formGenerateInvoice.pemilik_id = pemilik.id;
     }
   }
 }
@@ -807,12 +823,7 @@ function submitFinalize() {
     clearErrors(errors);
 
     apiRequest(route('rekam-medis.finalize', props.record.id), 'POST', {
-        pemilik_id: formFinalize.pemilik_id,
         catatan: formFinalize.catatan,
-        harga_jasa_dokter: formFinalize.harga_jasa_dokter,
-        nama_penerima: formFinalize.nama_penerima,
-        alamat: formFinalize.alamat,
-        nomor_telepon: formFinalize.nomor_telepon,
     }).then(data => {
        isSubmitting.value = false;
        showFinalizeModal.value = false;
@@ -828,6 +839,34 @@ function submitFinalize() {
     }).catch(err => {
        isSubmitting.value = false;
        showFinalizeModal.value = false;
+       addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
+    });
+}
+
+function submitGenerateInvoice() {
+    isSubmitting.value = true;
+    clearErrors(errors);
+
+    apiRequest(route('rekam-medis.generateInvoice', props.record.id), 'POST', {
+        pemilik_id: formGenerateInvoice.pemilik_id,
+        catatan: formGenerateInvoice.catatan,
+        harga_jasa_dokter: formGenerateInvoice.harga_jasa_dokter,
+        nama_penerima: formGenerateInvoice.nama_penerima,
+        alamat: formGenerateInvoice.alamat,
+        nomor_telepon: formGenerateInvoice.nomor_telepon,
+    }).then(data => {
+       isSubmitting.value = false;
+       if (data.success) {
+           addNotification('success', data.message);
+           refreshData();
+       } else if (data.errors) {
+           Object.assign(errors, flattenErrors(data.errors));
+           addNotification('danger', 'Periksa kembali data invoice');
+       } else {
+           addNotification('danger', data.message || 'Gagal generate invoice.');
+       }
+    }).catch(err => {
+       isSubmitting.value = false;
        addNotification('danger', err?.message || 'Terjadi kesalahan sistem');
     });
 }
@@ -855,10 +894,10 @@ function submitDelete() {
 // --- Master Data Setup ---
 function loadData() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
-  fetch(route('pemeriksaan-penunjang.getAllData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
-  fetch(route('tindakan.getAllData')).then(r => r.json()).then(d => { masterTindakan.value = d })
-  fetch(route('obat.getAllData')).then(r => r.json()).then(d => { masterObat.value = d })
+  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
   fetch(route('pemilik.getData')).then(r => r.json()).then(d => { masterPemilik.value = d; })
   fetch(route('user.getDokterData')).then(r => r.json()).then(d => { dokter.value = d });
 }
@@ -867,16 +906,16 @@ function refreshMasterPemeriksaanFisik() {
   fetch(route('pemeriksaan-fisik.getData')).then(r => r.json()).then(d => { masterPemeriksaanFisik.value = d })
 }
 function refreshMasterPemeriksaanPenunjang() {
-  fetch(route('pemeriksaan-penunjang.getAllData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
+  fetch(route('pemeriksaan-penunjang.getData')).then(r => r.json()).then(d => { masterPemeriksaanPenunjang.value = d })
 }
 function refreshMasterDiagnosa() {
   fetch(route('diagnosa.getData')).then(r => r.json()).then(d => { masterDiagnosa.value = d })
 }
 function refreshMasterTindakan() {
-  fetch(route('tindakan.getAllData')).then(r => r.json()).then(d => { masterTindakan.value = d })
+  fetch(route('tindakan.getData')).then(r => r.json()).then(d => { masterTindakan.value = d })
 }
 function refreshMasterObat() {
-  fetch(route('obat.getAllData')).then(r => r.json()).then(d => { masterObat.value = d })
+  fetch(route('obat.getData')).then(r => r.json()).then(d => { masterObat.value = d })
 }
 
 function goBack() {
@@ -921,11 +960,11 @@ function getTotalPemeriksaanPenunjang() {
 }
 
 function getTotalJasaDokter() {
-  return formFinalize.harga_jasa_dokter || 0;
+  return formGenerateInvoice.harga_jasa_dokter || 0;
 }
 
 function getTotalKeseluruhan() {
-  return getTotalTindakan() + getTotalObat() + getTotalPemeriksaanPenunjang() + (formFinalize.harga_jasa_dokter || 0);
+  return getTotalTindakan() + getTotalObat() + getTotalPemeriksaanPenunjang() + (formGenerateInvoice.harga_jasa_dokter || 0);
 }
 
 </script>

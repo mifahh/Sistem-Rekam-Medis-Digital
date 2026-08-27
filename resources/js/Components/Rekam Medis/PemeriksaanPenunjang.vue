@@ -2,45 +2,14 @@
   <div class="mb-3">
     <div class="alert alert-info mb-3">
       <i class="fa fa-info-circle me-2"></i>
-      <strong>Catatan:</strong> Pemeriksaan Penunjang bersifat opsional dan akan disimpan sebagai lampiran terpisah dari dokumen Rekam Medis.
+      <strong>Catatan:</strong> Pemeriksaan Penunjang bersifat opsional dan akan disimpan sebagai lampiran terpisah dari
+      dokumen Rekam Medis.
     </div>
 
-    <SearchableSelect
-      id="select-pempenunjang"
-      v-model="selectedPemPenunjang"
-      :options="pemPenunjangOptions"
-      label="Tambah Pemeriksaan Penunjang"
-      placeholder="Cari pemeriksaan penunjang..."
-      @update:modelValue="onPemPenunjangSelected"
-      :disabled="selectedPemPenunjang === 'lainnya'"
-    />
+    <SearchableSelect id="select-pempenunjang" v-model="selectedPemPenunjang" :options="pemPenunjangOptions"
+      label="Tambah Pemeriksaan Penunjang" placeholder="Cari pemeriksaan penunjang..."
+      @update:modelValue="onPemPenunjangSelected" />
   </div>
-
-  <InlineAdd
-    v-if="selectedPemPenunjang === 'lainnya'"
-    title="Pemeriksaan Penunjang Baru"
-    :is-submitting="isSubmittingInline"
-    :disable-save="!newPemPenunjangName.trim()"
-    @cancel="selectedPemPenunjang = ''; newPemPenunjangName = ''; newPemPenunjangHarga = 0; newPemPenunjangDeskripsi = ''"
-    @save="createNew"
-  >
-  <div class="row">
-    <div class="col-md-4">
-      <label class="form-label">Nama Pemeriksaan Penunjang Baru <span class="text-danger">*</span></label>
-      <input v-model="newPemPenunjangName" type="text" class="form-control" placeholder="Contoh: Rontgen, USG, Darah Lengkap" :class="{ 'is-invalid': errors.nama_pemeriksaan_penunjang }" :disabled="isSubmittingInline">
-      <small v-if="errors.nama_pemeriksaan_penunjang" class="text-danger d-block mt-1">{{ errors.nama_pemeriksaan_penunjang }}</small>
-    </div>
-    <div class="col-md-4">
-      <label class="form-label">Harga Dasar (Rp)</label>
-      <input v-model.number="newPemPenunjangHarga" type="number" class="form-control" placeholder="0" :disabled="isSubmittingInline">
-    </div>
-    <div class="col-md-4">
-      <label class="form-label">Deskripsi</label>
-      <textarea v-model="newPemPenunjangDeskripsi" class="form-control" rows="2" placeholder="Deskripsi pemeriksaan penunjang (Opsional)" :class="{ 'is-invalid': errors.deskripsi }" :disabled="isSubmittingInline"></textarea>
-      <small v-if="errors.deskripsi" class="text-danger d-block mt-1">{{ errors.deskripsi }}</small>
-    </div>
-  </div>
-  </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
     <div class="table-responsive mb-3">
@@ -48,21 +17,14 @@
         <thead>
           <tr>
             <th>Pemeriksaan</th>
-            <th>Harga</th>
-            <th style="width: 100px;">Jumlah</th>
-            <th class="text-center">Subtotal</th>
+            <th class="text-center">Harga</th>
             <th style="width: 100px;"></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(item, index) in modelValue" :key="index">
-            <td>{{ getPemPenunjangName(item.pemeriksaan_penunjang_id) }}</td>
-            <td>Rp{{ formatCurrency(getHarga(item)) }}</td>
-            <td>
-              <input v-model.number="item.jumlah" type="number" min="1" class="form-control form-control-sm"
-                :class="{ 'is-invalid': errors['pemeriksaan_penunjang.' + index + '.jumlah'] }">
-            </td>
-            <td class="text-center"><strong>Rp{{ formatCurrency(getSubtotal(item)) }}</strong></td>
+            <td colspan="1">{{ getPemPenunjangName(item.pemeriksaan_penunjang_id) }}</td>
+            <td class="text-center">Rp{{ formatCurrency(getHarga(item)) }}</td>
             <td>
               <button class="btn btn-sm btn-outline-danger" @click="removeItem(index)">
                 <i class="fa fa-times"></i>
@@ -70,7 +32,7 @@
             </td>
           </tr>
           <tr>
-            <td colspan="3" class="text-end"><strong>Total</strong></td>
+            <td class="text-end"><strong>Total</strong></td>
             <td class="text-center"><strong>Rp{{ formatCurrency(getTotal()) }}</strong></td>
             <td></td>
           </tr>
@@ -83,19 +45,16 @@
       <div v-for="(item, index) in modelValue" :key="`detail-${index}`" class="card mb-3">
         <div class="card-body p-3">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <strong>{{ getPemPenunjangName(item.pemeriksaan_penunjang_id) }} - Detail & File <i class="fa fa-file-medical"></i></strong>
+            <strong>{{ getPemPenunjangName(item.pemeriksaan_penunjang_id) }} - Detail & File <i
+                class="fa fa-file-medical"></i></strong>
           </div>
 
           <!-- Keterangan -->
           <div class="mb-3">
             <label class="form-label text-sm">Keterangan</label>
-            <textarea
-              v-model="item.keterangan"
-              class="form-control form-control-sm"
-              rows="2"
+            <textarea v-model="item.keterangan" class="form-control form-control-sm" rows="2"
               placeholder="Keterangan pemeriksaan penunjang"
-              :class="{ 'is-invalid': errors['pemeriksaan_penunjang.' + index + '.keterangan'] }"
-            ></textarea>
+              :class="{ 'is-invalid': errors['pemeriksaan_penunjang.' + index + '.keterangan'] }"></textarea>
             <small v-if="errors['pemeriksaan_penunjang.' + index + '.keterangan']" class="text-danger">
               {{ errors['pemeriksaan_penunjang.' + index + '.keterangan'] }}
             </small>
@@ -109,21 +68,16 @@
             <div class="mb-2">
               <small class="text-secondary">Format: PDF, Word, Gambar (Max 10MB per file)</small>
             </div>
-            <input
-              type="file"
-              class="form-control form-control-sm"
-              @change="(e) => handleFileSelected(e, index)"
-              :disabled="isUploadingFile[index]"
-              accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.gif"
-              multiple
-            />
+            <input type="file" class="form-control form-control-sm" @change="(e) => handleFileSelected(e, index)"
+              :disabled="isUploadingFile[index]" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.gif" multiple />
           </div>
 
           <!-- Uploaded Files List -->
           <div v-if="item.files && item.files.length > 0" class="mt-3">
             <small class="text-secondary d-block mb-2"><strong>File yang Diunggah:</strong></small>
             <div class="list-group list-group-sm">
-              <div v-for="(file, fileIndex) in item.files" :key="fileIndex" class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center">
+              <div v-for="(file, fileIndex) in item.files" :key="fileIndex"
+                class="list-group-item px-2 py-2 d-flex justify-content-between align-items-center">
                 <div class="text-sm flex-grow-1 text-truncate" style="max-width: 70%;">
                   <i :class="getFileIcon(file.extension)" class="me-2"></i>
                   <span>
@@ -132,11 +86,8 @@
                   <small class="text-secondary ms-2">({{ formatFileSize(file.ukuran_file) }})</small>
                   <span v-if="file.id && !file.file" class="badge bg-info ms-2">File tersimpan</span>
                 </div>
-                <button
-                  class="btn btn-sm btn-outline-danger ms-2"
-                  @click="removeFile(index, fileIndex)"
-                  :disabled="isUploadingFile[index]"
-                >
+                <button class="btn btn-sm btn-outline-danger ms-2" @click="removeFile(index, fileIndex)"
+                  :disabled="isUploadingFile[index]">
                   <i :class="'fa fa-trash'"></i>
                 </button>
               </div>
@@ -179,13 +130,11 @@ const isSubmittingInline = ref(false);
 const isUploadingFile = ref({});
 
 const availableData = computed(() => {
-  const usedIds = props.modelValue.map(i => i.pemeriksaan_penunjang_id);
-  return props.masterData.filter(d => d.is_active && !hasUsedId(usedIds, d.id));
+  return props.masterData.filter(d => d.is_active);
 });
 
 const pemPenunjangOptions = computed(() => {
   const opts = availableData.value.map(d => ({ id: d.id, label: `${d.nama_pemeriksaan_penunjang} — Rp${formatCurrency(d.harga_dasar)}` }));
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' });
   return opts;
 });
 
@@ -207,7 +156,7 @@ function getTotal() {
 }
 
 function onPemPenunjangSelected(val) {
-  if (val && val !== 'lainnya') {
+  if (val) {
     const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];
@@ -307,22 +256,22 @@ function removeFile(itemIndex, fileIndex) {
     // Jika file sudah tersimpan di database (punya id), lakukan request ke server untuk hapus
     if (file.id) {
       return axios.delete(route('pemeriksaan-penunjang.deleteFilePenunjang', file.id))
-      .then(response => {
-        const data = response.data
-        if (data.success) {
-          item.files.splice(fileIndex, 1);
-          const list = [...props.modelValue];
-          list[itemIndex] = { ...item };
-          emit('update:modelValue', list);
-          addNotification('success', data.message)
-        } else {
-          addNotification('danger', data.message || 'Gagal menyimpan')
-        }
-      })
-      .catch(error => {
+        .then(response => {
+          const data = response.data
+          if (data.success) {
+            item.files.splice(fileIndex, 1);
+            const list = [...props.modelValue];
+            list[itemIndex] = { ...item };
+            emit('update:modelValue', list);
+            addNotification('success', data.message)
+          } else {
+            addNotification('danger', data.message || 'Gagal menyimpan')
+          }
+        })
+        .catch(error => {
           console.log(error.response?.data);
           addNotification('danger', error.response?.data?.message || 'Gagal menyimpan')
-      })
+        })
     } else {
       // Jika file baru (belum save), langsung hapus dari array
       item.files.splice(fileIndex, 1);

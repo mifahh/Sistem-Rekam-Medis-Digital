@@ -7,60 +7,8 @@
       label="Tambah Obat"
       placeholder="Cari obat..."
       @update:modelValue="onObatSelected"
-      :disabled="selectedObat === 'lainnya'"
     />
   </div>
-
-  <InlineAdd
-    v-if="selectedObat === 'lainnya'"
-    title="Obat Baru"
-    :is-submitting="isSubmittingInline"
-    :disable-save="!newObatNama.trim() || !newObatSatuan.trim()"
-    @cancel="selectedObat = ''; newObatNama = ''; newObatSatuan = ''; newObatHarga = 0; newObatStok = 0; newObatTanggalExpired = ''"
-    @save="createNew"
-  >
-    <div class="row">
-        <div class="col-md-6 mb-3">
-          <label class="form-label">Nama Obat Baru <span class="text-danger">*</span></label>
-          <input
-            v-model="newObatNama"
-            type="text"
-            class="form-control"
-            :class="{ 'is-invalid': errors.nama_obat }"
-            placeholder="Contoh: Amoxicillin"
-            :disabled="isSubmittingInline"
-          >
-          <small v-if="errors.nama_obat" class="text-danger d-block mt-1">{{ errors.nama_obat }}</small>
-        </div>
-        <div class="col-md-6 mb-3">
-          <label class="form-label">Satuan <span class="text-danger">*</span></label>
-          <input
-            v-model="newObatSatuan"
-            type="text"
-            class="form-control"
-            :class="{ 'is-invalid': errors.satuan }"
-            placeholder="Contoh: Tablet, Botol, Tube"
-            :disabled="isSubmittingInline"
-          >
-          <small v-if="errors.satuan" class="text-danger d-block mt-1">{{ errors.satuan }}</small>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label class="form-label">Harga per Satuan (Rp) <span class="text-danger">*</span></label>
-          <input
-            v-model.number="newObatHarga"
-            type="number"
-            class="form-control"
-            :class="{ 'is-invalid': errors.harga_satuan }"
-            placeholder="Contoh: 5000"
-            min="0"
-            :disabled="isSubmittingInline"
-          >
-          <small v-if="errors.harga_satuan" class="text-danger d-block mt-1">{{ errors.harga_satuan }}</small>
-        </div>
-      </div>
-  </InlineAdd>
 
   <div v-if="modelValue.length > 0" class="mt-3">
     <div class="table-responsive">
@@ -137,7 +85,6 @@ const availableData = computed(() => {
 
 const obatOptions = computed(() => {
   const opts = availableData.value.map(d => ({ id: d.id, label: `${d.nama_obat} (${d.satuan}) — Rp${formatCurrency(d.harga_satuan)}` }));
-  opts.push({ id: 'lainnya', label: '+ Tambah Baru' });
   return opts;
 });
 
@@ -159,7 +106,7 @@ function getObatName(id) {
 }
 
 function onObatSelected(val) {
-  if (val && val !== 'lainnya') {
+  if (val) {
     const master = findMasterItem(props.masterData, val);
     if (master) {
       const list = [...props.modelValue];
