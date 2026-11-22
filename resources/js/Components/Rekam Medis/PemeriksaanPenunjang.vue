@@ -143,7 +143,7 @@ import SearchableSelect from '@/Components/SearchableSelect.vue';
 import InlineAdd from '@/Components/InlineAdd.vue';
 import { formatCurrency } from '@/helpers/stringHelper';
 import { calculateHargaItem, calculateSubtotalItem, calculateTotalItems, createNewPemeriksaanPenunjangApi } from '@/helpers/rekamMedisHelper';
-import { findMasterItem, hasUsedId, normalizeId } from '@/helpers/idHelper';
+import { findMasterItem, normalizeId } from '@/helpers/idHelper';
 
 const props = defineProps({
   modelValue: { type: Array, required: true },
@@ -162,8 +162,7 @@ const isSubmittingInline = ref(false);
 const isUploadingFile = ref({});
 
 const availableData = computed(() => {
-  const usedIds = props.modelValue.map(i => i.pemeriksaan_penunjang_id);
-  return props.masterData.filter(d => d.is_active && !hasUsedId(usedIds, d.id));
+  return props.masterData.filter(d => d.is_active);
 });
 
 const pemPenunjangOptions = computed(() => {
