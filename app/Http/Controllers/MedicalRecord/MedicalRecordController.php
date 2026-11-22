@@ -338,7 +338,6 @@ class MedicalRecordController extends Controller
             'rekam_medis_id' => 'required|exists:rekam_medis,id',
             'pemeriksaan_penunjang' => 'nullable|array',
             'pemeriksaan_penunjang.*.pemeriksaan_penunjang_id' => 'required|exists:master_pemeriksaan_penunjang,id',
-            'pemeriksaan_penunjang.*.jumlah' => 'required|numeric|min:1',
             'pemeriksaan_penunjang.*.keterangan' => 'nullable|string|max:500',
             'pemeriksaan_penunjang.*.files' => 'nullable|array',
             'pemeriksaan_penunjang.*.files.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png,gif|max:10240',
@@ -372,7 +371,6 @@ class MedicalRecordController extends Controller
             $recordPenunjang = RecordPemeriksaanPenunjang::create([
                 'rekam_medis_id' => $rekamMedis->id,
                 'pemeriksaan_penunjang_id' => $item['pemeriksaan_penunjang_id'],
-                'jumlah' => $item['jumlah'],
                 'keterangan' => $item['keterangan'] ?? null,
             ]);
 
@@ -690,7 +688,7 @@ class MedicalRecordController extends Controller
     }
 
     /**
-     * Finalize the medical record and generate an invoice.
+     * Finalize the medical record and generate invoice together.
      */
     public function finalize(Request $request, $id)
     {
@@ -704,6 +702,7 @@ class MedicalRecordController extends Controller
         ];
 
         $validated = $request->validate([
+            'pemilik_id' => 'required|exists:pemilik,id',
             'catatan' => 'required|string',
             'harga_jasa_dokter' => 'required|numeric|min:0',
             'nama_penerima' => 'required|string|max:255',
@@ -718,7 +717,7 @@ class MedicalRecordController extends Controller
                     'recordTindakan.tindakan',
                     'recordPemeriksaanPenunjang.pemeriksaanPenunjang',
                     'recordPemeriksaanPenunjang.filesPenunjang',
-                    'recordResep.obat'
+                    'recordResep.obat',
                 ])->where('is_locked', false)->findOrFail($id);
 
                 $rekamMedis->update([
@@ -728,26 +727,25 @@ class MedicalRecordController extends Controller
                     'finalized_at' => now(),
                 ]);
 
-                // Calculate total from tindakan, pemeriksaan penunjang, and resep
-                $totalTindakan = $rekamMedis->recordTindakan->sum(function($item) {
+                // Generate invoice together with finalisasi
+                $totalTindakan = $rekamMedis->recordTindakan->sum(function ($item) {
                     return $item->subtotal ?? ($item->tindakan->harga_dasar * $item->jumlah);
                 });
-                $totalPemeriksaanPenunjang = $rekamMedis->recordPemeriksaanPenunjang->sum(function($item) {
-                    return $item->pemeriksaanPenunjang->harga_dasar ?? 0;
+                $totalPemeriksaanPenunjang = $rekamMedis->recordPemeriksaanPenunjang->sum(function ($item) {
+                    return ($item->pemeriksaanPenunjang->harga_dasar ?? 0) * ($item->jumlah ?? 1);
                 });
-                $totalResep = $rekamMedis->recordResep->sum(function($item) {
+                $totalResep = $rekamMedis->recordResep->sum(function ($item) {
                     return $item->subtotal ?? ($item->obat->harga_satuan * $item->jumlah);
                 });
                 $jumlahTotal = $totalTindakan + $totalPemeriksaanPenunjang + $totalResep + $validated['harga_jasa_dokter'];
 
-                // Create Tagihan / Invoice
                 $invoice = Invoice::create([
                     'invoice_number' => InvoiceHelper::generateInvoiceNumber(),
-                    'pemilik_id' => $rekamMedis->hewan->pemilik->id,
-                    'nama_penerima' =>  $validated['nama_penerima'] ?? $rekamMedis->hewan->pemilik->nama_lengkap,
+                    'pemilik_id' => $validated['pemilik_id'],
+                    'nama_penerima' => $validated['nama_penerima'],
                     'hewan_id' => $rekamMedis->hewan->id,
-                    'alamat' => $validated['alamat'] ?? $rekamMedis->hewan->pemilik->alamat,
-                    'nomor_telepon' => $validated['nomor_telepon'] ?? $rekamMedis->hewan->pemilik->nomor_telepon,
+                    'alamat' => $validated['alamat'],
+                    'nomor_telepon' => $validated['nomor_telepon'],
                     'harga_jasa_dokter' => $validated['harga_jasa_dokter'],
                     'jumlah_total' => $jumlahTotal,
                     'status' => 'Belum Bayar',
@@ -755,7 +753,6 @@ class MedicalRecordController extends Controller
                     'metode_pembayaran' => null,
                 ]);
 
-                // Create Invoice Items from Tindakan
                 foreach ($rekamMedis->recordTindakan as $tindakan) {
                     $price = $tindakan->tindakan->harga_dasar;
                     InvoiceItem::create([
@@ -767,19 +764,17 @@ class MedicalRecordController extends Controller
                     ]);
                 }
 
-                // Create Invoice Items from Pemeriksaan Penunjang
                 foreach ($rekamMedis->recordPemeriksaanPenunjang as $penunjang) {
                     $price = $penunjang->pemeriksaanPenunjang->harga_dasar;
                     InvoiceItem::create([
                         'invoice_id' => $invoice->id,
                         'item_name' => 'pemeriksaan_' . $penunjang->pemeriksaanPenunjang->nama_pemeriksaan_penunjang,
                         'price_at_that_time' => $price,
-                        'qty' => $penunjang->jumlah,
-                        'subtotal' => $price * $penunjang->jumlah,
+                        'qty' => $penunjang->jumlah ?? 1,
+                        'subtotal' => $price * ($penunjang->jumlah ?? 1),
                     ]);
                 }
 
-                // Create Invoice Items from Obat/Resep
                 foreach ($rekamMedis->recordResep as $resep) {
                     $price = $resep->obat->harga_satuan;
                     InvoiceItem::create([

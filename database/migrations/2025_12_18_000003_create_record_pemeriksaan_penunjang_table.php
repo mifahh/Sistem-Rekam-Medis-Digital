@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('rekam_medis_id');
             $table->unsignedBigInteger('pemeriksaan_penunjang_id');
-            $table->integer('jumlah')->default(1)->unsigned();
             $table->string('keterangan')->nullable();
             $table->timestamps();
 

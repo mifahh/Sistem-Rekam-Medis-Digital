@@ -203,7 +203,7 @@ const selectedAnimal = ref(null)
 // Data
 const owners = ref([])
 const animals = ref([])
-const animalTypes = ref(page.props.animalTypes || [])
+const animalTypes = ref([])
 
 // Forms
 const ownerForm = reactive({
@@ -243,7 +243,7 @@ const newSpeciesForm = reactive({
 
 // Computed
 const ownerOptions = computed(() => {
-  return owners.value.map(owner => ({
+  return owners.value.filter(owner => owner.is_active).map(owner => ({
     id: owner.id,
     label: owner.nama_lengkap
   }))
@@ -379,6 +379,13 @@ function loadData() {
       animals.value = data
     })
     .catch(err => console.error('Error loading animals:', err))
+
+  fetch(route('jenis-hewan.getData'))
+    .then(res => res.json())
+    .then(data => {
+      animalTypes.value = data
+    })
+    .catch(err => console.error('Error loading animal types:', err))
 }
 
 function attachTableListeners() {

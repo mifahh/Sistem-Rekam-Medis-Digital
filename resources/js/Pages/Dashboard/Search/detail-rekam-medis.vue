@@ -172,21 +172,17 @@
                 <thead>
                   <tr class="border-bottom">
                     <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Pemeriksaan</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Jumlah</th>
-                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder">Subtotal</th>
+                    <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder">Harga</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(item, index) in record.record_pemeriksaan_penunjang" :key="index" class="border-bottom">
                     <td class="text-sm font-weight-bold">{{ item.pemeriksaan_penunjang?.nama_pemeriksaan_penunjang || 'Unknown' }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency(item.pemeriksaan_penunjang?.harga_dasar || 0) }}</td>
-                    <td class="text-sm">{{ item.jumlah }}</td>
-                    <td class="text-sm">Rp {{ formatCurrency((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah) }}</td>
+                    <td class="text-sm text-center">Rp {{ formatCurrency(item.pemeriksaan_penunjang?.harga_dasar || 0) }}</td>
                   </tr>
                   <tr>
-                    <td colspan="3" class="text-end"><strong>Total</strong></td>
-                    <td><strong>Rp{{ formatCurrency(record.record_pemeriksaan_penunjang.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
+                    <td class="text-end"><strong>Total</strong></td>
+                    <td class="text-center"><strong>Rp{{ formatCurrency(record.record_pemeriksaan_penunjang.reduce((acc, item) => parseFloat(acc) + parseFloat((item.pemeriksaan_penunjang?.harga_dasar || 0) * item.jumlah ?? 0), 0)) }}</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -514,7 +510,7 @@
       </p>
   </Modal>
 
-  <!-- Modal Hapus -->
+
   <Modal
       :show="showDeleteModal"
       title="Hapus Rekam Medis"
@@ -589,7 +585,14 @@ const formStep3 = reactive({ pemeriksaan_penunjang: [] })
 const formStep4 = reactive({ diagnosa: [] })
 const formStep5 = reactive({ tindakan: [] })
 const formStep6 = reactive({ resep: [] })
-const formFinalize = reactive({ catatan: props.record.catatan || '' })
+const formFinalize = reactive({
+  catatan: props.record.catatan || '',
+  pemilik_id: props.record.hewan?.pemilik?.id || null,
+  nama_penerima: props.record.hewan?.pemilik?.nama_lengkap || '',
+  alamat: props.record.hewan?.pemilik?.alamat || '',
+  nomor_telepon: props.record.hewan?.pemilik?.nomor_telepon || '',
+  harga_jasa_dokter: 0,
+})
 
 // Master data
 const masterPemeriksaanFisik = ref([])
@@ -624,6 +627,7 @@ function onPemilikSelected(val) {
       formFinalize.nama_penerima = pemilik.nama_lengkap;
       formFinalize.nomor_telepon = pemilik.nomor_telepon;
       formFinalize.alamat = pemilik.alamat;
+      formFinalize.pemilik_id = pemilik.id;
     }
   }
 }

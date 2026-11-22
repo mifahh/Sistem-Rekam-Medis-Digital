@@ -15,39 +15,6 @@
         </div> -->
     <div class="collapse sidestbar-collapse  w-auto mt-1" id="sidenavbar-collapse-main">
       <ul class="sidestbar-nav">
-        <!-- Ganti Role (hidden for super_admin) -->
-        <li v-if="currentRole !== 'super_admin'" class="nav-item has-treeview">
-          <a class="nav-link" href="#" @click.prevent="toggleMenu('changeRole')" style="cursor: pointer;">
-            <div
-              class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
-              <i class="fa fa-exchange text-primary text-sm opacity-10"></i>
-            </div>
-            <span class="nav-link-text ms-1">Ganti Role</span>
-            <i class="fa" :class="expandedMenus.changeRole ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
-          </a>
-
-          <ul class="nav nav-treeview" v-show="expandedMenus.changeRole">
-            <li class="nav-item">
-              <a href="#" @click="switchRole('staff')" class="nav-link" :class="{ active: currentRole === 'staff' }" style="cursor: pointer;">
-                <div
-                  class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
-                  <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
-                </div>
-                <span class="nav-link-text ms-1">Staff</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="#" @click="switchRole('dokter')" class="nav-link" :class="{ active: currentRole === 'dokter' }" style="cursor: pointer;">
-                <div
-                  class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
-                  <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
-                </div>
-                <span class="nav-link-text ms-1">Dokter</span>
-              </a>
-            </li>
-          </ul>
-        </li>
-
         <!-- Dashboard -->
         <hr class="horizontal dark mb-0">
 
@@ -73,6 +40,38 @@
           </Link>
         </li>
 
+        <!-- Ganti Role (hidden for super_admin) -->
+        <li v-if="currentRole !== 'super_admin'" class="nav-item has-treeview">
+          <a class="nav-link" href="#" @click.prevent="toggleMenu('changeRole')" style="cursor: pointer;">
+            <div
+              class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+              <i class="fa fa-exchange text-primary text-sm opacity-10"></i>
+            </div>
+            <span class="nav-link-text ms-1">Ganti Role</span>
+            <i class="fa" :class="expandedMenus.changeRole ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
+          </a>
+          <ul class="nav nav-treeview" v-show="expandedMenus.changeRole">
+            <li class="nav-item">
+              <a href="#" @click="switchRole('staff')" class="nav-link" :class="{ active: currentRole === 'staff' }" style="cursor: pointer;">
+                <div
+                  class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                  <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
+                </div>
+                <span class="nav-link-text ms-1">Staff</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" @click="switchRole('dokter')" class="nav-link" :class="{ active: currentRole === 'dokter' }" style="cursor: pointer;">
+                <div
+                  class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                  <i class="fa fa-circle-o text-primary text-sm opacity-10"></i>
+                </div>
+                <span class="nav-link-text ms-1">Dokter</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
         <hr v-if="currentRole !== 'super_admin'" class="horizontal dark mt-0">
 
         <!-- Menu untuk STAFF -->
@@ -87,7 +86,7 @@
               <span class="nav-link-text ms-1">Data Management</span>
               <i class="fa" :class="expandedMenus.dataManagement ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
             </a>
-            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi' || page.url === '/data-pemeriksaan-penunjang'">
+            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi' || page.url === '/data-pemeriksaan-penunjang' || page.url === '/data-jenis-hewan'">
               <li class="nav-item">
                 <Link class="nav-link" :href="route('data-pemilik-pasien')" :class="{ active: page.url === '/data-pemilik-pasien' }">
                   <div
@@ -113,6 +112,15 @@
                     <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
                   </div>
                   <span class="nav-link-text ms-1">Data Pemeriksaan Penunjang</span>
+                </Link>
+              </li>
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('data-jenis-hewan')" :class="{ active: page.url === '/data-jenis-hewan' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Data Jenis Hewan</span>
                 </Link>
               </li>
             </ul>
@@ -209,6 +217,47 @@
               </div>
               <span class="nav-link-text ms-1">Kelola Akun</span>
             </Link>
+          </li>
+
+          <!-- Data Management (Staff) -->
+          <li class="nav-item has-treeview">
+            <a class="nav-link" href="#" @click.prevent="toggleMenu('dataManagement')" style="cursor: pointer;">
+              <div
+                class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                <i class="fa fa-folder text-warning text-sm opacity-10"></i>
+              </div>
+              <span class="nav-link-text ms-1">Data Management</span>
+              <i class="fa" :class="expandedMenus.dataManagement ? 'fa-chevron-down' : 'fa-chevron-right'" style="margin-left: auto;"></i>
+            </a>
+            <ul class="nav nav-treeview" v-show="expandedMenus.dataManagement || page.url === '/data-pemilik-pasien' || page.url === '/data-obat-terapi' || page.url === '/data-pemeriksaan-penunjang' || page.url === '/data-jenis-hewan'">
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('data-obat-terapi')" :class="{ active: page.url === '/data-obat-terapi' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Data Tindakan dan Obat</span>
+                </Link>
+              </li>
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('data-pemeriksaan-penunjang')" :class="{ active: page.url === '/data-pemeriksaan-penunjang' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Data Pemeriksaan Penunjang</span>
+                </Link>
+              </li>
+              <li class="nav-item">
+                <Link class="nav-link" :href="route('data-jenis-hewan')" :class="{ active: page.url === '/data-jenis-hewan' }">
+                  <div
+                    class="icon icon-shape icon-sm border-radius-md text-center me-2 d-flex align-items-center justify-content-center">
+                    <i class="fa fa-circle-o text-warning text-sm opacity-10"></i>
+                  </div>
+                  <span class="nav-link-text ms-1">Data Jenis Hewan</span>
+                </Link>
+              </li>
+            </ul>
           </li>
         </template>
       </ul>

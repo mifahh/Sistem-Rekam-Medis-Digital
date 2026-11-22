@@ -27,6 +27,9 @@ class DashboardController extends Controller
         }
 
         $totalPets = Hewan::count();
+        $totalDoctorPets = Hewan::whereHas('rekamMedis', function ($query) use ($request) {
+                    $query->where('user_id', $request->user()->id);
+                })->count();
         $speciesCounts = Hewan::select('jenis_id', DB::raw('count(*) as total'))
             ->groupBy('jenis_id')
             ->pluck('total', 'jenis_id');
@@ -60,6 +63,22 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard/index', [
             'stats' => [
+                'totalDoctorPets' => $totalDoctorPets,
+                'totalDoctorActivePets' => Hewan::whereHas('rekamMedis', function ($query) use ($request) {
+                    $query->where('user_id', $request->user()->id);
+                })->where('is_active', true)->count(),
+                'pendingPets' => Hewan::whereHas('rekamMedis', function ($query) use ($request) {
+                    $query->where('user_id', $request->user()->id)
+                            ->where('status', 'draft');
+                })->count(),
+                'pendingActivePets' => Hewan::whereHas('rekamMedis', function ($query) use ($request) {
+                    $query->where('user_id', $request->user()->id)
+                            ->where('status', 'draft');
+                })->where('is_active', true)->count(),
+                'totalDoctorDraftMedicalRecords' => RekamMedis::where('user_id', $request->user()->id)->where('status', 'draft')->count(),
+                'totalDoctorFinalMedicalRecords' => RekamMedis::where('user_id', $request->user()->id)->where('status', 'final')->count(),
+                'totalDoctorMedicalRecords' => RekamMedis::where('user_id', $request->user()->id)->count(),
+
                 'activePets' => Hewan::where('is_active', true)->count(),
                 'totalPets' => $totalPets,
                 'draftMedicalRecords' => RekamMedis::where('status', 'draft')->count(),
