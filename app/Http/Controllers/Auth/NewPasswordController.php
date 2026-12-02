@@ -73,7 +73,7 @@ class NewPasswordController extends Controller
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
         if ($status == Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('alert-success', 'Password berhasil direset. Silakan login dengan password baru Anda.');
+            return back()->with('status', 'Password berhasil direset. Silakan login dengan password baru Anda.');
         }
 
         throw ValidationException::withMessages([

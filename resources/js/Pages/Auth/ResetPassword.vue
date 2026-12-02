@@ -1,4 +1,5 @@
 <template>
+
   <body class="">
     <main class="main-content  mt-0">
       <div class="page-header align-items-start min-vh-50 pt-5 pb-11 m-3 border-radius-lg"
@@ -16,7 +17,7 @@
         <div class="row mt-lg-n10 mt-md-n11 mt-n10 justify-content-center">
           <div class="col-xl-4 col-lg-5 col-md-7 mx-auto">
             <div class="card z-index-0">
-              <div class="card-header text-center pt-4">
+              <div v-if="!hasSuccess" class="card-header text-center pt-4">
                 <i class="fa fa-lock" style="font-size: 48px;"></i>
                 <h5>Reset Password</h5>
                 <p class="mb-0">Masukkan password baru serta konfirmasi password</p>
@@ -34,17 +35,9 @@
               </div>
 
               <div v-else class="card-body">
-                <Alert
-                  type="danger"
-                  :message="$page.props.flash.error"
-                  @close="$page.props.flash.error = null"
-                />
+                <Alert type="danger" :message="$page.props.flash.error" @close="$page.props.flash.error = null" />
 
-                <Alert
-                  type="danger"
-                  :errors="$page.props.errors"
-                  @close="$page.props.errors.error = null"
-                />
+                <Alert type="danger" :errors="$page.props.errors" @close="$page.props.errors.error = null" />
 
                 <form @submit.prevent="handleSubmit" role="form">
                   <input type="hidden" v-model="form.token" />
@@ -52,18 +45,13 @@
 
                   <div class="mb-3">
                     <div class="input-group">
-                      <input
-                        id="password"
-                        v-model="form.password"
-                        type="password"
-                        class="form-control"
-                        :class="{ 'is-invalid': errors.password }"
-                        placeholder="Password baru"
-                        aria-label="Password"
+                      <input id="password" v-model="form.password" type="password" class="form-control"
+                        :class="{ 'is-invalid': errors.password }" placeholder="Password baru" aria-label="Password"
                         autocomplete="new-password">
-                        <button @click="togglePasswordVisibility" class="btn btn-outline-secondary" type="button" id="togglePassword">
-                          <i class="fa fa-eye" id="toggleIcon"></i>
-                        </button>
+                      <button @click="togglePasswordVisibility" class="btn btn-outline-secondary" type="button"
+                        id="togglePassword">
+                        <i class="fa fa-eye" id="toggleIcon"></i>
+                      </button>
                     </div>
                     <div v-if="errors.password" class="invalid-feedback d-block">
                       {{ errors.password }}
@@ -72,18 +60,13 @@
 
                   <div class="mb-3">
                     <div class="input-group">
-                      <input
-                        id="confirmPassword"
-                        v-model="form.password_confirmation"
-                        type="password"
-                        class="form-control"
-                        :class="{ 'is-invalid': errors.password_confirmation }"
-                        placeholder="Konfirmasi password"
-                        aria-label="Confirm Password"
-                        autocomplete="new-password">
-                        <button @click="toggleConfirmPasswordVisibility" class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
-                          <i class="fa fa-eye" id="toggleConfirmIcon"></i>
-                        </button>
+                      <input id="confirmPassword" v-model="form.password_confirmation" type="password"
+                        class="form-control" :class="{ 'is-invalid': errors.password_confirmation }"
+                        placeholder="Konfirmasi password" aria-label="Confirm Password" autocomplete="new-password">
+                      <button @click="toggleConfirmPasswordVisibility" class="btn btn-outline-secondary" type="button"
+                        id="toggleConfirmPassword">
+                        <i class="fa fa-eye" id="toggleConfirmIcon"></i>
+                      </button>
                     </div>
                     <div v-if="errors.password_confirmation" class="invalid-feedback d-block">
                       {{ errors.password_confirmation }}
